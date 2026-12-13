@@ -206,7 +206,7 @@ def extract_conversation(path, since, until, tmp):
                 cur = None
                 continue
             m = re.match(r'^/([\w.-]+)', typed)
-            cur = {'session': sid, 'ts': when.isoformat()[:16], 'user': typed[:3000], '_texts': []}
+            cur = {'session': sid, 'ts': when.isoformat()[:16], 'user': typed[:3000], '_texts': [], '_start_ts': when.timestamp()}
             if m:
                 cur['skills'] = [m.group(1)]
             turns.append(cur)
@@ -214,6 +214,9 @@ def extract_conversation(path, since, until, tmp):
             if lg:
                 langs[lg] = langs.get(lg, 0) + 1
         elif st == MODEL_RESPONSE and cur is not None:
+            rw = ts_of(msg)
+            if rw:
+                cur['_end_ts'] = rw.timestamp()
             r = pb(first(msg, 20) or b'')
             reply = text(first(r, 1)).strip() or text(first(r, 8)).strip()
             if reply:

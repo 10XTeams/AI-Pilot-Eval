@@ -117,8 +117,13 @@ def extract_session(path, since, until):
     users = [text_of(e['message'].get('content')) for e in msgs if e['message'].get('role') == 'user']
     if orchestrated(users):
         return [], {}, 'orchestrated'
-    turns, langs, cur = [], {}, None
-    for e in msgs:
+    turns, langs, cur, active_model = [], {}, None, None
+    for e in entries:
+        if e.get('type') == 'model_change' and e.get('modelId'):
+            active_model = str(e['modelId'])
+            continue
+        if e.get('type') != 'message' or not isinstance(e.get('message'), dict):
+            continue
         m = e['message']
         role = m.get('role')
         if role == 'user':
@@ -134,12 +139,19 @@ def extract_session(path, since, until):
                 if name in ex.DROP_SLASH:
                     continue
             user = typed + ('\n' + ' '.join(marks) if marks else '')
-            cur = {'session': sid, 'ts': when.isoformat()[:16], 'user': user[:3000], '_texts': []}
+            cur = {'session': sid, 'ts': when.isoformat()[:16], 'user': user[:3000], '_texts': [], '_start_ts': when.timestamp()}
+            if active_model:
+                cur['model'] = active_model
             turns.append(cur)
             lg = ex.turn_lang(typed)
             if lg:
                 langs[lg] = langs.get(lg, 0) + 1
         elif role == 'assistant' and cur is not None:
+            end_w = parse_ts(m.get('timestamp')) or parse_ts(e.get('timestamp'))
+            if end_w:
+                cur['_end_ts'] = end_w.timestamp()
+            if m.get('model') and not cur.get('model'):
+                cur['model'] = str(m['model'])
             for b in m.get('content') or []:
                 if not isinstance(b, dict):
                     continue

@@ -1,0 +1,428 @@
+{
+  "id": "4efa32db-ee62-43ca-8e4a-f321b0c2342d",
+  "title": "ThinkIntensity v6.0 评分生成架构",
+  "subtitle": "核心理念：AI 可以替我们思考，但不能替我们理解 · 默认仅采当前 Agent（可选全端）→ 8 项正交双轴计分 → 理解归属体检",
+  "tag": "LOCAL-FIRST · RUBRIC V6.0",
+  "legend": true,
+  "gap": 168,
+  "row_gap": 48,
+  "valign": "center",
+  "steps_label": "评分生成流程",
+  "steps": [
+    [1, "本地只读采集"],
+    [2, "四级防误伤清洗"],
+    [3, "双轴 8 项正交计分"],
+    [4, "总分象限与理解体检"],
+    [5, "脱敏载荷与报告"]
+  ],
+  "note": {
+    "title": "三项计分底线（零黑盒）",
+    "lines": [
+      "1. 本机确定性计算，不猜对话框外 IDE 行为。",
+      "2. 证据不足项转待证池，绝不按 0 分拉低。",
+      "3. 成果区独立展示；模型档位仅提示不扣分。"
+    ]
+  },
+  "columns": [
+    [
+      {
+        "id": "sources-chat",
+        "title": "对话日志采集（默认当前 Agent）",
+        "sub": "extract_all.py + detect.py + redact.py",
+        "step": 1,
+        "status": "live",
+        "tone": "neutral",
+        "width": 410,
+        "footer": "密钥脱敏 · UnifiedEvent v1 · 提取 model 与 duration_sec",
+        "refs": [
+          { "kind": "file", "title": "默认单端/可选全端提取", "path": "skills/think-intensity/scripts/extract_all.py", "start": 43, "end": 115 },
+          { "kind": "file", "title": "当前宿主识别与适配表", "path": "skills/think-intensity/scripts/agents.py", "start": 64, "end": 127 },
+          { "kind": "file", "title": "落盘前密钥脱敏", "path": "skills/think-intensity/scripts/redact.py", "start": 1, "end": 131 }
+        ],
+        "sections": [
+          {
+            "id": "clients-grid",
+            "title": "运行时范围选择（不默认全扫）",
+            "content": {
+              "card": {
+                "title": "Step 0 运行前确认采集范围",
+                "rows": [
+                  ["默认模式", "仅采当前运行的单个宿主 Agent（--agents current）"],
+                  ["可选扩展", "运行时选择是否包含本机全部 Agent（--all-agents）"],
+                  ["按需指定", "支持手动挑选部分客户端（--agents a,b）"],
+                  ["已支持适配器", "Claude / Codex / Copilot / Hermes / Pi / Antigravity / T3"]
+                ]
+              }
+            }
+          }
+        ]
+      },
+      {
+        "id": "sources-assets",
+        "title": "本地工程与自动化审计源",
+        "sub": "独立交叉验证 · 不依赖对话自述",
+        "step": 1,
+        "status": "live",
+        "tone": "neutral",
+        "width": 410,
+        "footer": "SQLite 均先复制临时副本再只读查询，不锁原库",
+        "refs": [
+          { "kind": "file", "title": "技能库审计入口", "path": "skills/think-intensity/scripts/skill_library.py", "start": 9, "end": 25 },
+          { "kind": "file", "title": "定时任务与工作流审计", "path": "skills/think-intensity/scripts/workflow_audit.py", "start": 56, "end": 261 }
+        ],
+        "sections": [
+          {
+            "id": "hard-assets-tiles",
+            "title": "三类本地客观证据",
+            "content": {
+              "cols": 1,
+              "tiles": [
+                { "label": "本地技能库 SKILL.md", "sub": "常见技能目录 · 安装来源锁文件 · 仓库 Git 修订" },
+                { "label": "本地定时任务与工作流", "sub": "调度配置 · Agent Hook · 执行日志（不含 CI/CD）" },
+                { "label": "本地 Git 提交日志", "sub": "探测跨设备盲区日与交付活跃统计" }
+              ]
+            }
+          }
+        ]
+      }
+    ],
+    {
+      "id": "hygiene-gate",
+      "title": "四级防误伤清洗与上下文定性",
+      "sub": "hygiene.py + assessment.py",
+      "step": 2,
+      "status": "live",
+      "tone": "default",
+      "width": 440,
+      "footer": "清洗后仅留“个人有效决策轮”进入评分分母",
+      "refs": [
+        { "kind": "file", "title": "四级卫生管道与授权分类", "path": "skills/think-intensity/scripts/hygiene.py", "start": 134, "end": 238 },
+        { "kind": "file", "title": "过滤重复定时任务模板", "path": "skills/think-intensity/scripts/assessment.py", "start": 67, "end": 80 }
+      ],
+      "sections": [
+        {
+          "id": "hygiene-drops",
+          "title": "移出分母（不拉低任何分数）",
+          "content": {
+            "card": {
+              "title": "噪音与系统消息拦截",
+              "rows": [
+                ["L1 中断重试", "5分钟内紧跟报错/空回复的重试"],
+                ["L2 探针系统", "ping/问候测试、上下文压缩、系统通知"],
+                ["L2 跨端重复", "30分钟内完全相同的跨端重复消息"],
+                ["定时模板轮", "重复≥3次的固定定时触发提示"]
+              ]
+            }
+          }
+        },
+        {
+          "id": "hygiene-modes",
+          "title": "有效轮定性（防错杀高阶授权）",
+          "content": {
+            "card": {
+              "title": "协作模式分类 + 相邻轮上下文标注",
+              "rows": [
+                ["契约式授权", "调用技能/定规则 + 事后核验 → 正向加分"],
+                ["互动协作", "架构推演、边界约束、批判追问"],
+                ["盲目放权", "无规则无验收的“你看着办/随便改” → 扣分"],
+                ["AI 复杂轮", "上轮改≥2处或≥60s或长方案，供下轮联动"]
+              ]
+            }
+          }
+        }
+      ]
+    },
+    [
+      {
+        "id": "y-axis-engine",
+        "title": "Y 轴：人的理解与把关（4 项各 25%）",
+        "sub": "rubric_v6.py · 占综合分 55%",
+        "step": 3,
+        "status": "live",
+        "tone": "default",
+        "width": 500,
+        "footer": "只认对话内坐实证据，绝不因 IDE 提交/简短指令扣分",
+        "refs": [
+          { "kind": "file", "title": "v6 正交 8 维与理解体检", "path": "skills/think-intensity/scripts/rubric_v6.py", "start": 1, "end": 320 }
+        ],
+        "sections": [
+          {
+            "id": "y-base",
+            "title": "4 项正交维度（饱和曲线防刷量）",
+            "content": {
+              "card": {
+                "title": "4 项直白指标（同步映射 0–4 级行为锚定）",
+                "rows": [
+                  ["Y1 先定规矩再派活 25%", "边界 + 分步拆解 + 背景/示例 − 许愿式提问"],
+                  ["Y2 追问背后的道理 25%", "复杂方案多问一句为什么 − 把选择题甩回 AI"],
+                  ["Y3 抓出 AI 想偏的地方 25%", "指出概念/范围前提错 − 只丢报错喊修一下"],
+                  ["Y4 干完活自己验收 25%", "测试/diff 核验 + 安全脱敏边界 − 返工/明文凭据"]
+                ]
+              }
+            }
+          },
+          {
+            "id": "y-behavior",
+            "title": "防误判边界（不瞎猜对话外行为）",
+            "content": {
+              "card": {
+                "title": "三类坐实风险 vs 正常习惯豁免",
+                "rows": [
+                  ["豁免正常操作", "IDE 看完 diff 后回“提交/继续/ok”绝不扣分"],
+                  ["坐实风险证据", "AI 抛选择题甩回拍板 / 纯贴报错 / 连续返工段"]
+                ]
+              }
+            }
+          }
+        ]
+      },
+      {
+        "id": "x-axis-engine",
+        "title": "X 轴：AI 杠杆与沉淀（4 项各 25%）",
+        "sub": "rubric_v6.py + 硬资产审计 · 占综合分 45%",
+        "step": 3,
+        "status": "live",
+        "tone": "default",
+        "width": 500,
+        "footer": "X3/X4 证据不足时转待证池，其余已测项按比例重归一",
+        "refs": [
+          { "kind": "file", "title": "v6 X 轴杠杆计分", "path": "skills/think-intensity/scripts/rubric_v6.py", "start": 270, "end": 395 },
+          { "kind": "file", "title": "X3 技能积累 4 因子公式", "path": "skills/think-intensity/scripts/skill_library.py", "start": 305, "end": 339 },
+          { "kind": "file", "title": "X4 定时任务与工作流审计", "path": "skills/think-intensity/scripts/workflow_audit.py", "start": 270, "end": 325 }
+        ],
+        "sections": [
+          {
+            "id": "x-telemetry",
+            "title": "编排与托管能力（各 25%）",
+            "content": {
+              "card": {
+                "title": "不考单轮聊天技巧，也不再封顶高档模型",
+                "rows": [
+                  ["X1 定好规则放心交办 25%", "用技能或明确步骤交办，不微操也不盲放"],
+                  ["X2 交大活、多线并行 25%", "长任务(≥60s)独立推进 + 子代理/并发托管"]
+                ]
+              }
+            }
+          },
+          {
+            "id": "x-hard-assets",
+            "title": "本地硬资产沉淀（各 25%，不看自述）",
+            "content": {
+              "card": {
+                "title": "读取本地技能库、Git 修订与定时/工作流日志",
+                "rows": [
+                  ["X3 自己整理复用技能 25%", "整理(25) + 跨日复用(20) + 核验(15) + 个人维护(40)"],
+                  ["X4 定时与自动流程 25%", "实跑日志分×75% + 对话自动化×25%（无 CI/CD）"]
+                ]
+              }
+            }
+          }
+        ]
+      }
+    ],
+    [
+      {
+        "id": "composite-quadrant",
+        "title": "双轴汇总、四象限与理解归属体检",
+        "sub": "score_dual_axis.py + profiles/*.json",
+        "step": 4,
+        "status": "live",
+        "tone": "accent",
+        "width": 440,
+        "footer": "不同岗位（SWE / PM）可通过 profile 调整权重与阈值",
+        "refs": [
+          { "kind": "file", "title": "v6 权重与象限阈值", "path": "profiles/swe.json", "start": 1, "end": 32 },
+          { "kind": "file", "title": "综合分与象限判定", "path": "skills/think-intensity/scripts/score_dual_axis.py", "start": 428, "end": 468 },
+          { "kind": "file", "title": "理解归属体检判定", "path": "skills/think-intensity/scripts/rubric_v6.py", "start": 400, "end": 430 }
+        ],
+        "sections": [
+          {
+            "id": "composite-formula",
+            "title": "总分公式与四象限划分",
+            "content": {
+              "card": {
+                "title": "理解把关 55% > 工具杠杆 45%",
+                "rows": [
+                  ["综合分公式", "综合分 = Y × 0.55 + X × 0.45"],
+                  ["前沿 10× 实践者", "Y ≥ 80 且 X ≥ 80 且有效轮 ≥ 60"],
+                  ["实践引领者", "Y ≥ 60 且 X ≥ 60（双轴均过线）"],
+                  ["偏科象限", "独立思考者(Y≥60) / 工具执行者(X≥60)"],
+                  ["多工具对比", "若选多端，按客户端拆轮独立重算 (X, Y)"]
+                ]
+              }
+            }
+          },
+          {
+            "id": "understanding-checkup",
+            "title": "理解与问责体检 + 0–4 级行为锚定",
+            "content": {
+              "card": {
+                "title": "可委派工作，不可委派理解与责任",
+                "rows": [
+                  ["0–4 级锚定", "L0 无意识 → L1 单轮 → L2 把关 → L3 规范 → L4 系统编排"],
+                  ["体检硬指标", "追问道理 · 纠偏:搬运报错 · 安全边界 · 明文凭据脱敏检查"]
+                ]
+              }
+            }
+          }
+        ]
+      },
+      {
+        "id": "trajectory-outcomes",
+        "title": "四阶段演进与独立成果区",
+        "sub": "trajectory.py + assessment.py",
+        "step": 4,
+        "status": "live",
+        "tone": "default",
+        "width": 440,
+        "footer": "成果区与模型成本提示严格隔离，绝不进能力主分",
+        "refs": [
+          { "kind": "file", "title": "30天切片与四阶段判定", "path": "skills/think-intensity/scripts/trajectory.py", "start": 34, "end": 86 },
+          { "kind": "file", "title": "独立成果核验边界", "path": "skills/think-intensity/scripts/assessment.py", "start": 166, "end": 216 }
+        ],
+        "sections": [
+          {
+            "id": "stage-diagnosis",
+            "title": "演进轨迹自动播放（默认关闭）",
+            "content": {
+              "card": {
+                "title": "加 --trajectory 开启：按 8–12 期细分切片回放",
+                "rows": [
+                  ["尝鲜 → 怀疑", "轻度单轮问答 → 质疑与中途打断抬头"],
+                  ["痛苦 → 破局", "高频返工无沉淀 → 沉淀技能与自动流程"]
+                ]
+              }
+            }
+          },
+          {
+            "id": "outcomes-isolation",
+            "title": "独立成果与成本提示（不进总分）",
+            "content": {
+              "card": {
+                "title": "实测日志 vs 自述/待证 vs 成本提示",
+                "rows": [
+                  ["工作流接管", "measured：展示实跑次数、成功率与免打扰率"],
+                  ["节时/质量/模型", "成果不换算得分；高档模型占比仅作成本提示"]
+                ]
+              }
+            }
+          }
+        ]
+      }
+    ],
+    {
+      "id": "report-output",
+      "title": "脱敏载荷与单文件 HTML 报告",
+      "sub": "render_v5.py + report-v5.{html,css,js}",
+      "step": 5,
+      "status": "live",
+      "tone": "dark",
+      "width": 380,
+      "footer": "零外部 CDN · 本地直开 · 支持 strict_privacy 隐藏原话",
+      "refs": [
+        { "kind": "file", "title": "单文件报告渲染器", "path": "skills/think-intensity/scripts/render_v5.py", "start": 1, "end": 77 },
+        { "kind": "file", "title": "报告载荷 Schema", "path": "schemas/report-payload.v1.json", "start": 1, "end": 124 }
+      ],
+      "sections": [
+        {
+          "id": "output-artifacts",
+          "title": "最终产出物",
+          "content": {
+            "cols": 1,
+            "tiles": [
+              { "label": "payload.v1.json", "sub": "双轴分 · 8项子维 · 理解体检 · 演进轨迹" },
+              { "label": "单文件离线 HTML 报告", "sub": "四象限 · 体检卡 · 8维雷达 · 正反案例对照" },
+              { "label": "strict_privacy 脱敏模式", "sub": "隐藏原话、项目名与具体条目，仅保留统计" }
+            ]
+          }
+        }
+      ]
+    }
+  ],
+  "groups": [
+    {
+      "id": "local-inputs-group",
+      "label": "本地只读数据源",
+      "sub": "零上传 · 脱敏落盘",
+      "members": ["sources-chat", "sources-assets"]
+    },
+    {
+      "id": "scoring-engines",
+      "label": "核心计分引擎（v6 正交 8 维）",
+      "sub": "理解把关 × AI 杠杆 · 缺项不给 0 分",
+      "members": ["y-axis-engine", "x-axis-engine"]
+    }
+  ],
+  "links": [
+    {
+      "id": "link-chat-to-hygiene",
+      "from": "sources-chat",
+      "to": "hygiene-gate",
+      "label": "原始对话轮次"
+    },
+    {
+      "id": "link-hygiene-to-y",
+      "from": "hygiene-gate",
+      "to": "y-axis-engine",
+      "label": "个人决策轮"
+    },
+    {
+      "id": "link-hygiene-to-x",
+      "from": "hygiene-gate",
+      "to": "x-axis-engine",
+      "label": "授权与托管"
+    },
+    {
+      "id": "link-assets-to-x",
+      "from": "sources-assets",
+      "to": "x-axis-engine",
+      "label": "硬资产 X3 / X4",
+      "lane": "bottom"
+    },
+    {
+      "id": "link-y-to-composite",
+      "from": "y-axis-engine",
+      "to": "composite-quadrant",
+      "label": "Y 理解 (×55%)"
+    },
+    {
+      "id": "link-x-to-composite",
+      "from": "x-axis-engine",
+      "to": "composite-quadrant",
+      "label": "X 杠杆 (×45%)"
+    },
+    {
+      "id": "link-composite-to-traj",
+      "from": "composite-quadrant",
+      "to": "trajectory-outcomes",
+      "label": "可选轨迹切片",
+      "start": "bottom",
+      "end": "top"
+    },
+    {
+      "id": "link-x-to-outcomes",
+      "from": "x-axis-engine",
+      "to": "trajectory-outcomes",
+      "label": "实跑→成果区"
+    },
+    {
+      "id": "link-composite-to-report",
+      "from": "composite-quadrant",
+      "to": "report-output",
+      "label": "总分与体检"
+    },
+    {
+      "id": "link-traj-to-report",
+      "from": "trajectory-outcomes",
+      "to": "report-output",
+      "label": "轨迹与成果"
+    },
+    {
+      "id": "link-hygiene-to-report",
+      "from": "hygiene-gate",
+      "to": "report-output",
+      "label": "筛除与正反案例",
+      "lane": "top"
+    }
+  ]
+}

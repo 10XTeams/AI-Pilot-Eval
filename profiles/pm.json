@@ -1,0 +1,32 @@
+{
+  "id": "pm",
+  "name": "产品与业务分析（PM / BA / Consultant）",
+  "rubric_version": "6.0",
+  "description": "面向非研发岗位（产品、咨询、运营）的 v6 评估配置：强化问题边界、机制追问与前提纠偏权重。",
+  "quadrant_thresholds": {
+    "y_mid": 60,
+    "x_mid": 55,
+    "frontier_y": 80,
+    "frontier_x": 75,
+    "frontier_min_valid_turns": 40
+  },
+  "weights": {
+    "Y1_problem_depth": 0.60,
+    "Y2_verification_control": 0.40,
+    "X1_skill_orchestration": 0.30,
+    "X2_model_routing": 0.20,
+    "X3_parallel_async": 0.20,
+    "X4_pacing_rhythm": 0.30
+  },
+  "skill_library_weight": 0.20,
+  "v6_weights": {
+    "Y1": 30, "Y2": 25, "Y3": 25, "Y4": 20,
+    "X1": 30, "X2": 20, "X3": 25, "X4": 25
+  },
+  "behavior_weights": {
+    "Y1": 22, "Y2": 18, "Y3": 12, "Y4": 14, "Y5": 14, "Y6": 10, "Y7": 10,
+    "X1": 8, "X2": 7, "X3": 4, "X4": 6, "X6": 12, "X7": 15, "X8": 10, "X9": 8, "X10": 10
+  },
+  "git_delivery_enabled": false,
+  "always_max_model_cap": 75
+}

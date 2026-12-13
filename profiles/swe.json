@@ -1,0 +1,32 @@
+{
+  "id": "swe",
+  "name": "软件研发（SWE / AI Engineering）",
+  "rubric_version": "6.0",
+  "description": "面向研发工程师与技术负责人的 v6 正交双轴评估配置：人的理解与把关（Y）× AI 杠杆与沉淀（X）。",
+  "quadrant_thresholds": {
+    "y_mid": 60,
+    "x_mid": 60,
+    "frontier_y": 80,
+    "frontier_x": 80,
+    "frontier_min_valid_turns": 60
+  },
+  "weights": {
+    "Y1_problem_depth": 0.55,
+    "Y2_verification_control": 0.45,
+    "X1_skill_orchestration": 0.25,
+    "X2_model_routing": 0.25,
+    "X3_parallel_async": 0.25,
+    "X4_pacing_rhythm": 0.25
+  },
+  "skill_library_weight": 0.20,
+  "v6_weights": {
+    "Y1": 25, "Y2": 25, "Y3": 25, "Y4": 25,
+    "X1": 25, "X2": 25, "X3": 25, "X4": 25
+  },
+  "behavior_weights": {
+    "Y1": 20, "Y2": 20, "Y3": 12, "Y4": 14, "Y5": 14, "Y6": 10, "Y7": 10,
+    "X1": 10, "X2": 10, "X3": 5, "X4": 5, "X6": 12, "X7": 12, "X8": 10, "X9": 10, "X10": 6
+  },
+  "git_delivery_enabled": true,
+  "always_max_model_cap": 72
+}

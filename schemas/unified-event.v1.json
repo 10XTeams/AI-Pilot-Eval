@@ -1,0 +1,80 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/10XTeams/ThinkIntensity/schemas/unified-event.v1.json",
+  "title": "ThinkIntensity UnifiedEvent v1",
+  "description": "Canonical per-turn interaction event emitted by every client adapter (Claude Code, Codex, GitHub Copilot, Copilot CLI, Hermes, Pi, Antigravity) after secret redaction and optional hygiene annotation.",
+  "type": "object",
+  "required": ["tid", "session", "ts", "user"],
+  "properties": {
+    "tid": {
+      "type": "string",
+      "description": "Globally unique turn id within a run, e.g. 'codex:my-app#0001'."
+    },
+    "session": {
+      "type": "string",
+      "description": "Short session identifier (8 chars)."
+    },
+    "ts": {
+      "type": "string",
+      "description": "UTC timestamp prefix YYYY-MM-DDTHH:MM."
+    },
+    "user": {
+      "type": "string",
+      "description": "User-authored input text (redacted; IDE attachment markers appended)."
+    },
+    "agent": {
+      "type": "string",
+      "description": "Normalized client label: claude | copilot | copilot-cli | codex | hermes | pi | antigravity."
+    },
+    "model": {
+      "type": "string",
+      "description": "Model identifier active on this turn when recorded by the client."
+    },
+    "duration_sec": {
+      "type": "integer",
+      "minimum": 0,
+      "description": "Elapsed seconds between user prompt and final assistant response in this turn."
+    },
+    "skills": {
+      "type": "array",
+      "items": { "type": "string" },
+      "description": "Skills or workflow templates explicitly triggered during this turn."
+    },
+    "actions": {
+      "type": "array",
+      "items": { "type": "string" },
+      "description": "Key observable actions (bash:, user bash:, subagent:, mcp:, etc.)."
+    },
+    "asked": {
+      "type": "array",
+      "items": { "type": "string" }
+    },
+    "answers": {
+      "type": "array",
+      "items": { "type": "string" }
+    },
+    "claude_head": { "type": "string" },
+    "claude": { "type": "string" },
+    "claude_flags": {
+      "type": "array",
+      "items": { "type": "string" }
+    },
+    "autopilot": { "type": "boolean" },
+    "interrupted": { "type": "boolean" },
+    "error": { "type": "boolean" },
+    "revises_prev": {
+      "type": "string",
+      "enum": ["重复", "补充", "纠正"]
+    },
+    "hygiene": {
+      "type": "string",
+      "enum": ["valid", "infra_retry", "probe_noise", "duplicate_cross_client"],
+      "description": "Classification assigned by hygiene.py before scoring."
+    },
+    "delegation_mode": {
+      "type": "string",
+      "enum": ["interactive_collab", "contractual_delegation", "blind_handover", "routine"],
+      "description": "Distinguishes explicit skill/rule-backed authorization from blind handover."
+    }
+  }
+}

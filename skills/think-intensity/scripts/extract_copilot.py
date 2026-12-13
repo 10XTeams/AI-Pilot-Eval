@@ -242,7 +242,13 @@ def extract_session(path, since, until):
             continue
         marks = attachment_marks(req)
         user = text + ('\n' + ' '.join(marks) if marks else '')
-        t = {'session': sid, 'ts': when.isoformat()[:16], 'user': user[:3000], '_texts': []}
+        t = {'session': sid, 'ts': when.isoformat()[:16], 'user': user[:3000], '_texts': [], '_start_ts': when.timestamp()}
+        mdl = req.get('modelId') or (req.get('result') or {}).get('details')
+        if isinstance(req.get('modelId'), str) and req['modelId']:
+            t['model'] = req['modelId']
+        timings = (req.get('result') or {}).get('timings') or {}
+        if isinstance(timings.get('totalElapsed'), (int, float)) and timings['totalElapsed'] >= 0:
+            t['_end_ts'] = when.timestamp() + timings['totalElapsed'] / 1000.0
         blocks, tools, asked, answers = response_parts(req)
         t['_texts'] = blocks
         acts, skills = [], []

@@ -89,9 +89,40 @@ AGENTS = [
      'extractor': 'extract_antigravity.py', 'home_opt': '--antigravity-home',
      'find': _in_homes(('.gemini', 'antigravity', 'conversations', '*.db')),
      'where': '~/.gemini/antigravity/conversations'},
+    {'id': 't3-code', 'label': 't3', 'name': 'T3 Code',
+     'extractor': 'extract_t3.py', 'home_opt': '--t3-home',
+     'find': _in_homes(('.t3', 'userdata', 'statev2.sqlite')),
+     'where': '~/.t3/userdata/statev2.sqlite'},
 ]
 BY_KEY = {k: a for a in AGENTS for k in (a['id'], a['label'])}
 
 
 def lookup(key):
     return BY_KEY.get(key)
+
+
+def detect_current_agent(env=None):
+    """Identify the currently running host AI agent from environment signals.
+
+    Returns an entry dict from AGENTS, or None when the host cannot be determined.
+    Never falls back to selecting all agents.
+    """
+    e = os.environ if env is None else env
+    explicit = (e.get('THINK_INTENSITY_AGENT') or '').strip()
+    if explicit:
+        return lookup(explicit)
+    # Check specific agent harness signals before broader IDE/container signals.
+    checks = (
+        ('claude', ('CLAUDECODE', 'CLAUDE_PLUGIN_ROOT', 'CLAUDE_CODE_ENTRYPOINT')),
+        ('codex', ('CODEX_THREAD_ID', 'CODEX_SANDBOX', 'CODEX_CI', 'CODEX_HOME')),
+        ('hermes', ('HERMES_SESSION_ID', 'HERMES_AGENT', 'HERMES_HOME')),
+        ('pi', ('PI_SESSION_ID', 'PI_CODING_AGENT_DIR')),
+        ('antigravity', ('ANTIGRAVITY_CLI_ALIAS', 'ANTIGRAVITY_AGENT', 'GEMINI_ANTIGRAVITY_HOME')),
+        ('t3', ('T3_CODE_THREAD_ID', 'T3_ACP_MCP_NODE', 'T3_ENVIRONMENT_ID', 'T3_CODE_HOME')),
+        ('copilot-cli', ('COPILOT_CLI_SESSION_ID', 'GITHUB_COPILOT_CLI')),
+        ('copilot', ('GITHUB_COPILOT_CHAT', 'VSCODE_COPILOT_CHAT')),
+    )
+    for label, keys in checks:
+        if any(e.get(k) for k in keys):
+            return lookup(label)
+    return None

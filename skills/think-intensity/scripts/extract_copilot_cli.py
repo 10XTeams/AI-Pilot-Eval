@@ -93,10 +93,12 @@ def parse_ts(s):
         return None
 
 
-def new_turn(sid, when, text, autopilot):
-    t = {'session': sid, 'ts': when.isoformat()[:16], 'user': text[:3000], '_texts': []}
+def new_turn(sid, when, text, autopilot, model=None):
+    t = {'session': sid, 'ts': when.isoformat()[:16], 'user': text[:3000], '_texts': [], '_start_ts': when.timestamp()}
     if autopilot:
         t['autopilot'] = True                         # tools were approved automatically
+    if model:
+        t['model'] = str(model)
     return t
 
 
@@ -113,7 +115,7 @@ def user_text(raw):
 
 def from_events(path, sid, since, until):
     """Turns from events.jsonl. Returns (turns, langs, cwd)."""
-    turns, langs, cur, cwd = [], {}, None, None
+    turns, langs, cur, cwd, cur_model = [], {}, None, None, None
     mode_auto = perm_all = False                     # Autopilot mode / allow-all-tools, as last set
     asks = {}                                         # ask_user toolCallId -> question JSON
     with open(path, encoding='utf-8', errors='ignore') as fh:
@@ -131,6 +133,9 @@ def from_events(path, sid, since, until):
                 continue
             if t == 'session.permissions_changed':
                 perm_all = bool(da.get('allowAllPermissions'))
+                continue
+            if t == 'session.model_change' and da.get('newModel'):
+                cur_model = str(da['newModel'])
                 continue
             if d.get('agentId'):
                 continue                              # inside a subagent: not the user's conversation
@@ -155,7 +160,7 @@ def from_events(path, sid, since, until):
                             marks.append(mk)
                 if marks:
                     text += '\n' + ' '.join(marks)
-                cur = new_turn(sid, when, text, mode_auto or perm_all or da.get('agentMode') == 'autopilot')
+                cur = new_turn(sid, when, text, mode_auto or perm_all or da.get('agentMode') == 'autopilot', cur_model)
                 turns.append(cur)
                 lg = ex.turn_lang(da.get('content') or '')
                 if lg:
@@ -164,6 +169,10 @@ def from_events(path, sid, since, until):
             if cur is None:
                 continue
             if t == 'assistant.message':
+                if when:
+                    cur['_end_ts'] = when.timestamp()
+                if da.get('model') and not cur.get('model'):
+                    cur['model'] = str(da['model'])
                 c = (da.get('content') or '').strip()
                 if c:
                     cur['_texts'].append(c)

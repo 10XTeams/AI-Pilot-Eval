@@ -51,16 +51,23 @@ def main():
     now = datetime.now(timezone.utc)
     since = datetime.fromisoformat(a.since).replace(tzinfo=timezone.utc) if a.since else now - timedelta(days=a.days)
     rows = detect(since)
+    current = ag.detect_current_agent()
     if a.json:
-        print(json.dumps({'since': since.date().isoformat(), 'agents': rows}, ensure_ascii=False, indent=1))
+        print(json.dumps({
+            'since': since.date().isoformat(),
+            'current_agent': current['label'] if current else None,
+            'agents': rows,
+        }, ensure_ascii=False, indent=1))
         return
     print(f'since {since.date().isoformat()}')
     print(f"  {'agent':<26} {'label':<12} {'recent':>6} {'files':>6}  {'newest':<10}  status")
     for r in rows:
         status = ('ready' if r['recent'] else 'ready, nothing in period') if r['supported'] and r['found'] else \
                  ('found, not supported yet' if r['found'] else 'not found')
-        print(f"  {r['name']:<26} {r['label']:<12} {r['recent']:>6} {r['files']:>6}  {r['newest'] or '-':<10}  {status}")
+        mark = ' (current)' if current and r['label'] == current['label'] else ''
+        print(f"  {r['name']:<26} {r['label']:<12} {r['recent']:>6} {r['files']:>6}  {r['newest'] or '-':<10}  {status}{mark}")
     ready = [r['label'] for r in rows if r['supported'] and r['recent']]
+    print('current: ' + (current['label'] if current else '(unknown — pass --agents <label> or --all-agents)'))
     print('ratable: ' + (','.join(ready) if ready else '(none)'))
 
 

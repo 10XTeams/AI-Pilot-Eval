@@ -1,0 +1,201 @@
+<!doctype html>
+<html lang="zh-CN" class="@@MODE@@">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>AI 协作报告 · ThinkIntensity</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%230c202b'/%3E%3Cpath d='M5 5h9v9H5zM18 18h9v9h-9z' fill='%237fc7c8'/%3E%3Cpath d='M5 18h9v9H5z' fill='%233e7585'/%3E%3Ccircle cx='22.5' cy='9.5' r='5' fill='%2350f8c7'/%3E%3C/svg%3E">
+<style>/*@@STYLE@@*/</style>
+</head>
+<body>
+<svg xmlns="http://www.w3.org/2000/svg" class="symbols" aria-hidden="true">
+  <symbol id="plus" viewBox="0 0 24 24"><path d="M4 12h16M12 4v16"/></symbol>
+  <symbol id="next" viewBox="0 0 24 24"><path d="m9 5 7 7-7 7"/></symbol>
+  <symbol id="arrow" viewBox="0 0 24 24"><path d="M4 12h16m-6-6 6 6-6 6"/></symbol>
+  <symbol id="download" viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 15v4q0 2 2 2h12q2 0 2-2v-4"/></symbol>
+  <symbol id="scores" viewBox="0 0 24 24"><path d="M4 20v-7m5.3 7V4m5.4 16V9m5.3 11V6"/></symbol>
+  <symbol id="outcome" viewBox="0 0 24 24"><circle cx="11" cy="13" r="9"/><circle cx="11" cy="13" r="4.5"/><path d="m11 13 9-9m-3 3V3m0 4h4"/></symbol>
+  <symbol id="tools" viewBox="0 0 24 24"><path d="m12 3 10 5-10 5L2 8zM2 12l10 5 10-5M2 16l10 5 10-5"/></symbol>
+  <symbol id="trend" viewBox="0 0 24 24"><path d="M2 13h5l3-9 4 16 3-10 2 3h3"/></symbol>
+  <symbol id="review" viewBox="0 0 24 24"><path d="M13 20H6a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11a2 2 0 0 1 2 2v6M8 8h7M8 12h4m2 5 2.5 2.5L22 14"/></symbol>
+</svg>
+<header class="bar">
+  <div class="brand">
+    <svg width="26" height="26" viewBox="0 0 26 26" aria-hidden="true">
+      <g fill="currentColor"><rect x="1" y="1" width="10" height="10" rx="2.4"/><rect x="1" y="15" width="10" height="10" rx="2.4" opacity=".45"/><rect x="15" y="15" width="10" height="10" rx="2.4"/></g>
+      <circle cx="20" cy="6" r="5.5" fill="var(--teal)"/>
+    </svg>
+    <span>ThinkIntensity</span>
+  </div>
+  <h1 id="title">AI 协作报告</h1>
+  <span class="date" id="period"></span>
+  <div class="actions">
+    <button id="themeBtn" class="icon-button" aria-keyshortcuts="t" aria-label="切换配色" title="切换配色 (T)">
+      <svg class="icon sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"/></svg>
+      <svg class="icon moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20.8 14.2A9.1 9.1 0 0 1 9.8 3.2a9.1 9.1 0 1 0 11 11Z"/></svg>
+    </button>
+    <button id="printBtn" class="button" aria-label="打印或保存为 PDF" title="打印或保存为 PDF"><svg class="icon" aria-hidden="true"><use href="#download"/></svg><span>导出 PDF</span></button>
+  </div>
+</header>
+<main>
+  <noscript>请启用 JavaScript 查看图表和分数。</noscript>
+  <section class="overview" aria-label="四象限与得分">
+    <div class="map">
+      <div class="map-top">
+        <span class="axis" id="yAxisLabel"><svg class="icon up" aria-hidden="true"><use href="#arrow"/></svg><span>思考强度</span></span>
+        <div class="segmented" role="group" aria-label="对比范围" id="mapMode">
+          <button data-q-mode="personal" aria-pressed="true">个人</button>
+          <button data-q-mode="trajectory" aria-pressed="false" hidden>演进轨迹</button>
+          <button data-q-mode="agents" aria-pressed="false">工具对比</button>
+          <button data-q-mode="team" aria-pressed="false">团队示例</button>
+        </div>
+      </div>
+      <div class="plot">
+        <svg id="quadChart" role="img" aria-label="能力四象限"></svg>
+      </div>
+      <div class="map-bottom">
+        <span id="mapNote"></span>
+        <span class="axis" id="xAxisLabel"><span>AI 熟练度</span><svg class="icon" aria-hidden="true"><use href="#arrow"/></svg></span>
+      </div>
+    </div>
+    <aside class="scoreboard">
+      <div class="score-head">
+        <span id="scoreLabel">综合得分</span>
+        <span class="score-badges"><span id="stageBadge" hidden></span><span id="zone"></span></span>
+        <div id="compare" hidden>
+          <button class="button traj-play" id="playTrajBtn" hidden aria-label="播放演进轨迹">▶ 播放</button>
+          <select id="pointSelect" aria-label="选择对比对象"></select>
+          <button class="icon-button" id="prevPoint" aria-label="上一个对比对象"><svg class="icon back" aria-hidden="true"><use href="#next"/></svg></button>
+          <button class="icon-button" id="nextPoint" aria-label="下一个对比对象"><svg class="icon" aria-hidden="true"><use href="#next"/></svg></button>
+        </div>
+      </div>
+      <div class="readout" aria-live="polite" aria-atomic="true">
+        <div class="total"><span id="composite"></span><span class="unit">/ 100</span></div>
+        <div class="axes" id="axes"></div>
+      </div>
+      <div id="counts"></div>
+      <div id="understandingBox" class="u-box" hidden></div>
+    </aside>
+  </section>
+  <section class="deck" aria-label="报告明细">
+    <details class="chapter" id="drawer-1" data-key="1">
+      <summary>
+        <svg class="icon" aria-hidden="true"><use href="#scores"/></svg>个人评分明细
+        <span class="preview" id="scorePreview"></span>
+        <svg class="icon expand" aria-hidden="true"><use href="#plus"/></svg>
+      </summary>
+      <div class="content">
+        <div class="segmented" role="group" aria-label="选择评分维度" id="scoreTabs"></div>
+        <div class="breakdown">
+          <svg id="radarSvg" viewBox="0 0 320 280" role="img" aria-label="单项评分雷达图"></svg>
+          <div id="dimensions"></div>
+        </div>
+        <details class="more">
+          <summary>评分规则</summary>
+          <div id="rules"></div>
+        </details>
+        <details class="more" id="suggestions">
+          <summary>改进建议</summary>
+          <div id="recList"></div>
+        </details>
+      </div>
+    </details>
+    <details class="chapter" id="results" data-key="5" hidden>
+      <summary>
+        <svg class="icon" aria-hidden="true"><use href="#outcome"/></svg>实际成果
+        <span class="preview" id="outcomePreview"></span>
+        <svg class="icon expand" aria-hidden="true"><use href="#plus"/></svg>
+      </summary>
+      <div class="content" id="outcomeList"></div>
+    </details>
+    <details class="chapter" id="drawer-2" data-key="2">
+      <summary>
+        <svg class="icon" aria-hidden="true"><use href="#tools"/></svg>工具与技能
+        <span class="preview" id="toolPreview"></span>
+        <svg class="icon expand" aria-hidden="true"><use href="#plus"/></svg>
+      </summary>
+      <div class="content">
+        <details class="more" id="libraryPanel" hidden>
+          <summary>技能库<span class="preview" id="libraryCount"></span></summary>
+          <div id="libraryInfo"></div>
+        </details>
+        <details class="more" id="workflowPanel" hidden>
+          <summary>工作流与注意力解放<span class="preview" id="workflowCount"></span></summary>
+          <div id="workflowInfo"></div>
+        </details>
+        <div id="agentTbody"></div>
+        <details class="more" id="models">
+          <summary>模型用量<span class="preview" id="modelCount"></span></summary>
+          <div id="tierComp"></div>
+          <div id="modelList"></div>
+        </details>
+        <details class="more" id="skills">
+          <summary>常用技能<span class="preview" id="skillCount"></span></summary>
+          <div id="skillList"></div>
+        </details>
+      </div>
+    </details>
+    <details class="chapter" id="drawer-3" data-key="3">
+      <summary>
+        <svg class="icon" aria-hidden="true"><use href="#trend"/></svg>活动趋势
+        <span class="preview" id="activityPreview"></span>
+        <svg class="icon expand" aria-hidden="true"><use href="#plus"/></svg>
+      </summary>
+      <div class="content">
+        <div id="timeline">
+          <div class="controls">
+            <div class="segmented" role="group" aria-label="时间范围" id="granularity"></div>
+            <div class="segmented" role="group" aria-label="趋势指标" id="metrics"></div>
+          </div>
+          <div id="legend"></div>
+          <svg id="tlChart" role="img" aria-label="活动趋势"></svg>
+          <div class="stepper">
+            <button class="icon-button" id="prevDate" aria-label="上一时段"><svg class="icon back" aria-hidden="true"><use href="#next"/></svg></button>
+            <output id="dateLabel"></output>
+            <button class="icon-button" id="nextDate" aria-label="下一时段"><svg class="icon" aria-hidden="true"><use href="#next"/></svg></button>
+          </div>
+          <div id="dateStats" aria-live="polite"></div>
+          <details class="more" id="timeDetails">
+            <summary>数据表</summary>
+            <div id="timeTable" class="scroll" tabindex="0" role="region" aria-label="各时段数据"></div>
+          </details>
+        </div>
+        <details class="more" id="hygiene">
+          <summary>记录筛选<span class="preview" id="removed"></span></summary>
+          <div id="filters"></div>
+        </details>
+      </div>
+    </details>
+    <details class="chapter" id="drawer-4" data-key="4">
+      <summary>
+        <svg class="icon" aria-hidden="true"><use href="#review"/></svg>案例核对
+        <span class="preview" id="calPreviewStat"></span>
+        <svg class="icon expand" aria-hidden="true"><use href="#plus"/></svg>
+      </summary>
+      <div class="content">
+        <div id="reviewPane">
+          <div class="controls">
+            <div class="stepper">
+              <button class="icon-button" id="prevCase" aria-label="上一条案例"><svg class="icon back" aria-hidden="true"><use href="#next"/></svg></button>
+              <output id="casePage"></output>
+              <button class="icon-button" id="nextCase" aria-label="下一条案例"><svg class="icon" aria-hidden="true"><use href="#next"/></svg></button>
+            </div>
+          </div>
+          <div id="evList"></div>
+        </div>
+      </div>
+    </details>
+  </section>
+  <footer>
+    <details class="about">
+      <summary>报告信息</summary>
+      <div id="meta"></div>
+    </details>
+    <button id="toggleAllBtn" aria-keyshortcuts="e">展开全部</button>
+  </footer>
+</main>
+<script id="payload" type="application/json">@@PAYLOAD@@</script>
+<script>/*@@SCRIPT@@*/</script>
+</body>
+</html>

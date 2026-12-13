@@ -1,0 +1,366 @@
+{
+  "id": "think-intensity-v5-arch",
+  "title": "ThinkIntensity Architecture (v4.6 + v5.0 Dual-Axis)",
+  "subtitle": "Local-first multi-agent transcript analysis, 4-level hygiene, contractual delegation guard, and privacy-safe 4-quadrant reporting",
+  "tag": "RESTRY/THINKINTENSITY · FEAT/V5-DUAL-AXIS-QUADRANT",
+  "legend": true,
+  "gap": 156,
+  "row_gap": 56,
+  "valign": "top",
+  "steps_label": "Execution pipeline",
+  "steps": [
+    [1, "Detect & extract 8 local AI clients"],
+    [2, "Redact secrets & filter noise"],
+    [3, "Score Y Think Intensity x X AI Proficiency"],
+    [4, "Render 3-layer report & calibrate"]
+  ],
+  "note": {
+    "title": "Privacy & calibration invariants",
+    "lines": [
+      "All transcript parsing, redaction and scoring stay on this machine.",
+      "report-payload.v1.json carries scores, quadrant coordinates and counts only.",
+      "Contractual Skill delegation is credited positively; infra retries are dropped."
+    ]
+  },
+  "columns": [
+    [
+      {
+        "id": "adapters",
+        "title": "Local Client Adapters",
+        "sub": "extract_all.py + agents.py",
+        "status": "live",
+        "step": 1,
+        "tone": "default",
+        "footer": "Zero runtime deps · read-only DB copies",
+        "refs": [
+          { "kind": "file", "title": "Agent registry", "path": "skills/think-intensity/scripts/agents.py", "start": 64, "end": 97 },
+          { "kind": "file", "title": "Multi-agent extractor", "path": "skills/think-intensity/scripts/extract_all.py", "start": 1, "end": 134 },
+          { "kind": "file", "title": "T3 Code extractor", "path": "skills/think-intensity/scripts/extract_t3.py", "start": 1, "end": 180 }
+        ],
+        "sections": [
+          {
+            "id": "adapters-clients",
+            "title": "8 Supported Agents",
+            "content": {
+              "label": "Local transcript stores",
+              "cols": 2,
+              "tiles": [
+                { "label": "Claude Code", "sub": "~/.claude/projects", "status": "live" },
+                { "label": "Codex", "sub": "~/.codex/sessions", "status": "live" },
+                { "label": "Copilot VS Code", "sub": "chatSessions", "status": "live" },
+                { "label": "Copilot CLI", "sub": "session-state", "status": "live" },
+                { "label": "Hermes Agent", "sub": "~/.hermes/state.db", "status": "live" },
+                { "label": "Pi", "sub": "~/.pi/agent/sessions", "status": "live" },
+                { "label": "Antigravity", "sub": "conversations/*.db", "status": "live" },
+                { "label": "T3 Code", "sub": "statev2.sqlite", "status": "trial" }
+              ]
+            }
+          }
+        ]
+      },
+      {
+        "id": "redact-select",
+        "title": "Redaction & Selection",
+        "sub": "redact.py + select.py + detect.py",
+        "status": "live",
+        "step": 2,
+        "footer": "Emits UnifiedEvent v1 + device_id",
+        "refs": [
+          { "kind": "file", "title": "Secret redactor", "path": "skills/think-intensity/scripts/redact.py", "start": 1, "end": 100 },
+          { "kind": "file", "title": "UnifiedEvent schema", "path": "schemas/unified-event.v1.json", "start": 1, "end": 80 }
+        ],
+        "sections": [
+          {
+            "id": "redact-rules",
+            "title": "Pre-write Sanitization",
+            "content": {
+              "cols": 2,
+              "tiles": [
+                { "label": "Secret Masking", "sub": "[REDACTED:kind]" },
+                { "label": "Model & Duration", "sub": "model + duration_sec" },
+                { "label": "Scope Picker", "sub": "projects & sessions" },
+                { "label": "Host Hash", "sub": "12-char device_id" }
+              ]
+            }
+          }
+        ]
+      }
+    ],
+    [
+      {
+        "id": "hygiene",
+        "title": "4-Level Hygiene & Delegation Guard",
+        "sub": "scripts/hygiene.py",
+        "status": "trial",
+        "step": 2,
+        "tone": "accent",
+        "footer": "Tested in tests/test_v5_pipeline.py",
+        "refs": [
+          { "kind": "file", "title": "Hygiene pipeline", "path": "skills/think-intensity/scripts/hygiene.py", "start": 1, "end": 230 },
+          { "kind": "file", "title": "Regression tests", "path": "tests/test_v5_pipeline.py", "start": 1, "end": 165 }
+        ],
+        "sections": [
+          {
+            "id": "hygiene-rules",
+            "title": "Noise & Delegation Classifier",
+            "content": {
+              "card": {
+                "title": "Pre-scoring calibration gates",
+                "rows": [
+                  ["L1 infra_retry", "Drop abort & network retries (5m)"],
+                  ["L2 probe_noise", "Drop ping, say yes, compaction"],
+                  ["L3 cross_device", "Flag off-machine days via Git"],
+                  ["L4 contractual", "Credit Skill + post-check auth"]
+                ]
+              }
+            }
+          }
+        ]
+      },
+      {
+        "id": "v4-llm",
+        "title": "v4.6 Independent LLM Raters",
+        "sub": "batch.py + agents/ti-rater.md + aggregate.py",
+        "status": "live",
+        "footer": "Optional deep semantic rating + reliability rerate",
+        "refs": [
+          { "kind": "file", "title": "Subagent rater", "path": "agents/ti-rater.md", "start": 1, "end": 48 },
+          { "kind": "file", "title": "Rubric v4.6", "path": "skills/think-intensity/references/rubric.md", "start": 1, "end": 118 },
+          { "kind": "file", "title": "Aggregator", "path": "skills/think-intensity/scripts/aggregate.py", "start": 1, "end": 286 }
+        ],
+        "sections": [
+          {
+            "id": "v4-steps",
+            "title": "Semantic Rating Loop",
+            "content": {
+              "cols": 2,
+              "tiles": [
+                { "label": "5 Dimensions", "sub": "Intent · Judge · Verify" },
+                { "label": "T1-T5 Attitudes", "sub": "CCTDI dispositions" },
+                { "label": "verify.py", "sub": "Verbatim quote check" },
+                { "label": "sample.py", "sub": "Independent re-rate" }
+              ]
+            }
+          }
+        ]
+      }
+    ],
+    [
+      {
+        "id": "dual-axis",
+        "title": "v5.0 Dual-Axis Quadrant Engine",
+        "sub": "score_dual_axis.py + profiles/*.json",
+        "status": "trial",
+        "step": 3,
+        "tone": "dark",
+        "footer": "Caps X2 when >85% turns force flagship model",
+        "refs": [
+          { "kind": "file", "title": "Dual-axis scorer", "path": "skills/think-intensity/scripts/score_dual_axis.py", "start": 1, "end": 420 },
+          { "kind": "file", "title": "SWE role profile", "path": "profiles/swe.json", "start": 1, "end": 24 },
+          { "kind": "file", "title": "PM role profile", "path": "profiles/pm.json", "start": 1, "end": 24 },
+          { "kind": "file", "title": "Rubric v5.0", "path": "skills/think-intensity/references/rubric-v5.md", "start": 1, "end": 40 }
+        ],
+        "sections": [
+          {
+            "id": "axis-y",
+            "title": "Y-Axis: Think Intensity",
+            "content": {
+              "label": "Y-Axis · Think Intensity (0-100)",
+              "cols": 2,
+              "tiles": [
+                { "label": "Y1 Solving Depth", "sub": "55% · L4 + duration" },
+                { "label": "Y2 Verify & Control", "sub": "45% · critique + contract" }
+              ]
+            }
+          },
+          {
+            "id": "axis-x",
+            "title": "X-Axis: AI Proficiency",
+            "content": {
+              "label": "X-Axis · AI Proficiency (0-100)",
+              "cols": 2,
+              "tiles": [
+                { "label": "X1 Skill Mastery", "sub": "25% · active skills" },
+                { "label": "X2 Model Routing", "sub": "25% · tier alignment" },
+                { "label": "X3 Parallel Async", "sub": "25% · subagents & lanes" },
+                { "label": "X4 Pacing & Git", "sub": "25% · long runs & commits" }
+              ]
+            }
+          }
+        ]
+      },
+      {
+        "id": "contracts",
+        "title": "Privacy Contracts & Profiles",
+        "sub": "schemas/*.v1.json + profiles/*.json",
+        "status": "trial",
+        "step": 3,
+        "footer": "Zero raw transcript leakage",
+        "refs": [
+          { "kind": "file", "title": "Report payload schema", "path": "schemas/report-payload.v1.json", "start": 1, "end": 95 },
+          { "kind": "file", "title": "v5 Design doc", "path": "docs/DESIGN-v5-dual-axis.md", "start": 1, "end": 45 }
+        ],
+        "sections": [
+          {
+            "id": "contract-items",
+            "title": "Output Contracts",
+            "content": {
+              "cols": 1,
+              "tiles": [
+                { "label": "report-payload.v1.json", "sub": "Scores, quadrant, funnel, models" },
+                { "label": "Role Profiles (SWE / PM)", "sub": "Custom weights & Git toggle" },
+                { "label": "--strict-privacy Mode", "sub": "Strips quotes & repo names" }
+              ]
+            }
+          }
+        ]
+      }
+    ],
+    [
+      {
+        "id": "local-report",
+        "title": "3-Layer Local HTML Report",
+        "sub": "render_v5.py + render.py + i18n",
+        "status": "live",
+        "step": 4,
+        "tone": "default",
+        "footer": "Self-contained HTML + PDF print",
+        "refs": [
+          { "kind": "file", "title": "v5 Dual-axis renderer", "path": "skills/think-intensity/scripts/render_v5.py", "start": 1, "end": 395 },
+          { "kind": "file", "title": "v4 Report renderer", "path": "skills/think-intensity/scripts/render.py", "start": 1, "end": 119 }
+        ],
+        "sections": [
+          {
+            "id": "report-layers",
+            "title": "Progressive Disclosure",
+            "content": {
+              "cols": 1,
+              "tiles": [
+                { "label": "L0 4-Quadrant & Frontier", "sub": "Overall + per-agent + CIO view" },
+                { "label": "L1 Funnel & Model Tiers", "sub": "Weekly depth vs switch tax" },
+                { "label": "L2 Evidence & Calibration", "sub": "Export calibration-feedback.json" }
+              ]
+            }
+          }
+        ]
+      },
+      {
+        "id": "cloud-hub",
+        "title": "Cloud Team & CIO Dashboard",
+        "sub": "Multi-device merge & coaching offering",
+        "status": "planned",
+        "footer": "Keyed by (user_alias, device_id, date)",
+        "sections": [
+          {
+            "id": "cloud-features",
+            "title": "Enterprise Offering",
+            "content": {
+              "cols": 1,
+              "tiles": [
+                { "label": "Team Quadrant Scatter", "sub": "Spot Frontier 10x peers", "status": "planned" },
+                { "label": "Cross-Device Merge", "sub": "Eliminates remote devbox gaps", "status": "planned" },
+                { "label": "Role Playbooks", "sub": "Targeted enablement plans", "status": "planned" }
+              ]
+            }
+          }
+        ]
+      }
+    ]
+  ],
+  "groups": [
+    {
+      "id": "grp-local-ingest",
+      "label": "LOCAL INGESTION",
+      "sub": "Read-only extraction on user machine",
+      "members": ["adapters", "redact-select"]
+    },
+    {
+      "id": "grp-eval-core",
+      "label": "HYGIENE & EVALUATION",
+      "sub": "Calibration gates + Dual-Axis + LLM Rater",
+      "members": ["hygiene", "v4-llm", "dual-axis", "contracts"]
+    },
+    {
+      "id": "grp-delivery",
+      "label": "REPORT & CLOUD BOUNDARY",
+      "sub": "Desensitized payload only",
+      "members": ["local-report", "cloud-hub"]
+    }
+  ],
+  "links": [
+    {
+      "id": "lnk-extract-redact",
+      "from": "adapters",
+      "to": "redact-select",
+      "start": "bottom",
+      "end": "top",
+      "kind": "flow",
+      "label": "raw turns"
+    },
+    {
+      "id": "lnk-redact-hygiene",
+      "from": "redact-select",
+      "to": "hygiene",
+      "start": "right",
+      "end": "left",
+      "kind": "flow",
+      "label": "UnifiedEvent v1"
+    },
+    {
+      "id": "lnk-redact-v4",
+      "from": "redact-select",
+      "to": "v4-llm",
+      "start": "right",
+      "end": "left",
+      "lane": "bottom",
+      "kind": "flow",
+      "label": "batches"
+    },
+    {
+      "id": "lnk-hygiene-dual",
+      "from": "hygiene",
+      "to": "dual-axis",
+      "start": "right",
+      "end": "left",
+      "kind": "flow",
+      "label": "clean turns"
+    },
+    {
+      "id": "lnk-v4-dual",
+      "from": "v4-llm",
+      "to": "dual-axis",
+      "start": "right",
+      "end": "left",
+      "kind": "flow",
+      "label": "optional blend"
+    },
+    {
+      "id": "lnk-dual-contracts",
+      "from": "dual-axis",
+      "to": "contracts",
+      "start": "bottom",
+      "end": "top",
+      "kind": "flow",
+      "label": "payload.v1"
+    },
+    {
+      "id": "lnk-contracts-report",
+      "from": "contracts",
+      "to": "local-report",
+      "start": "right",
+      "end": "left",
+      "kind": "flow",
+      "label": "local render"
+    },
+    {
+      "id": "lnk-contracts-cloud",
+      "from": "contracts",
+      "to": "cloud-hub",
+      "start": "right",
+      "end": "left",
+      "lane": "bottom",
+      "kind": "planned",
+      "label": "opt-in sync"
+    }
+  ]
+}

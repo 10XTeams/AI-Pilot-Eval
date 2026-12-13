@@ -7,17 +7,21 @@ into --out. select.py, batch.py and every later step work on the result unchange
 aggregate.py scores each agent separately as well as together.
 
 Usage:
-  extract_all.py --out DIR [--agents claude,copilot | --agents all]
+  extract_all.py --out DIR [--agents current | --agents claude,copilot | --all-agents]
+                 [--current-agent LABEL]
                  [--days 30 | --since YYYY-MM-DD [--until YYYY-MM-DD]]
                  [--include REGEX] [--exclude REGEX] [--max-turns-per-project N]
                  [--source LABEL=PATH ...]
-`--agents all` (the default) takes every supported agent that detect.py finds with
-sessions in the period.
+By default (`--agents current`), only the currently running host agent is extracted.
+Pass `--all-agents` (or `--agents all`) to opt in to every supported agent detected
+with sessions in the period, or pass a comma-separated `--agents` list.
 """
 import argparse
+import hashlib
 import importlib.util
 import json
 import shutil
+import socket
 import subprocess
 import sys
 from datetime import datetime, timedelta, timezone
@@ -38,10 +42,52 @@ det = load('ti_detect', 'detect.py')
 ex = load('ti_extract', 'extract.py')
 
 
+def resolve_agents(agents_arg, all_agents=False, current_agent=None, since=None, env=None):
+    """Resolve which agent entries to extract.
+
+    Default is strictly the single currently running host agent (`current`).
+    Multi-agent extraction happens only when explicitly requested via `--all-agents`,
+    `--agents all`, or a comma-separated list of agent labels.
+    """
+    spec = 'all' if all_agents else (agents_arg or 'current').strip()
+    if spec == 'all':
+        if since is None:
+            since = datetime.now(timezone.utc) - timedelta(days=30)
+        return [ag.lookup(r['id']) for r in det.detect(since) if r['supported'] and r['recent']]
+    if spec == 'current':
+        entry = ag.lookup(current_agent.strip()) if current_agent else ag.detect_current_agent(env=env)
+        if not entry:
+            known = ', '.join(x['label'] for x in ag.AGENTS)
+            raise ValueError(
+                'Cannot detect the currently running host agent. '
+                f'Pass --agents <label> (known: {known}) or --all-agents to include all detected agents.'
+            )
+        if not entry['extractor']:
+            raise ValueError(f'{entry["name"]} is detected but not supported yet (no extractor).')
+        return [entry]
+    chosen = []
+    seen = set()
+    for k in (x.strip() for x in spec.split(',') if x.strip()):
+        entry = ag.lookup(k)
+        if not entry:
+            raise ValueError(f'Unknown agent "{k}". Known: ' + ', '.join(x['label'] for x in ag.AGENTS))
+        if not entry['extractor']:
+            raise ValueError(f'{entry["name"]} is detected but not supported yet (no extractor).')
+        if entry['id'] not in seen:
+            seen.add(entry['id'])
+            chosen.append(entry)
+    return chosen
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument('--out', required=True)
-    ap.add_argument('--agents', default='all', help='comma-separated ids or labels from detect.py, or "all"')
+    ap.add_argument('--agents', default='current',
+                    help='"current" (default: only the currently running agent), "all", or comma-separated labels')
+    ap.add_argument('--all-agents', action='store_true',
+                    help='opt in to extract every supported local agent with sessions in the period')
+    ap.add_argument('--current-agent',
+                    help='explicit label of the currently running host agent when --agents current is used')
     ap.add_argument('--days', type=int, default=30)
     ap.add_argument('--since')
     ap.add_argument('--until')
@@ -52,20 +98,13 @@ def main():
                     help='custom transcript location for one agent, e.g. copilot=/path/to/Code/User; repeatable')
     a = ap.parse_args()
 
-    if a.agents.strip() == 'all':
-        now = datetime.now(timezone.utc)
-        until = datetime.fromisoformat(a.until).replace(tzinfo=timezone.utc) + timedelta(days=1) if a.until else now
-        since = datetime.fromisoformat(a.since).replace(tzinfo=timezone.utc) if a.since else until - timedelta(days=a.days)
-        chosen = [ag.lookup(r['id']) for r in det.detect(since) if r['supported'] and r['recent']]
-    else:
-        chosen = []
-        for k in (x.strip() for x in a.agents.split(',') if x.strip()):
-            entry = ag.lookup(k)
-            if not entry:
-                sys.exit(f'Unknown agent "{k}". Known: ' + ', '.join(x['label'] for x in ag.AGENTS))
-            if not entry['extractor']:
-                sys.exit(f'{entry["name"]} is detected but not supported yet (no extractor).')
-            chosen.append(entry)
+    now = datetime.now(timezone.utc)
+    until = datetime.fromisoformat(a.until).replace(tzinfo=timezone.utc) + timedelta(days=1) if a.until else now
+    since = datetime.fromisoformat(a.since).replace(tzinfo=timezone.utc) if a.since else until - timedelta(days=a.days)
+    try:
+        chosen = resolve_agents(a.agents, all_agents=a.all_agents, current_agent=a.current_agent, since=since)
+    except ValueError as err:
+        sys.exit(str(err))
     if not chosen:
         sys.exit('No supported agent with sessions in the period. Run detect.py to see what is on this machine.')
 
@@ -120,6 +159,7 @@ def main():
         sys.exit('Every extractor failed; see the messages above.')
     merged['agents'] = agents_meta
     merged['agent'] = agents_meta[0]['id'] if len(agents_meta) == 1 else 'multi'
+    merged['device_id'] = hashlib.sha256(socket.gethostname().encode('utf-8')).hexdigest()[:12]
     shutil.rmtree(parts, ignore_errors=True)
     out.mkdir(parents=True, exist_ok=True)
     for x in agents_meta:

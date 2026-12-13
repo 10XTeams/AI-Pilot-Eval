@@ -147,7 +147,9 @@ def extract_session(path, since, until):
         if not when or when < since or when >= until:
             cur = None
             return
-        cur = {'session': sid, 'ts': when.isoformat()[:16], 'user': text[:3000], '_texts': []}
+        cur = {'session': sid, 'ts': when.isoformat()[:16], 'user': text[:3000], '_texts': [], '_start_ts': when.timestamp()}
+        if tc.get('model'):
+            cur['model'] = str(tc['model'])
         if is_full_auto(tc):
             cur['autopilot'] = True
         turns.append(cur)
@@ -166,6 +168,8 @@ def extract_session(path, since, until):
         typ, p = d.get('type'), d.get('payload') or {}
         if typ == 'turn_context':
             tc = p
+            if cur is not None and tc.get('model') and not cur.get('model'):
+                cur['model'] = str(tc['model'])
             continue
         if typ == 'event_msg':
             et = p.get('type')
@@ -177,6 +181,9 @@ def extract_session(path, since, until):
                     if text:
                         start(text, d.get('timestamp'))
                 elif it_t == 'AgentMessage' and cur is not None:
+                    end_dt = ex.parse_ts(d.get('timestamp') or '')
+                    if end_dt:
+                        cur['_end_ts'] = end_dt.timestamp()
                     t = text_of(it.get('content'))
                     if t:
                         cur['_texts'].append(t)
@@ -189,6 +196,9 @@ def extract_session(path, since, until):
                 if text and not INJECTED.match(text):
                     start(text, d.get('timestamp'))
             elif et == 'agent_message' and not has_items and cur is not None:
+                end_dt = ex.parse_ts(d.get('timestamp') or '')
+                if end_dt:
+                    cur['_end_ts'] = end_dt.timestamp()
                 if (p.get('message') or '').strip():
                     cur['_texts'].append(p['message'].strip())
             elif et == 'turn_aborted' and cur is not None:

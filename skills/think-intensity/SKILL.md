@@ -10,7 +10,7 @@ Everything stays on this machine: transcripts are read locally, rated by subagen
 Paths: `SK` = the folder that contains this SKILL.md (in Claude Code that is `${CLAUDE_PLUGIN_ROOT}/skills/think-intensity`; in GitHub Copilot and Antigravity use the path you loaded this file from). The rater's instructions are in `$SK/../../agents/ti-rater.md`. Run directory: `RUN=~/.think-intensity/runs/<YYYY-MM-DD-HHMM>` (create it; on Windows `~` is `%USERPROFILE%`). All scripts are plain Python 3 with no dependencies; run them with `python3 -I` (on Windows without `python3`, use `py -3 -I` or `python -I`).
 
 ## Agents: whose transcripts, and where this runs
-The plugin is installed in one agent (the **host**) and can rate the transcripts of **every supported agent on this machine**, not only the host's. Step 0 finds them; the user picks which to include.
+The plugin runs inside one **host agent** (the agent executing this skill). **By default, only the currently running host agent's transcripts are evaluated** (`--agents current`). When other supported agents are also present on this machine, Step 0 lets the user explicitly choose whether to keep only the current agent (default) or opt in to all detected agents (`--all-agents` / `--agents all`) or specific agents.
 
 Supported transcript sources (registered in `scripts/agents.py`; each home is searched in the current user's home and, from WSL, in the Windows profiles too):
 
@@ -23,6 +23,7 @@ Supported transcript sources (registered in `scripts/agents.py`; each home is se
 | `hermes` | Hermes Agent | `~/.hermes/state.db`, read-only (`extract_hermes.py`) | cron and subagent sessions, other people's chat messages, system-written prompts |
 | `pi` | Pi | `~/.pi/agent/sessions` (`extract_pi.py`) | orchestrated sessions whose user messages are only a brief file |
 | `antigravity` | Antigravity | `~/.gemini/antigravity/conversations/*.db`, read from a temporary copy (`extract_antigravity.py`) | system notifications, subagent conversations |
+| `t3` | T3 Code | `~/.t3/userdata/statev2.sqlite`, read from a temporary copy (`extract_t3.py`) | subagent/delegated threads, imported threads from other agents |
 
 Hermes conversations held in Feishu chats are named `hermes:feishu-dm` or `hermes:feishu-group-<chat>`. Hermes in group chats can produce many turns; suggest `sample` mode when it dominates the table.
 
@@ -45,17 +46,28 @@ Parse from the user's request (defaults in brackets). Which projects and convers
 - `--pdf` to also export a PDF
 - `--no-rerate` to skip the reliability check
 
-## Step 0 — Find the agents on this machine
+## Step 0 — Choose agent scope (default: current agent only)
 ```
 python3 -I $SK/scripts/detect.py --days 30
 ```
-Show the user the table (agent, sessions in the period, newest date, status) and ask which **ratable** agents to include; default all of them (the `ratable:` line). Mention agents that are found but not supported yet, so the user knows they were seen and skipped. If the user already named agents ("只评 Copilot"), use those and just state it. If the user names an agent that is not supported yet, say so and continue with the others.
+Show the user the detected table (agent, sessions in the period, newest date, status) with the currently running host agent highlighted (`current:`).
+- **Default scope is ONLY the single currently running host agent** (do NOT include all agents by default).
+- If the user already specified scope in their prompt (e.g. "只评当前 Agent", "只评 Copilot", or "评本机所有 Agent"), follow that choice and state it clearly.
+- Otherwise, when other ratable agents exist on this machine, ask the user at runtime (using the host's question tool or plain text) to choose:
+  1. **Only the current running agent (Recommended / Default)** — e.g. `--agents current --current-agent <host-label>`
+  2. **All detected agents on this machine** — `--all-agents` (or `--agents all`)
+  3. **Specific agents** — comma-separated labels from the `ratable:` line
+- Mention any agents that were found but are not supported yet.
 
 ## Step 1 — Extract
 ```
-python3 -I $SK/scripts/extract_all.py --out $RUN/data --agents claude,copilot --days 30 [--include …] [--exclude …] [--max-turns-per-project N]
+# Default (only the currently running host agent):
+python3 -I $SK/scripts/extract_all.py --out $RUN/data --agents current --current-agent <host-label> --days 30 [--include …] [--exclude …] [--max-turns-per-project N]
+
+# Only when the user opts in to all local agents:
+python3 -I $SK/scripts/extract_all.py --out $RUN/data --all-agents --days 30
 ```
-`--agents` takes the chosen labels (or `all`). Project names become `<label>:<project>` (e.g. `copilot:my-app`), so each project shows which agent it came from, and the report scores each agent separately as well as together. If an agent's transcripts live somewhere else, pass `--source <label>=PATH` (repeatable), e.g. `--source copilot=/path/to/Code/User` or `--source codex=/path/to/.codex`.
+`--agents` defaults to `current` (only the running host agent; uses `--current-agent` or host env detection and never silently falls back to `all`). Pass `--all-agents` (or `--agents all`) only when the user chooses to include every detected agent, or pass comma-separated labels (e.g. `--agents claude,codex`). Project names become `<label>:<project>` (e.g. `copilot:my-app`), so each project shows which agent it came from; when multiple agents are chosen, the report scores each agent separately as well as together. If an agent's transcripts live somewhere else, pass `--source <label>=PATH` (repeatable), e.g. `--source copilot=/path/to/Code/User` or `--source codex=/path/to/.codex`.
 Copilot projects are named after the workspace folder; sessions opened with no folder are grouped as `(no-folder)`. Copilot requests sent by the Try Again button are dropped; turns run in Autopilot are marked `autopilot`, and questions Autopilot answered are marked as not answered by the user.
 `--include/--exclude` only narrow what is extracted; the user still picks in Step 1b.
 Sessions from every interactive front end are included (terminal `cli`, VS Code `claude-vscode`, Desktop, JetBrains …); programmatic `sdk-*` sessions (`claude -p`, Agent SDK — prompts written by scripts) are skipped. Use `--skip-entrypoints ''` to keep them, or `--entrypoints cli,claude-vscode` for an explicit allowlist. Mention the per-agent turn counts, `turns_by_entrypoint` and `excluded_sessions` from the output when showing the table in Step 1b. A session that ran this evaluation is always skipped (it is the evaluation, not the user's work). Secrets in the extracted text (provider tokens, keys, passwords, connection strings, JWTs, long high-entropy strings) are masked as `[REDACTED:<kind>]` before anything is written; `redacted` in the output says how many. To mask an older run in place: `python3 -I $SK/scripts/redact.py $RUN/data $RUN/batches`.
@@ -129,3 +141,34 @@ If `summary.comparable` is false (different rubric versions or rater models), sa
 Tell the user, briefly and in their language: total /100 and how it splits across the groups (`groups[].points` of `budget`: 低 16.7, 中 33.3, 高 50, so a group with no problems adds 0); the state of each task group (低探索性 / 中探索性 / 高探索性); the weakest dimension and the lowest attitude; when several agents were rated, each agent's total and group states from `agents[]` and where they differ most; agreement figures (flag any dimension with exact agreement below 80% as medium confidence); and where the report files are. Point out that results describe behaviour visible in this machine's transcripts of the evaluated agents only: for Claude Code the terminal, IDE extensions and the Desktop Code tab (not claude.ai chats); for the other agents the local stores listed in the table above (not cloud or web sessions such as Copilot on github.com or Codex cloud tasks). Name what each extractor left out (`excluded_sessions`).
 
 When the user compares with an earlier run, read both `summary.json` files and compare group states and dimensions, noting any change in rubric version or rater model.
+
+## Dual-axis assessment (rubric 5.1, payload 5.0)
+
+For a fast, deterministic dual-axis evaluation (Y: 思考强度 × X: AI 熟练程度) with 4-level noise hygiene (`infra_retry`, `probe_noise`, `cross_device_gap`, `contractual_delegation`), Frontier 10× classification, per-agent coordinates, local report payload (`schemas/report-payload.v1.json`), and interactive calibration feedback:
+
+```bash
+# After Step 1 (default current host agent only: `extract_all.py --out $RUN/data --agents current --current-agent <host> --days 30`;
+# or add `--all-agents` only if the user explicitly opted in to all local agents):
+python3 -I $SK/scripts/score_dual_axis.py \
+  --data $RUN/data \
+  --out $RUN/payload.v1.json \
+  --profile swe \
+  [--git-roots ~/projects] \
+  [--trajectory] \
+  [--user-alias <name>] \
+  [--strict-privacy]
+
+python3 -I $SK/scripts/render_v5.py \
+  --payload $RUN/payload.v1.json \
+  --out $RUN/report.v5.html
+```
+
+See `docs/DESIGN-v5-dual-axis.md` and `references/rubric-v5.md` for full dual-axis weights, contractual delegation protection, always-max-model capping, and client role profile customization (`profiles/swe.json`, `profiles/pm.json`).
+
+The personal score also checks skill maintenance and reuse (X5). Never execute discovered skills. Use repeated `--skill-root PATH` to replace automatic discovery, or `--no-skill-library` to skip it. For skill revisions in `--git-roots`, match the repository email or an explicit `--skill-author-email EMAIL` exactly. An initial import does not establish authorship. Use `--strict-privacy` to omit the library evidence list, and `render_v5.py --inline` for a preview without excerpts or skill names.
+
+Separate the current inventory from usage during the report window. Report observed changes and later calls. Distinguish automatic changes from user requests. Leave authorship unknown without proof. With insufficient evidence, omit X5 and redistribute its weight. Per-tool scores exclude the shared personal library.
+
+Use the same data window for comparisons. For a retrospective run, replace the live Git and skill source flags with `--snapshot <prior-payload.json>`. This reuses the matching daily commit counts and skill assessment only. Recompute behavior from the actual local turns. Preserve the prior report under its original filename. Never interpret a difference across rubric versions as a personal trend.
+
+Personal reports show thinking and AI use separately. The third section covers time, quality, first-time achievements and business impact without adding points. Record missing outcomes as unknown. Never infer personal time savings from model latency or a defect reduction from successful tests. For a shareable summary use short labels and the inline renderer, keeping case excerpts on the local machine.

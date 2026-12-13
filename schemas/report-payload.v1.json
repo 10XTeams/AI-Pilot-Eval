@@ -1,0 +1,124 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/10XTeams/ThinkIntensity/schemas/report-payload.v1.json",
+  "title": "ThinkIntensity ReportPayload v1 (Local Report Contract)",
+  "description": "Local score report. May include private excerpts and skill names. Do not publish the payload.",
+  "type": "object",
+  "required": ["schema_version", "generated_at", "device_id", "role_profile", "window", "hygiene", "axes", "quadrant", "sub_dimensions"],
+  "properties": {
+    "schema_version": { "const": "5.0" },
+    "rubric_version": { "enum": ["5.0", "5.1"] },
+    "scored_turns": { "type": "integer", "minimum": 0 },
+    "execution_stats": { "type": "object" },
+    "pending": { "type": "array", "items": { "type": "object", "required": ["code", "name", "scenes", "days"] } },
+    "outcomes": {
+      "type": "array",
+      "items": {
+        "type": "object", "required": ["code", "name", "status", "note"],
+        "properties": {
+          "code": { "enum": ["time", "quality", "breakthrough", "value"] },
+          "status": { "enum": ["pending", "self_reported"] },
+          "name": { "type": "string" },
+          "note": { "type": "string" },
+          "observation": { "type": "string" }
+        }
+      }
+    },
+    "generated_at": { "type": "string" },
+    "device_id": { "type": "string", "description": "Anonymized 12-char host hash for cloud multi-device merge." },
+    "user_alias": { "type": "string" },
+    "strict_privacy": { "type": "boolean" },
+    "role_profile": {
+      "type": "object",
+      "required": ["id", "name"],
+      "properties": {
+        "id": { "type": "string" },
+        "name": { "type": "string" }
+      }
+    },
+    "window": {
+      "type": "object",
+      "required": ["since", "until", "days", "active_days"],
+      "properties": {
+        "since": { "type": "string" },
+        "until": { "type": "string" },
+        "days": { "type": "integer" },
+        "active_days": { "type": "integer" },
+        "cross_device_gap_days": { "type": "array", "items": { "type": "string" } }
+      }
+    },
+    "hygiene": {
+      "type": "object",
+      "required": ["raw_turns", "valid_turns", "dropped_infra_retry", "dropped_probe_noise", "dropped_cross_client_dup", "contractual_delegation_turns", "blind_handover_turns"],
+      "properties": {
+        "raw_turns": { "type": "integer" },
+        "valid_turns": { "type": "integer" },
+        "dropped_infra_retry": { "type": "integer" },
+        "dropped_probe_noise": { "type": "integer" },
+        "dropped_cross_client_dup": { "type": "integer" },
+        "contractual_delegation_turns": { "type": "integer" },
+        "blind_handover_turns": { "type": "integer" }
+      }
+    },
+    "axes": {
+      "type": "object",
+      "required": ["think_intensity", "ai_proficiency", "composite"],
+      "properties": {
+        "think_intensity": { "type": "number", "minimum": 0, "maximum": 100 },
+        "ai_proficiency": { "type": "number", "minimum": 0, "maximum": 100 },
+        "composite": { "type": "number", "minimum": 0, "maximum": 100 }
+      }
+    },
+    "quadrant": {
+      "type": "object",
+      "required": ["id", "label", "is_frontier", "reason"],
+      "properties": {
+        "id": { "type": "string", "enum": ["info_seeker", "solo_thinker", "tool_operator", "practitioner", "frontier"] },
+        "label": { "type": "string" },
+        "is_frontier": { "type": "boolean" },
+        "reason": { "type": "string" }
+      }
+    },
+    "sub_dimensions": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["code", "axis", "name", "score", "weight", "formula_summary"],
+        "properties": {
+          "code": { "type": "string" },
+          "axis": { "type": "string", "enum": ["Y", "X"] },
+          "name": { "type": "string" },
+          "score": { "type": "number", "minimum": 0, "maximum": 100 },
+          "weight": { "type": "number" },
+          "formula_summary": { "type": "string" },
+          "raw_metrics": { "type": "object" }
+        }
+      }
+    },
+    "agents": { "type": "array" },
+    "models": { "type": "object" },
+    "skills": {
+      "type": "object",
+      "properties": {
+        "library": {
+          "type": "object",
+          "required": ["status", "score", "as_of", "total", "by_source", "components"],
+          "properties": {
+            "status": { "enum": ["rated", "no_library", "sparse", "low_coverage", "unknown_origin", "no_history"] },
+            "score": { "type": ["number", "null"], "minimum": 0, "maximum": 100 },
+            "as_of": { "type": "string", "format": "date" },
+            "total": { "type": "integer", "minimum": 0 },
+            "by_source": { "type": "object" },
+            "components": { "type": "object" },
+            "examples": { "type": "array", "description": "Local maintenance evidence. Omitted from strict and inline reports." }
+          }
+        }
+      }
+    },
+    "daily": { "type": "array" },
+    "weekly": { "type": "array" },
+    "hourly": { "type": "array" },
+    "evidence": { "type": "array" },
+    "recommendations": { "type": "array" }
+  }
+}

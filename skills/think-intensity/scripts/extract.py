@@ -195,12 +195,16 @@ def extract_session(path, since, until, only, skip):
                 continue                              # only IDE context, nothing typed
             if marks:
                 c = c + '\n' + ' '.join(marks)
-            cur = {'session': sid, 'ts': d['timestamp'][:16], 'user': c[:3000], '_texts': []}
+            cur = {'session': sid, 'ts': d['timestamp'][:16], 'user': c[:3000], '_texts': [], '_start_ts': ts.timestamp()}
             turns.append(cur)
             lg = turn_lang(c)
             if lg:
                 langs[lg] = langs.get(lg, 0) + 1
         elif d.get('type') == 'assistant' and cur:
+            cur['_end_ts'] = ts.timestamp()
+            mdl = (d.get('message') or {}).get('model')
+            if mdl and not cur.get('model'):
+                cur['model'] = str(mdl)
             for b in d.get('message', {}).get('content') or []:
                 if not isinstance(b, dict):
                     continue
@@ -225,6 +229,10 @@ def extract_session(path, since, until, only, skip):
 def finish(turns):
     for t in turns:
         tx = t.pop('_texts')
+        st = t.pop('_start_ts', None)
+        et = t.pop('_end_ts', None)
+        if isinstance(st, (int, float)) and isinstance(et, (int, float)) and et >= st:
+            t['duration_sec'] = min(3600, int(round(et - st)))
         if tx:
             t['claude_head'] = tx[0][:200]
             t['claude'] = tx[-1][-600:]

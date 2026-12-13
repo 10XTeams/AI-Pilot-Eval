@@ -170,7 +170,7 @@ def extract_db(db, since, until, home_prefix, excluded):
     try:
         sessions = {r['id']: dict(r) for r in con.execute(
             'select id, source, user_id, chat_type, origin_json, cwd, parent_session_id, started_at, '
-            'last_activity_at, ended_at from sessions')}
+            'last_activity_at, ended_at, model from sessions')}
         # The owner on each messaging platform: whoever the direct-message sessions belong to.
         owners = {}
         for src in {s['source'] for s in sessions.values() if s['chat_type']}:
@@ -227,12 +227,16 @@ def extract_db(db, since, until, home_prefix, excluded):
                     if cur and cur['user'] == user:
                         continue                      # the same message logged twice in a row
                     when = datetime.fromtimestamp(ts, tz=timezone.utc)
-                    cur = {'session': sid[-8:], 'ts': when.isoformat()[:16], 'user': user, '_texts': []}
+                    cur = {'session': sid[-8:], 'ts': when.isoformat()[:16], 'user': user, '_texts': [], '_start_ts': float(ts)}
+                    if s['model']:
+                        cur['model'] = str(s['model'])
                     turns.append(cur)
                     lg = ex.turn_lang(typed)
                     if lg:
                         langs[lg] = langs.get(lg, 0) + 1
                 elif role == 'assistant' and cur is not None:
+                    if r['timestamp']:
+                        cur['_end_ts'] = float(r['timestamp'])
                     if text:
                         cur['_texts'].append(text)
                     for name, args in tool_calls_of(r['tool_calls']):
