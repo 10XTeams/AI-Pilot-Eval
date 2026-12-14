@@ -6,13 +6,20 @@ Computes the five dimensions (weighted by demand: 低1 中2 高3), the total out
 file is given — inter-rater agreement. Several --results dirs can be merged (e.g. one
 per machine).
 
+When the raters also scored AI Proficiency (rubric-y.md), adds `y`: six dimensions weighted like X
+(低1 中2 高3), the measured parts of Y4/Y5 from ymeasure.py, a total out of 100 with its level,
+weak spots, scores per work type and the cross-axis check (were amplified outputs looked at, X ③).
+The two axes are never added together.
+
 Usage: aggregate.py --results DIR [--results DIR2 …] --out summary.json
                     [--rerate rerate.result.json] [--manifest manifest.json …]
+                    [--ymeasure ymeasure.json …] [--workbench workbench.json]
 """
 import argparse
 import json
 import re
 from collections import Counter, defaultdict
+from math import log, log2
 from pathlib import Path
 
 RUBRIC_VERSION = '4.6'
@@ -25,6 +32,15 @@ ST = ['①', '②', '③', '④', '⑤']
 DIM = {'①': '意图清晰', '②': '独立判断', '③': '验证', '④': '理解', '⑤': '担当与标准'}
 FEATURES = ['不确定性', '主干决定数', '后果', '新颖度', '冲突']
 ATT = {'T1': '求真', 'T2': '开放', 'T3': '好奇', 'T4': '独立', 'T5': '审慎'}
+# AI Proficiency (Y axis), docs/Y轴-AI熟练度.md section 7
+YD = ['Y1', 'Y2', 'Y3', 'Y4', 'Y5', 'Y6']
+YW = {'Y1': 15, 'Y2': 20, 'Y3': 15, 'Y4': 15, 'Y5': 15, 'Y6': 20}
+YMIX = 0.6                 # Y4/Y5 = 0.6 × behaviour + 0.4 × measured
+Y_MIN_DIMS = 4             # fewer covered dimensions: no Y total
+Y5_MIN_EPISODES = 10
+Y4_MIN_MINUTES = 60
+YLEVELS = [(80, 'L4'), (60, 'L3'), (40, 'L2'), (20, 'L1'), (0, 'L0')]
+WORK = ['开发', '设计', '研究', '日常']
 
 
 def stage_val(p, s):
@@ -55,6 +71,133 @@ def perf(d):
     """How well a group did, 0–1: mean of its dimensions with at least MIN_N problems; None if none qualify."""
     xs = [v['score'] for v in d.values() if v['score'] is not None and v['n'] >= MIN_N]
     return sum(xs) / len(xs) / 10 if xs else None
+
+
+def yval(p, k):
+    v = ((p.get('y') or {}).get(k) or {}).get('v')
+    return (v - 1) / 4 if isinstance(v, int) and not isinstance(v, bool) and 1 <= v <= 5 else None
+
+
+def ydims(ps):
+    out = {}
+    for k in YD:
+        num = den = raw = 0.0; n = 0
+        for p in ps:
+            v = yval(p, k)
+            if v is None:
+                continue
+            w = W[p['demand']['level']]
+            num += w * v; den += w; raw += w * (v * 4 + 1); n += 1
+        out[k] = {'behavior': round(num / den, 3) if den else None, 'mean': round(raw / den, 2) if den else None, 'n': n}
+    return out
+
+
+def clip(x):
+    return max(0.0, min(1.0, x))
+
+
+def pct(xs, q):
+    xs = sorted(xs)
+    k = (len(xs) - 1) * q
+    f = int(k)
+    return xs[f] + (xs[min(f + 1, len(xs) - 1)] - xs[f]) * (k - f)
+
+
+def merge_measure(ms):
+    """Several ymeasure.json files (one per machine) into one."""
+    if not ms:
+        return None
+    s = lambda k: sum(m.get(k) or 0 for m in ms)
+    am, sm = s('active_minutes'), s('streams_minutes')
+    ait, aip = s('ai_hours'), s('ai_hours_present')
+    ith = sum((m.get('it') or {}).get('sum_h') or 0 for m in ms)
+    big = max(ms, key=lambda m: m.get('active_minutes') or 0)
+    turns = {}
+    for m in ms:
+        turns.update(m.get('turns') or {})
+    return {'sessions': s('sessions'), 'subagent_runs': s('subagent_runs'), 'present_hours': round(s('present_hours'), 1),
+            'active_minutes': am, 'fo_obs': round(s('active_sum') / am, 3) if am else None,
+            'streams': round(s('streams_sum') / sm, 3) if sm else None,
+            'concurrency': big.get('concurrency'), 'idle_share': big.get('idle_share'),
+            'ai_hours': round(ait, 1), 'ai_hours_present': round(aip, 1),
+            'away_share': round(1 - aip / ait, 3) if ait else None,
+            'it': big.get('it'), 'fo_pred': round((aip + ith) / ith, 2) if ith else None,
+            'queue_wait': big.get('queue_wait'), 'params': big.get('params'), 'turns': turns}
+
+
+def y_summary(problems, tmap, ym, wb, x_total):
+    yp = [p for p in problems if p.get('y')]
+    if not yp:
+        return None
+    d = ydims(yp)
+    refs = ((ym or {}).get('params') or {}).get('refs') or {'at_lo_s': 45, 'at_hi_s': 2700, 'c_ref': 4}
+    # measured parts: Y4 from the observed fan-out, Y5 from the P90 of uncorrected instructions in 中/高 problems
+    level = {p['id']: p['demand']['level'] for p in problems}
+    m4 = m5 = p90 = None; n5 = 0
+    if ym:
+        if ym.get('fo_obs') and (ym.get('active_minutes') or 0) >= Y4_MIN_MINUTES:
+            m4 = round(clip(log2(max(ym['fo_obs'], 1)) / log2(refs['c_ref'])), 3)
+        ats = [v[0] for tid, v in (ym.get('turns') or {}).items()
+               if not v[1] and any(level.get(pid) in ('中', '高') for pid in tmap.get(tid, []))]
+        n5 = len(ats)
+        if n5 >= Y5_MIN_EPISODES:
+            p90 = pct(ats, .9)
+            m5 = round(clip(log(max(p90, 1) / refs['at_lo_s']) / log(refs['at_hi_s'] / refs['at_lo_s'])), 3)
+    dims = {}
+    for k in YD:
+        b, n = d[k]['behavior'], d[k]['n']
+        m = {'Y4': m4, 'Y5': m5}.get(k)
+        counted = b is not None and n >= MIN_N
+        sc = (YMIX * b + (1 - YMIX) * m if m is not None else b) if counted else None
+        dims[k] = {'score': None if sc is None else round(sc, 3), 'behavior': b, 'mean': d[k]['mean'], 'n': n,
+                   'measured': m, 'weight': YW[k], 'counted': counted}
+    cov = [k for k in YD if dims[k]['counted']]
+    wsum = sum(YW[k] for k in cov)
+    for k in YD:
+        dims[k]['weight_adj'] = round(YW[k] * 100 / wsum, 1) if k in cov else 0
+        dims[k]['points'] = round(dims[k]['weight_adj'] * dims[k]['score'], 1) if k in cov else None
+    total = round(sum(dims[k]['points'] for k in cov), 1) if len(cov) >= Y_MIN_DIMS else None
+    lv = next(l for t, l in YLEVELS if total >= t) if total is not None else None
+    ranked = sorted(cov, key=lambda k: dims[k]['score'])
+    by_wt = {}
+    for w in WORK:
+        ps = [p for p in yp if p.get('work_type') == w]
+        if ps:
+            by_wt[w] = {'n': len(ps), 'levels': dict(Counter(p['demand']['level'] for p in ps)),
+                        'dims': {k: v for k, v in ydims(ps).items()}}
+
+    def ev(k, best):
+        ps = [p for p in yp if yval(p, k) is not None]
+        if not ps:
+            return None
+        p = sorted(ps, key=lambda p: ((-1 if best else 1) * yval(p, k), -W[p['demand']['level']]))[0]
+        y = p['y'][k]
+        return {'id': p['id'], 'title': p.get('title'), 'project': p.get('project'), 'v': y['v'], 'why': y.get('why', ''),
+                'level': p['demand']['level']}
+    evidence = {k: {'best': ev(k, True), 'worst': ev(k, False)} for k in YD}
+    # cross-axis: amplified work (Y4 or Y5 ≥ 4) — how much of it did the user look at (X ③)?
+    def seen(ps):
+        vs = [p['stages']['③'].get('v') for p in ps if p['stages'].get('③', {}).get('v') in ('U', 'F', 'N')]
+        c = Counter(vs)
+        return {'n': len(vs), 'U': c['U'], 'F': c['F'], 'N': c['N'],
+                'seen': round((c['U'] + c['F']) / len(vs), 2) if vs else None}
+    amp = [p for p in yp if max(yval(p, 'Y4') or 0, yval(p, 'Y5') or 0) >= .75]     # raw score 4 or 5
+    base = [p for p in yp if p['demand']['level'] in ('中', '高')]
+    yt = total
+    quad = None
+    if x_total is not None and yt is not None:
+        quad = {(True, True): '驾驭者', (True, False): '手工匠', (False, True): '放大器风险', (False, False): '旁观者'}[(x_total >= 50, yt >= 50)]
+    meas = None
+    if ym:
+        meas = {k: v for k, v in ym.items() if k != 'turns'} | {'y5_p90_s': None if p90 is None else round(p90),
+                                                               'y5_episodes': n5, 'y4': m4, 'y5': m5}
+    return {'dims': dims, 'total': total, 'total_max': 100, 'level': lv, 'covered': len(cov),
+            'min_dims': Y_MIN_DIMS, 'weak': ranked[:2], 'strong': ranked[::-1][:2],
+            'short': [k for k in cov if dims[k]['score'] < .25], 'problems': len(yp),
+            'work_types': by_wt, 'evidence': evidence, 'measured': meas,
+            'cross': {'amplified': seen(amp), 'baseline': seen(base), 'away_share': (ym or {}).get('away_share')},
+            'quadrant': quad, 'x_total': x_total,
+            'workbench': (wb or {}).get('totals') | (wb or {}).get('automation', {}) if wb else None}
 
 
 def mean_core(d):
@@ -107,7 +250,9 @@ def item(p):
             'features': {k: dm.get(k) for k in FEATURES}, 'trunk': p.get('trunk_decisions', []),
             'stages': {s: {k: p['stages'].get(s, {}).get(k, '') for k in ('v', 'why', 'quote')} for s in ST},
             'per_trunk': p.get('per_trunk', []), 'collab': flag(p, 'collab'), 'confirm_use': flag(p, 'confirm_use'),
-            'overcontrol': flag(p, 'overcontrol'), 'note': p.get('note', '')}
+            'overcontrol': flag(p, 'overcontrol'), 'note': p.get('note', ''),
+            'work_type': p.get('work_type'),
+            'y': {k: (p.get('y') or {}).get(k, {}).get('v') for k in YD} if p.get('y') else None}
 
 
 def agreement(orig, rer):
@@ -132,6 +277,17 @@ def agreement(orig, rer):
             'within_one': round(sum(abs(x - y) <= 0.41 for x, y in both) / len(both), 2),
             'mean_orig': round(sum(x for x, _ in both) / len(both) * 10, 1),
             'mean_rerate': round(sum(y for _, y in both) / len(both) * 10, 1)}
+    ys = {}
+    for k in YD:
+        both = [(a['y'][k]['v'], b['y'][k]['v']) for a, b in pairs
+                if isinstance(((a.get('y') or {}).get(k) or {}).get('v'), int) and isinstance(((b.get('y') or {}).get(k) or {}).get('v'), int)]
+        if both:
+            ys[k] = {'n': len(both), 'exact': round(sum(x == y for x, y in both) / len(both), 2),
+                     'within_one': round(sum(abs(x - y) <= 1 for x, y in both) / len(both), 2),
+                     'mean_orig': round(sum(x for x, _ in both) / len(both), 2),
+                     'mean_rerate': round(sum(y for _, y in both) / len(both), 2)}
+    if ys:
+        out['y'] = ys
     return out
 
 
@@ -141,10 +297,12 @@ def main():
     ap.add_argument('--out', required=True)
     ap.add_argument('--rerate')
     ap.add_argument('--manifest', action='append', default=[])
+    ap.add_argument('--ymeasure', action='append', default=[], help='ymeasure.json (one per machine)')
+    ap.add_argument('--workbench', help='workbench.json')
     a = ap.parse_args()
 
-    problems, att = [], defaultdict(list)
-    meta = {'rubric': set(), 'model': set(), 'lang': set()}
+    problems, att, tmap = [], defaultdict(list), defaultdict(list)
+    meta = {'rubric': set(), 'model': set(), 'lang': set(), 'y_rubric': set()}
     for d in a.results:
         for rf in sorted(Path(d).glob('b*.result.json')):
             r = json.loads(rf.read_text())
@@ -158,6 +316,10 @@ def main():
             meta['rubric'].add(r.get('rubric_version', '?'))
             meta['model'].add(r.get('rater_model', '?'))
             meta['lang'].add(r.get('lang') or 'zh')      # results from before the lang field were written in Chinese
+            if r.get('y_rubric_version'):
+                meta['y_rubric'].add(r['y_rubric_version'])
+            for tid, pids in (r.get('turn_map') or {}).items():
+                tmap[tid] += pids
     if not problems:
         raise SystemExit('no results found')
 
@@ -202,7 +364,8 @@ def main():
 
     summary = {
         'rubric_version': sorted(meta['rubric']), 'rater_model': sorted(meta['model']),
-        'comparable': len(meta['rubric']) == 1 and len(meta['model']) == 1,
+        'comparable': len(meta['rubric']) == 1 and len(meta['model']) == 1 and len(meta['y_rubric']) <= 1,
+        'y_rubric_version': sorted(meta['y_rubric']),
         'lang': sorted(meta['lang'])[0] if len(meta['lang']) == 1 else None, 'text_langs': sorted(meta['lang']),
         'scope': [json.loads(Path(m).read_text()) | {'projects': None} for m in a.manifest],
         'problems': len(problems), 'demand': dict(Counter(p['demand']['level'] for p in problems)),
@@ -216,10 +379,19 @@ def main():
     }
     if a.rerate:
         summary['agreement'] = agreement(problems, json.loads(Path(a.rerate).read_text())['problems'])
+    ym = merge_measure([json.loads(Path(f).read_text()) for f in a.ymeasure])
+    wb = json.loads(Path(a.workbench).read_text()) if a.workbench else None
+    ys = y_summary(problems, tmap, ym, wb, total)
+    if ys:
+        summary['y'] = ys
     Path(a.out).write_text(json.dumps(summary, ensure_ascii=False, indent=1))
     print(f'{len(problems)} problems · total {total}/100 · text lang {"/".join(sorted(meta["lang"]))}')
     for g in G:
         print(f"  {g['group']}: n={g['n']} points={g['points']}/{g['budget']} mean={g['mean']} collab={g['collab']} -> {g['state']}")
+    if ys:
+        print(f"  AI 熟练度: {ys['total']}/100 {ys['level'] or ''} (covered {ys['covered']}/6) " +
+              ' '.join(f"{k}={'—' if v['score'] is None else round(v['score'] * 100)}" for k, v in ys['dims'].items()) +
+              (f" · quadrant {ys['quadrant']}" if ys['quadrant'] else ''))
     if summary.get('agreement'):
         ag = summary['agreement']
         print(f"  agreement n={ag['n']} demand={ag['demand_exact']} " +

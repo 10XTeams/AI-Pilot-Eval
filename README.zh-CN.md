@@ -52,6 +52,8 @@ Think Intensity 按你实际做了什么来告诉你处在哪个位置，而不�
 
 多个评分子代理并行，按固定[细则](skills/think-intensity/references/rubric.md)（v4.6）和[校准样例](skills/think-intensity/references/calibration.md)打分，再由一个独立评分员抽样复评，计算一致率。
 
+同一批评分员在同一次评分中，还会在另一条轴上评 **AI 熟练度**：模型、上下文、工具、并行、长时间无人值守和自建工作台；其中并行和长程两项部分由会话时间戳实测。报告把两条轴并列展示，但不相加：工具用得再好，也不能抵消判断上的缺口。设计与依据见 [`docs/Y轴-AI熟练度.md`](docs/Y轴-AI熟练度.md)；加 `--no-y` 可以只评思考强度。
+
 ## 报告
 
 输出本地 **HTML / PDF**（页面上也能一键导出 PDF），分四部分：
@@ -136,10 +138,10 @@ Think Intensity 按你实际做了什么来告诉你处在哪个位置，而不�
 agents/ti-rater.md          评分员与案例撰写（固定模型）
 skills/think-intensity/
   SKILL.md                  提取 → 选择 → 分批 → 评分 → 复评 → 汇总 → 案例回顾 → 报告
-  references/               rubric.md、calibration.md
+  references/               rubric.md、rubric-y.md（AI 熟练度）、calibration.md
   scripts/                  纯 Python 3，无依赖
   assets/                   report.html、i18n/
-docs/                       自评打分表
+docs/                       自评打分表、AI 熟练度设计
 ```
 
 ## 许可

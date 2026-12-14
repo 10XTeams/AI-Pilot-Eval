@@ -92,6 +92,8 @@ def main():
     if a.cases:
         cj = json.loads(Path(a.cases).read_text())
         data['cases'] = [{'id': k, **v} for k, v in (cj.get('cases') or {}).items()]
+    elif not isinstance(data.get('cases'), list):
+        data.pop('cases', None)        # aggregate.py's own picks: the report then uses the raters' reasons
     pack = load_pack(lang, a.i18n)
     esc = lambda o: json.dumps(o, ensure_ascii=False).replace('<', '\\u003c')
     html = (TEMPLATE.read_text().replace('__HTML_LANG__', pack['meta']['html_lang'])

@@ -11,7 +11,13 @@ Usage:
   extract.py --out DIR [--days 30 | --since YYYY-MM-DD [--until YYYY-MM-DD]]
              [--include REGEX] [--exclude REGEX] [--projects-dir PATH]
              [--skip-entrypoints sdk- | --entrypoints cli,claude-vscode]
-             [--max-turns-per-project N]
+             [--max-turns-per-project N] [--no-y]
+
+Besides what the X rater needs, each turn carries a compact `y` field with AI Proficiency (Y axis)
+evidence: model and effort used, the settings commands typed before it (/model, /clear … — dropped
+from `user` because they are not thinking), tools called, images, background agents, how long the
+AI then worked on its own (`at`, seconds) and whether the next message corrected it (`fix`). Each
+session's AI-active intervals go to activity.json for ymeasure.py. --no-y leaves all of that out.
 """
 import argparse
 import difflib
@@ -41,6 +47,15 @@ DEFAULT_SKIP = 'sdk-'
 # Context the VS Code extension attaches to a message on its own (open file, selection, diagnostics).
 IDE_TAG = re.compile(r'<(ide_[a-z_]+)>(.*?)</\1>', re.S)
 IDE_LABEL = {'ide_opened_file': '打开', 'ide_selection': '选中'}
+# Y axis: messages the app or another agent wrote (never a human action), corrections of the last
+# instruction, and the basic tools that say nothing about proficiency on their own.
+AUTO = re.compile(r'^(<task-notification|Another Claude session sent a message|<agent-message|'
+                  r'This session is being continued|<scheduled-task|<<autonomous)', re.I)
+CORR = re.compile(r'^\s*(不对|不是这|不是我|错了|还是不|还是有|还是没|还是一样|没有改|没改|怎么还|重新做|回退|撤销|不行|'
+                  r'有问题|你没有|没生效|没有生效|并没有|revert|undo|wrong|that\'?s not|no[,，. !]|still (not|broken|wrong))', re.I)
+BASIC_TOOLS = {'Read', 'Edit', 'Write', 'Bash', 'Grep', 'Glob', 'TodoWrite', 'NotebookEdit', 'MultiEdit',
+               'ToolSearch', 'TaskOutput', 'BashOutput', 'KillShell', 'TaskStop'}
+CHAIN_GAP = 900      # a subagent whose events are further apart than this had stopped in between
 
 
 def encode(path: str) -> str:
@@ -143,16 +158,16 @@ def wanted(ep, only, skip):
     return not any(ep.startswith(p) for p in skip)
 
 
-def extract_session(path, since, until, only, skip):
-    """Returns (turns, entrypoint); turns is None when the session is skipped."""
-    turns, cur, askids, langs = [], None, set(), {}
+def extract_session(path, since, until, only, skip, want_y=True):
+    """Returns (turns, (entrypoint, langs), activity); turns is None when the session is skipped."""
+    turns, cur, askids, langs, pre, withdrawn = [], None, set(), {}, [], []
     with open(path, errors='ignore') as fh:
         lines = fh.readlines()
     ep = session_entrypoint(lines)
     if not wanted(ep, only, skip):
-        return None, (ep, {})
+        return None, (ep, {}), None
     if any(SELF_MARK.search(l) for l in lines):
-        return None, (ep, {})                        # an earlier evaluation run: never rate it
+        return None, (ep, {}), None                  # an earlier evaluation run: never rate it
     sid = Path(path).stem[:8]
     for line in lines:
         try:
@@ -179,15 +194,23 @@ def extract_session(path, since, until, only, skip):
             if not c or c.startswith(NOISE) or COMPACT.match(c):
                 continue
             if c.startswith('[Request interrupted'):
-                if cur:
-                    cur['interrupted'] = True
+                if cur and not cur['_out'] and cur is (turns[-1] if turns else None):
+                    # withdrawn: ESC before Claude produced anything (a slip or a change of mind), so it
+                    # is not an instruction; the next message carries it as context
+                    turns.pop()
+                    withdrawn.append(cur['user'][:300])
+                    pre = cur['_y']['pre'] + pre
+                    cur = None
+                elif cur:
+                    cur['interrupted'] = True             # stopped Claude mid-work: supervision
                 continue
             m = re.search(r'<command-name>/?([^<]+)</command-name>', c)
             if m:
                 name = m.group(1).strip()
-                if name in DROP_SLASH:
-                    continue
                 a = re.search(r'<command-args>(.*?)</command-args>', c, re.S)
+                if name in DROP_SLASH:
+                    pre.append(f"/{name} {a.group(1).strip()[:40] if a else ''}".strip())   # Y evidence only
+                    continue
                 c = f"/{name} {a.group(1).strip() if a else ''}".strip()
             c = re.sub(r'<system-reminder>.*?</system-reminder>', '', c, flags=re.S).strip()
             c, marks = strip_ide(c)
@@ -195,19 +218,40 @@ def extract_session(path, since, until, only, skip):
                 continue                              # only IDE context, nothing typed
             if marks:
                 c = c + '\n' + ' '.join(marks)
-            cur = {'session': sid, 'ts': d['timestamp'][:16], 'user': c[:3000], '_texts': []}
+            raw = d.get('message', {}).get('content')
+            img = sum(1 for b in raw if isinstance(b, dict) and b.get('type') == 'image') if isinstance(raw, list) else 0
+            cur = {'session': sid, 'ts': d['timestamp'][:16], 'user': c[:3000], '_texts': [], '_t': ts.timestamp(),
+                   '_out': False, '_y': {'pre': pre, 'img': img, 'models': {}, 'eff': {}, 'tools': {}, 'bg': 0, 'am': []}}
+            if withdrawn:
+                cur['withdrawn'] = withdrawn
+            pre, withdrawn = [], []
             turns.append(cur)
             lg = turn_lang(c)
             if lg:
                 langs[lg] = langs.get(lg, 0) + 1
         elif d.get('type') == 'assistant' and cur:
+            y = cur['_y']
+            mdl = d.get('message', {}).get('model')
+            if mdl and not mdl.startswith('<'):
+                y['models'][mdl] = y['models'].get(mdl, 0) + 1
+            if d.get('effort'):
+                y['eff'][str(d['effort'])] = y['eff'].get(str(d['effort']), 0) + 1
             for b in d.get('message', {}).get('content') or []:
                 if not isinstance(b, dict):
                     continue
                 if b.get('type') == 'text' and b.get('text', '').strip():
                     cur['_texts'].append(b['text'].strip())
+                    cur['_out'] = True
                 elif b.get('type') == 'tool_use':
+                    cur['_out'] = True
                     n, i = b.get('name'), b.get('input') or {}
+                    k = 'mcp:' + n.split('__')[1] if n and n.startswith('mcp__') and n.count('__') >= 2 else n
+                    if k and k not in BASIC_TOOLS:
+                        y['tools'][k] = y['tools'].get(k, 0) + 1
+                    if n in ('Agent', 'Task'):
+                        y['bg'] += bool(i.get('run_in_background'))
+                        if i.get('model'):
+                            y['am'].append(str(i['model'])[:20])
                     if n == 'Skill':
                         cur.setdefault('skills', []).append(i.get('skill'))
                     elif n == 'AskUserQuestion':
@@ -219,7 +263,172 @@ def extract_session(path, since, until, only, skip):
                         cur.setdefault('actions', []).append('bash: ' + i['command'][:140])
                     elif n in ('Agent', 'Task'):
                         cur.setdefault('actions', []).append('subagent: ' + str(i.get('description', ''))[:60])
-    return turns, (ep, langs)
+    act = session_activity(path, lines, since.timestamp(), until.timestamp()) if want_y and turns else None
+    for t in turns:
+        y = t.pop('_y')
+        tt = t.pop('_t')
+        t.pop('_out', None)
+        if not want_y:
+            continue
+        out = {}
+        if y['models']:
+            out['m'] = max(y['models'], key=y['models'].get).replace('claude-', '')
+        if y['eff']:
+            out['eff'] = max(y['eff'], key=y['eff'].get)
+        for k in ('pre', 'img', 'bg', 'am'):
+            if y[k]:
+                out[k] = y[k]
+        if y['tools']:
+            out['tools'] = dict(sorted(y['tools'].items(), key=lambda x: -x[1])[:8])
+        if act:
+            # the episode runs to the user's next own move; answering Claude's question or a permission
+            # prompt is time already cut out of `act`, not the end of the episode
+            nxt = next((h for h, k in act['human'] if h > tt + 0.5 and k != 'answer'), float('inf'))
+            at = measure(act['act'], tt, nxt - 5) if nxt - 5 > tt else 0.0
+            if at >= 1:
+                out['at'] = round(at)
+        t['y'] = out
+    return turns, (ep, langs), act
+
+
+# ---- Y axis: when the AI was working (fan-out model, Olsen & Wood 2004; see docs/Y轴-AI熟练度.md 7.6)
+
+def union(iv):
+    out = []
+    for a, b in sorted(iv):
+        if b <= a:
+            continue
+        if out and a <= out[-1][1]:
+            out[-1][1] = max(out[-1][1], b)
+        else:
+            out.append([a, b])
+    return out
+
+
+def subtract(iv, cut):
+    cut, out = union(cut), []
+    for a, b in iv:
+        cur = a
+        for c, d in cut:
+            if d <= cur or c >= b:
+                continue
+            if c > cur:
+                out.append([cur, c])
+            cur = max(cur, d)
+        if cur < b:
+            out.append([cur, b])
+    return out
+
+
+def measure(iv, lo, hi):
+    return sum(max(0.0, min(b, hi) - max(a, lo)) for a, b in iv)
+
+
+def session_activity(path, lines, since, until):
+    """AI-active intervals of one session: main-thread turns (system/turn_duration windows; an
+    interrupted turn runs from its message to the interrupt) plus every subagent transcript, minus
+    the time the AI sat waiting for the human (AskUserQuestion, permission prompts the user
+    answered). Human actions: typed messages, slash commands, interrupts, answers and approvals;
+    messages from the app or other agents are not human actions."""
+    human, waits, turn_win, tool_open = [], [], [], {}
+    st = {'open': None, 'last': None, 'out': True}
+
+    def close(end=None):
+        if st['open'] is not None:
+            e = end if end is not None else st['last']
+            if e and e > st['open']:
+                turn_win.append([st['open'], e])
+        st['open'] = None
+
+    for line in lines:
+        try:
+            d = json.loads(line)
+        except Exception:
+            continue
+        if d.get('isSidechain') or not d.get('timestamp'):
+            continue
+        t = parse_ts(d['timestamp'])
+        if not t:
+            continue
+        t = t.timestamp()
+        if t < since or t >= until:
+            continue
+        ty = d.get('type')
+        if ty == 'system' and d.get('subtype') == 'turn_duration' and d.get('durationMs'):
+            t0 = t - d['durationMs'] / 1000
+            if st['open'] is not None:
+                t0 = max(t0, st['open'])             # the record can start a little before the message
+            turn_win.append([t0, t])
+            st['open'] = None
+            continue
+        if ty == 'assistant':
+            st['last'] = t
+            for b in d.get('message', {}).get('content') or []:
+                if isinstance(b, dict) and b.get('type') == 'tool_use':
+                    tool_open[b.get('id')] = (t, b.get('name'))
+                if isinstance(b, dict) and (b.get('type') == 'tool_use' or (b.get('type') == 'text' and b.get('text', '').strip())):
+                    st['out'] = True
+            continue
+        if ty != 'user':
+            continue
+        c = d.get('message', {}).get('content')
+        if isinstance(c, list) and any(isinstance(b, dict) and b.get('type') == 'tool_result' for b in c):
+            st['last'] = t
+            src = str((d.get('permissionDecision') or {}).get('source', ''))
+            for b in c:
+                if isinstance(b, dict) and b.get('type') == 'tool_result':
+                    u = tool_open.pop(b.get('tool_use_id'), None)
+                    if u and (u[1] == 'AskUserQuestion' or src.startswith('user')) and t - u[0] > 1:
+                        waits.append([u[0], t])
+                        human.append((t, 'answer'))
+            continue
+        if d.get('isCompactSummary'):
+            continue
+        s = text_of(c).strip()
+        if not s:
+            continue
+        if d.get('isMeta') or AUTO.match(s):
+            if st['open'] is None:
+                st['open'] = t
+            continue
+        if s.startswith(('<local-command-stdout', '<local-command-stderr', '<local-command-caveat',
+                         '<system-reminder', 'Caveat:', '<bash-', '<user-prompt-submit-hook')):
+            continue
+        if s.startswith('[Request interrupted'):
+            if human and human[-1][1] in ('msg', 'cmd') and not st['out']:
+                human[-1] = (human[-1][0], 'withdraw')   # ESC before any output: not an instruction
+                st['open'] = None
+            else:
+                close(t)
+            human.append((t, 'interrupt'))
+            continue
+        m = re.search(r'<command-name>/?([^<]+)</command-name>', s)
+        human.append((t, 'cmd' if m else 'msg'))
+        st['out'] = False
+        if not m:
+            close()
+            st['open'] = t
+    close()
+    subs = []
+    for q in glob.glob(os.path.join(str(path)[:-6], 'subagents', '*.jsonl')):
+        if os.path.getmtime(q) < since:
+            continue
+        times = []
+        with open(q, errors='ignore') as fh:
+            for line in fh:
+                m = re.search(r'"timestamp":\s*"([^"]+)"', line)
+                x = parse_ts(m.group(1)) if m else None
+                if x and since <= x.timestamp() < until:
+                    times.append(x.timestamp())
+        times.sort()
+        iv = union([[a, b] for a, b in zip(times, times[1:]) if b - a <= CHAIN_GAP])
+        if iv:
+            subs.append(subtract(iv, waits))
+    main = subtract(union(turn_win), waits)
+    act = subtract(union(main + [x for s in subs for x in s]), waits)
+    r = lambda iv: [[round(a, 1), round(b, 1)] for a, b in iv]
+    return {'human': sorted((round(t, 1), k) for t, k in human), 'act': r(act), 'main': r(main),
+            'subs': [r(s) for s in subs], 'waits': r(union(waits))}
 
 
 def finish(turns):
@@ -244,6 +453,8 @@ def finish(turns):
         if difflib.SequenceMatcher(None, a['user'][:200], b['user'][:200]).ratio() > 0.6:
             b['revises_prev'] = ('重复' if a['user'].strip() == b['user'].strip()
                                  else '补充' if len(b['user']) - len(a['user']) > 12 else '纠正')
+        if 'y' in a and (b.get('revises_prev') in ('重复', '纠正') or CORR.match(b['user'])):
+            a['y']['fix'] = 1                         # Y5: work that had to be corrected does not count
     return turns
 
 
@@ -277,6 +488,7 @@ def main():
                     help='comma-separated prefixes of session sources to skip [sdk-]; "" keeps all')
     ap.add_argument('--entrypoints', help='comma-separated allowlist (e.g. cli,claude-vscode); overrides --skip-entrypoints')
     ap.add_argument('--max-turns-per-project', type=int, default=0, help='keep the most recent N turns (0 = all)')
+    ap.add_argument('--no-y', action='store_true', help='leave out the AI Proficiency (Y axis) evidence')
     a = ap.parse_args()
 
     now = datetime.now(timezone.utc)
@@ -293,7 +505,7 @@ def main():
     manifest = {'since': since.date().isoformat(), 'until': (until - timedelta(seconds=1)).date().isoformat(),
                 'projects': {}, 'created': now.isoformat(timespec='seconds'),
                 'entrypoint_filter': {'only': sorted(only), 'skip': skip}, 'excluded_sessions': {}}
-    session_ep, session_lang = {}, {}
+    session_ep, session_lang, activity = {}, {}, {}
     for pdir in sorted(p for p in root.iterdir() if p.is_dir()):
         if is_scratch(pdir.name):
             continue
@@ -302,22 +514,31 @@ def main():
             continue
         if a.exclude and re.search(a.exclude, name):
             continue
-        turns = []
+        turns, cwd = [], None
         for f in glob.glob(str(pdir / '*.jsonl')):
             if os.path.getmtime(f) < since.timestamp():
                 continue
-            got, (ep, langs) = extract_session(f, since, until, only, skip)
+            got, (ep, langs), act = extract_session(f, since, until, only, skip, not a.no_y)
             if got is None and not wanted(ep, only, skip):
                 manifest['excluded_sessions'][ep] = manifest['excluded_sessions'].get(ep, 0) + 1
             if got:
                 turns.extend(got)
                 session_ep[got[0]['session']] = ep
                 session_lang[got[0]['session']] = langs
+                if act:
+                    activity.setdefault(name, {})[got[0]['session']] = act
+                if not cwd:
+                    with open(f, errors='ignore') as fh:
+                        m = re.search(r'"cwd":\s*"([^"]+)"', fh.read(200000))
+                    cwd = m.group(1) if m else None
         if not turns:
             continue
         turns.sort(key=lambda t: t['ts'])
         if a.max_turns_per_project:
             turns = turns[-a.max_turns_per_project:]
+            keep = {t['session'] for t in turns}
+            if name in activity:
+                activity[name] = {k: v for k, v in activity[name].items() if k in keep}
         finish(turns)
         for i, t in enumerate(turns, 1):
             t['tid'] = f'{name}#{i:04d}'               # globally unique: full project name + sequence
@@ -330,7 +551,7 @@ def main():
                                                    'entrypoint': session_ep.get(t['session'], 'cli'),
                                                    'langs': session_lang.get(t['session'], {})})
             s['last'] = t['ts']; s['turns'] += 1; s['chars'] += len(json.dumps(t, ensure_ascii=False))
-        manifest['projects'][name] = {'file': fname, 'turns': len(turns),
+        manifest['projects'][name] = {'file': fname, 'turns': len(turns), 'cwd': cwd,
                                       'chars': sum(s['chars'] for s in sessions.values()),
                                       'sessions': sessions}
     tot_t = sum(p['turns'] for p in manifest['projects'].values())
@@ -343,7 +564,10 @@ def main():
     manifest['turns_by_entrypoint'] = by_ep
     manifest['lang'] = main_lang(manifest['projects'])
     manifest['est_tokens'] = int(tot_c * 1.15)          # rater reading + writing, observed ~1.1–1.2 tokens per char
+    manifest['y'] = not a.no_y
     (out / 'manifest.json').write_text(json.dumps(manifest, ensure_ascii=False, indent=1))
+    if not a.no_y:
+        (out / 'activity.json').write_text(json.dumps(activity, separators=(',', ':')))
     print(json.dumps({k: manifest[k] for k in ('since', 'until', 'total_turns', 'total_chars', 'est_tokens',
                                                'turns_by_entrypoint', 'excluded_sessions', 'lang')}, ensure_ascii=False))
     for n, p in sorted(manifest['projects'].items(), key=lambda x: -x[1]['chars']):

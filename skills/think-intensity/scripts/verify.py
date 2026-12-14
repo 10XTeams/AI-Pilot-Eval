@@ -3,6 +3,8 @@
 
 Usage: verify.py --batch bNN.json --result bNN.result.json [--rerate]
   --rerate: the result re-rates given problems (sample mode); turn_map is not required.
+When the batch's turns carry `y` fields (extracted without --no-y), every problem must also have
+the AI Proficiency fields of rubric-y.md: work_type and Y1–Y6.
 """
 import argparse
 import json
@@ -12,6 +14,8 @@ LEVELS = {'低', '中', '高'}
 VALS = {'U', 'F', 'N', 'NA'}
 STAGES = ['①', '②', '③', '④', '⑤']
 FEATS = ['不确定性', '主干决定数', '后果', '新颖度', '冲突']
+YDIMS = ['Y1', 'Y2', 'Y3', 'Y4', 'Y5', 'Y6']
+WORK = {'开发', '设计', '研究', '日常'}
 
 
 def main():
@@ -27,6 +31,9 @@ def main():
         turns = {t['tid']: t for ts in batch.values() for t in ts}
     res = json.load(open(a.result))
     errs = []
+    want_y = any('y' in t for t in turns.values())
+    if want_y and not res.get('y_rubric_version'):
+        errs.append('y_rubric_version missing: the batch carries Y evidence, so rate rubric-y.md too')
 
     def quote_ok(q, tid):
         if not q:
@@ -85,6 +92,18 @@ def main():
                             f'list the trunk decision, or use NA (U only for a stated hypothesis / Q&A follow-up)')
             if trunk and sv[s] == 'NA':
                 errs.append(f'{pid}: trunk_decisions present, so {s} applies and cannot be NA')
+        if want_y:
+            if p.get('work_type') not in WORK:
+                errs.append(f'{pid}: work_type must be 开发/设计/研究/日常')
+            y = p.get('y') or {}
+            for k in YDIMS:
+                v = y.get(k) or {}
+                if not (v.get('v') == 'NA' or (isinstance(v.get('v'), int) and not isinstance(v.get('v'), bool) and 1 <= v['v'] <= 5)):
+                    errs.append(f'{pid}: y.{k}.v must be an integer 1–5 or "NA"')
+                elif v.get('tid') and v['tid'] not in turns:
+                    errs.append(f'{pid}: y.{k} tid {v["tid"]} not in batch')
+                elif v.get('v') != 'NA' and not v.get('why'):
+                    errs.append(f'{pid}: y.{k} needs a why')
         if d.get('level') == '高':
             pt = p.get('per_trunk') or []
             if not pt:

@@ -1,0 +1,176 @@
+#!/usr/bin/env python3
+"""Measured part of the AI Proficiency axis (Y4 parallel, Y5 long-running), on the conversations
+the user selected. Run after select.py.
+
+Uses the fan-out model of Olsen & Wood (CHI 2004), see docs/Y轴-AI熟练度.md 7.6:
+  presence   human actions (any selected session) chained with gaps <= PRESENCE_GAP
+  FO_obs     sessions with AI activity, sampled per minute while present, averaged over the minutes
+             with at least one active session (scored); with subagents as their own streams (shown)
+  IT         per human action: t - max(previous human action anywhere, moment this session became
+             ready); gaps > IT_CAP are breaks; while the AI is still busy, from the previous action
+  FO_pred    (AI work while present + IT) / IT — diagnostic only, too sensitive to thresholds
+  queue wait session ready while the user was acting in another session, until they came back
+Per instruction (tid): AI work until the next human action in that session (`y.at` from
+extract.py), whether it was corrected, and whether it ran mostly while the user was away.
+Y5 is scored in aggregate.py, because only medium/high-demand problems count.
+
+Usage: ymeasure.py --data DIR --out ymeasure.json
+"""
+import argparse
+import json
+from collections import defaultdict
+from datetime import datetime, timezone
+from pathlib import Path
+
+IT_CAP = 600
+PRESENCE_GAP = 900
+REFS = {'at_lo_s': 45, 'at_hi_s': 2700, 'c_ref': 4, 'source': 'Anthropic, Measuring AI agent autonomy in practice (2026-02); '
+        'Jellyfish, Measuring AI Agent Concurrency', 'date': '2026-02'}
+
+
+def measure(iv, lo, hi):
+    return sum(max(0.0, min(b, hi) - max(a, lo)) for a, b in iv)
+
+
+def pct(xs, q):
+    if not xs:
+        return None
+    xs = sorted(xs)
+    k = (len(xs) - 1) * q
+    f = int(k)
+    return xs[f] + (xs[min(f + 1, len(xs) - 1)] - xs[f]) * (k - f)
+
+
+def active(iv, m):
+    return any(a <= m < b for a, b in iv)
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument('--data', required=True)
+    ap.add_argument('--out', required=True)
+    a = ap.parse_args()
+    d = Path(a.data)
+    manifest = json.loads((d / 'manifest.json').read_text())
+    if not (d / 'activity.json').exists():
+        raise SystemExit('No activity.json: the data was extracted with --no-y')
+    activity = json.loads((d / 'activity.json').read_text())
+
+    S = {}
+    for name, p in manifest['projects'].items():
+        for sid in p.get('sessions', {}):
+            r = activity.get(name, {}).get(sid)
+            if r and r['human']:
+                S[(name, sid)] = r
+    acts = sorted((t, k, kind) for k, r in S.items() for t, kind in r['human'])
+    windows = []
+    for t, _, _ in acts:
+        if windows and t - windows[-1][1] <= PRESENCE_GAP:
+            windows[-1][1] = t
+        else:
+            windows.append([t, t])
+    win_iv = [[w0, w1 + 60] for w0, w1 in windows]
+
+    def win_of(t):
+        return next((i for i, (w0, w1) in enumerate(windows) if w0 <= t <= w1), None)
+
+    # when each session handed control back: end of its last AI activity before each human action
+    ready = defaultdict(list)
+    eps = []
+    for k, r in S.items():
+        hs = [t for t, kind in r['human'] if kind != 'answer']   # answers are waits inside the episode
+        for i, (t, kind) in enumerate(r['human']):
+            if kind != 'msg':
+                continue
+            nxt = next((x for x in hs if x > t + 0.5), float('inf'))
+            at = measure(r['act'], t, nxt - 5) if nxt - 5 > t else 0.0
+            end = max((min(b, nxt) for x, b in r['act'] if x < nxt - 5 and b > t), default=t)
+            ready[k].append(end)
+            eps.append({'k': k, 't': t, 'at': at, 'ready': end, 'next': nxt})
+        ready[k].extend(w[0] for w in r['waits'])
+        ready[k].sort()
+
+    its, prev_t = [], None
+    for t, k, _ in acts:
+        if prev_t is not None and t - prev_t < 2:
+            continue                                   # one action logged as several records
+        rs = [x for x in ready[k] if x <= t]
+        busy = active(S[k]['act'], t - 1)
+        cands = [prev_t] if busy else [x for x in (prev_t, rs[-1] if rs else None) if x is not None]
+        if cands and cands[0] is not None:
+            it = t - max(cands)
+            if 0 <= it <= IT_CAP:
+                its.append(it)
+        prev_t = t
+
+    qw = []
+    for e in eps:
+        if e['at'] <= 0 or e['next'] == float('inf'):
+            continue
+        wi = win_of(e['ready'])
+        if wi is None or wi != win_of(e['next']):
+            continue
+        if any(e['ready'] < t < e['next'] and k != e['k'] for t, k, _ in acts):
+            qw.append(e['next'] - e['ready'])
+
+    samples, streams, dist = [], [], defaultdict(int)
+    for w0, w1 in windows:
+        m = w0
+        while m <= w1:
+            n = sum(1 for r in S.values() if active(r['act'], m))
+            s = sum(1 for r in S.values() if active(r['main'], m)) + \
+                sum(1 for r in S.values() for x in r['subs'] if active(x, m))
+            samples.append(n); streams.append(s); dist[min(n, 4)] += 1
+            m += 60
+    P = len(samples)
+    act_min = [x for x in samples if x > 0]
+    str_min = [x for x in streams if x > 0]
+    at_total = sum(measure(r['act'], -1e18, 1e18) for r in S.values())
+    at_present = sum(measure(r['act'], w0, w1) for r in S.values() for w0, w1 in win_iv)
+    sum_it = sum(its)
+
+    # per instruction, keyed by tid: [seconds of AI work, corrected 0/1, mostly while away 0/1]
+    turns = {}
+    for name, p in manifest['projects'].items():
+        f = d / p['file']
+        if not f.exists():
+            continue
+        for t in json.loads(f.read_text())['turns']:
+            y = t.get('y') or {}
+            if y.get('at'):
+                k = (name, t['session'])
+                away = 0
+                if k in S:
+                    # approximate start: the turn's minute; presence windows are minutes wide anyway
+                    t0 = datetime.fromisoformat(t['ts']).replace(tzinfo=timezone.utc).timestamp()
+                    away = int(measure(win_iv, t0, t0 + y['at']) < y['at'] / 2)
+                turns[t['tid']] = [y['at'], y.get('fix', 0), away]
+
+    out = {
+        'sessions': len(S), 'projects': len({n for n, _ in S}),
+        'subagent_runs': sum(len(r['subs']) for r in S.values()),
+        'present_hours': round(P / 60, 1), 'presence_windows': len(windows),
+        'active_minutes': len(act_min), 'active_sum': sum(act_min),
+        'fo_obs': round(sum(act_min) / len(act_min), 3) if act_min else None,
+        'streams': round(sum(str_min) / len(str_min), 3) if str_min else None,
+        'streams_minutes': len(str_min), 'streams_sum': sum(str_min),
+        'idle_share': round(1 - len(act_min) / P, 3) if P else None,
+        'concurrency': {('4+' if k == 4 else str(k)): round(v / P, 3) for k, v in sorted(dist.items())} if P else {},
+        'ai_hours': round(at_total / 3600, 1), 'ai_hours_present': round(at_present / 3600, 1),
+        'away_share': round(1 - at_present / at_total, 3) if at_total else None,
+        'it': {'n': len(its), 'p50_s': pct(its, .5), 'p90_s': pct(its, .9), 'sum_h': round(sum_it / 3600, 1)},
+        'fo_pred': round((at_present + sum_it) / sum_it, 2) if sum_it else None,
+        'queue_wait': {'n': len(qw), 'p50_s': pct(qw, .5), 'p90_s': pct(qw, .9)},
+        'params': {'it_cap_s': IT_CAP, 'presence_gap_s': PRESENCE_GAP, 'refs': REFS},
+        'turns': turns,
+    }
+    for k in ('it', 'queue_wait'):
+        out[k] = {x: (round(v) if isinstance(v, float) else v) for x, v in out[k].items()}
+    Path(a.out).write_text(json.dumps(out, ensure_ascii=False, indent=1))
+    show = {k: v for k, v in out.items() if k not in ('turns', 'params')}
+    print(json.dumps(show, ensure_ascii=False))
+    print(f'{len(turns)} instructions with AI work -> {a.out}')
+
+
+if __name__ == '__main__':
+    main()

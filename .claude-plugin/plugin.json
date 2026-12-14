@@ -1,5 +1,5 @@
 {
   "name": "think-intensity",
-  "version": "0.1.0",
-  "description": "Think Intensity: evaluate the critical thinking you invest when collaborating with Claude Code. Reads local session transcripts, segments them into problem-resolution processes, scores five dimensions and five attitudes with parallel rater agents plus a double-rating check, and renders a local HTML/PDF report."
+  "version": "0.2.0",
+  "description": "Think Intensity: evaluate the critical thinking you invest when collaborating with Claude Code. Reads local session transcripts, segments them into problem-resolution processes, scores five dimensions and five attitudes, plus AI proficiency (models, context, tools, parallel work, long runs, workbench) on a separate axis, with parallel rater agents plus a double-rating check, and renders a local HTML/PDF report."
 }

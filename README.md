@@ -52,6 +52,8 @@ Your history is split into **problems** (one goal, from ask to done).
 
 Parallel rater agents score against a fixed [rubric](skills/think-intensity/references/rubric.md) (v4.6) with [calibration examples](skills/think-intensity/references/calibration.md), and an independent rater re-scores a sample to measure agreement.
 
+On a separate axis, the same raters in the same pass also score **AI proficiency** — models, context, tools, parallel work, long unattended runs and your own workbench — with the parallel and long-run parts partly measured from session timestamps. The report shows both axes side by side and never adds them: better tools don't make up for gaps in judgment. Design and sources: [`docs/Y轴-AI熟练度.md`](docs/Y轴-AI熟练度.md) (Chinese); `--no-y` turns it off.
+
 ## The report
 
 A local **HTML / PDF** file (also exportable from the page), in four parts:
@@ -136,10 +138,10 @@ A 16-item self-assessment scorecard (Chinese) that maps to these instruments is 
 agents/ti-rater.md          rater and case writer (fixed model)
 skills/think-intensity/
   SKILL.md                  extract → select → batch → rate → re-rate → aggregate → retell cases → report
-  references/               rubric.md, calibration.md
+  references/               rubric.md, rubric-y.md (AI proficiency), calibration.md
   scripts/                  Python 3, no dependencies
   assets/                   report.html, i18n/
-docs/                       self-assessment scorecard
+docs/                       self-assessment scorecard, AI proficiency design
 ```
 
 ## License
