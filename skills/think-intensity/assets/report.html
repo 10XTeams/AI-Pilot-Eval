@@ -291,6 +291,72 @@ blockquote{margin:0;padding:3px 10px;border-left:2px solid var(--navy-3);color:v
 .yev{font-size:12px;color:var(--sub);display:grid;gap:3px}.yev b{color:var(--ink);font-weight:700;margin-right:4px}
 .ytab table{table-layout:fixed}.ytab th:nth-child(1){width:15%}.ytab th:nth-child(2){width:22%}.ytab th:nth-child(3){width:9%}.ytab th:nth-child(4){width:8%}.ytab th:nth-child(5){width:10%}
 
+/* parts: a navy band opens each of the four parts; numbered sections (2.1 …) sit inside */
+section.part{display:grid;gap:0;margin-top:56px}
+section.part:first-of-type{margin-top:36px}
+.part-head{display:grid;grid-template-columns:auto minmax(0,1fr);gap:24px;align-items:center;background:var(--navy);color:#fff;margin:0 -64px;padding:20px 64px 22px;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+@media screen and (max-width:760px){.part-head{margin:0 -20px;padding:16px 20px}}
+.part-no{font-family:var(--f-num);font-size:58px;font-weight:300;line-height:.9;color:var(--navy-3);letter-spacing:-.02em}
+.part-k{font-size:11px;letter-spacing:.2em;opacity:.6;font-weight:700;font-family:var(--f-num)}
+.part-head h2{font-family:var(--f-serif);font-size:26px;margin:2px 0 4px}
+.part-head p{opacity:.78;font-size:13px;max-width:84ch}
+section.part>section.ch{margin-top:36px;gap:18px}
+section.part>section.ch:nth-child(2){margin-top:28px}
+section.part>figure.ex{margin-top:28px}
+.ch-no{font-size:28px}
+.exec-row.first{padding-top:6px}
+a.jump{font-size:11.5px;font-weight:700;color:var(--navy-2);text-decoration:none;white-space:nowrap;letter-spacing:.02em;font-family:var(--f-sans)}
+a.jump::after{content:" →"}
+a.jump:hover{text-decoration:underline}
+.tspec-row .st-cell{display:grid;gap:4px;justify-items:end}
+.radar>a.jump{justify-self:end;margin:-2px 4px 4px 0}
+.pts2 a.jump{display:block;margin-top:1px}
+/* overview */
+.ov{display:grid;grid-template-columns:400px minmax(0,1fr);gap:40px;align-items:center}
+.ov.noq{grid-template-columns:1fr}
+@media screen and (max-width:860px){.ov{grid-template-columns:1fr}}
+.quadsvg{width:100%;max-width:400px;height:auto;display:block}
+.ov-r{display:grid;gap:18px;align-content:center}
+.sc2{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:24px}
+.scb{display:grid;gap:6px;border-top:3px solid var(--navy);padding-top:10px;align-content:start}
+.scb .k,.myq .k,.rail .k2{font-size:11.5px;letter-spacing:.16em;color:var(--navy-2);font-weight:700;font-family:var(--f-num)}
+.scb .big{font-family:var(--f-num);font-size:60px;line-height:.95;font-weight:500;color:var(--navy);letter-spacing:-.02em}
+.scb .big small{font-size:15px;color:var(--muted);font-weight:400;letter-spacing:0;margin-left:4px}
+.scb h3{font-family:var(--f-serif);font-size:15.5px;line-height:1.5}
+.scb h3 small{display:block;font-family:var(--f-sans);font-size:12px;font-weight:400;color:var(--muted);margin-top:3px}
+.myq{background:var(--navy-4);border-left:3px solid var(--navy);padding:12px 16px;display:grid;gap:4px}
+.myq h3{font-family:var(--f-serif);font-size:22px;color:var(--navy)}
+.myq p{color:var(--ink);font-size:13.5px}
+.ov-r .how{font-size:12px;color:var(--muted);border-top:1px solid var(--rule);padding-top:10px}
+.quads{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin-top:6px}
+@media screen and (max-width:860px){.quads{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.qc{border-top:2px solid var(--rule-mid);padding:10px 12px 12px;display:grid;gap:4px;align-content:start;font-size:12.5px}
+.qc .qh{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.qc b{font-family:var(--f-serif);font-size:16px}
+.qc small{color:var(--muted);font-family:var(--f-num);font-size:11px}
+.qc p{color:var(--sub)}
+.qc.me{border-top-color:var(--navy);background:var(--navy-4)}
+.qc .you{font-size:10.5px;font-weight:700;color:#fff;background:var(--navy);padding:0 7px;line-height:19px;white-space:nowrap}
+/* 2.1 / 2.2 */
+.rail .k2{margin-top:4px;border-top:1px solid var(--rule);padding-top:10px;align-self:stretch}
+.xparts{display:grid;gap:3px;align-self:stretch;font-size:13px}
+.xparts>div{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:6px;align-items:baseline}
+.xparts b{font-size:15px;font-weight:600;color:var(--navy)}.xparts small{color:var(--muted);font-size:11px}
+.yview{display:grid;grid-template-columns:390px minmax(0,1fr);gap:20px;align-items:center}
+@media screen and (max-width:860px){.yview{grid-template-columns:1fr}}
+.yrad{max-width:390px}
+.yview .ybar{grid-template-columns:9.5em minmax(0,1fr) 5.2em;gap:10px;padding:6px 0}
+.score-main .tspec-row{grid-template-columns:170px minmax(0,1fr) 96px;gap:18px}
+.score-main .spec-labs{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px 16px}
+/* references */
+.refgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,400px),1fr));gap:28px}
+.refs{display:grid;gap:8px;align-content:start}
+.refs h4{font-family:var(--f-serif);font-size:15px;border-bottom:1px solid var(--ink-rule);padding-bottom:6px}
+.refs ol{margin:0;padding-left:20px;display:grid;gap:6px;font-size:12.5px}
+.refs li span{display:block;color:var(--muted);font-size:11.5px}
+.refs a{color:var(--ink);text-decoration:none;border-bottom:1px solid var(--rule-mid)}
+@media print{section.part.pb{break-before:page;margin-top:0}.ov,.quads,.yview,.xparts{break-inside:avoid}.part-head{break-after:avoid}}
+
 /* footer */
 .colophon{margin-top:56px;border-top:1px solid var(--rule);padding-top:12px;display:flex;justify-content:space-between;font-size:11px;color:var(--muted)}
 
@@ -352,13 +418,13 @@ const SCORE=(v,n)=>{const s=el('span');if(v==null){s.textContent='—';s.classNa
   if(n!=null&&n<3)s.classList.add('weak');else if(v<5)s.classList.add('lo');else if(v>=8)s.classList.add('hi');return s};
 function table(heads,rows,align){const w=el('div','tbl'),t=el('table'),th=el('thead'),tr=el('tr');
   heads.forEach((h,i)=>tr.append(el('th',align&&align[i]||null,h)));th.append(tr);t.append(th);const tb=el('tbody');
-  rows.forEach(r=>{const x=el('tr');if(r.cls)x.className=r.cls;(r.cells||r).forEach((c,i)=>{const td=el('td',align&&align[i]||null);if(c instanceof Node)td.append(c);else td.textContent=c;x.append(td)});tb.append(x)});
+  rows.forEach(r=>{const x=el('tr');if(r.cls)x.className=r.cls;if(r.id)x.id=r.id;(r.cells||r).forEach((c,i)=>{const td=el('td',align&&align[i]||null);if(c instanceof Node)td.append(c);else td.textContent=c;x.append(td)});tb.append(x)});
   t.append(tb);w.append(t);return w}
 let exNo=0;
 function exhibit(title,nodes,src=true){const f=el('figure','ex');const cap=el('div','ex-cap');cap.append(el('span','ex-no',T('exhibit_no',{no:String(++exNo).padStart(2,'0')})),el('span','ex-title',title));f.append(cap,...nodes);if(src)f.append(el('div','src',SRC));return f}
 const inner=el('div','inner');
 function pts(list){const u=el('ul','pts');list.filter(Boolean).forEach(([k,v])=>{const li=el('li');li.append(el('b',null,k),el('span',null,v));u.append(li)});return u}
-function chapter(no,kicker,title,sub,bullets){const s=el('section','ch');const h=el('div','ch-head');h.append(el('div','ch-no',no),el('div','ch-kicker',kicker),el('h2',null,title));if(sub){const p=el('p');p.append(...[].concat(sub));h.append(p)}if(bullets&&bullets.length)h.append(pts(bullets));s.append(h);inner.append(s);return s}
+function chapter(no,kicker,title,sub,bullets){const s=el('section','ch');const h=el('div','ch-head');h.append(el('div','ch-no',no),el('div','ch-kicker',kicker),el('h2',null,title));if(sub){const p=el('p');p.append(...[].concat(sub));h.append(p)}if(bullets&&bullets.length)h.append(pts(bullets));s.append(h);cur.append(s);return s}
 
 /* derived findings */
 const groups=S.groups||[];
@@ -398,13 +464,20 @@ if(projs.length&&projs[0].mean<8&&projs.length>1){const p=projs[0];const w=['独
   actions.push({pri:'start',where:short(p.project),what:w?ACT[w]:L.act_start_what,why:T('act_start_why',{m:f1(p.mean)})+(w?T('act_start_why_dim',{d:dn(w),s:f1(p.dims[w].score)}):''),how:L.act_start_how})}
 
 /* cover */
-const cover=el('header','cover');const ct=el('div','cover-top');ct.append(el('span',null,'THINK INTENSITY ASSESSMENT'));if(S.assessed_at)ct.append(el('span','when',T('cover_assessed',{t:S.assessed_at})));ct.append(el('span',null,L.cover_private));
+const cover=el('header','cover');const ct=el('div','cover-top');ct.append(el('span',null,'THINK INTENSITY × AI PROFICIENCY'));if(S.assessed_at)ct.append(el('span','when',T('cover_assessed',{t:S.assessed_at})));ct.append(el('span',null,L.cover_private));
 cover.append(ct,el('h1',null,L.cover_h1),el('p','lead',L.cover_lead));
 const Y=S.y||null,YD=['Y1','Y2','Y3','Y4','Y5','Y6'];
 const facts=el('div','facts');[[`${f1(S.total)}`,L.fact_total],...(Y?[[Y.total==null?'—':`${f1(Y.total)}`,L.fact_y]]:[]),[String(S.problems),L.fact_n],[`${since.slice(5)} – ${until.slice(5)}`,L.fact_period],[String(actions.filter(a=>a.pri!=='keep').length),L.fact_pri]]
   .forEach(([v,l])=>{const d=el('div');d.append(el('b',null,v),el('span',null,l));facts.append(d)});
 cover.append(facts);app.append(cover,inner);
 if(!S.comparable)inner.append(el('p','warn-line',L.not_comparable));
+
+/* parts (01–04) hold numbered sections (2.1, 3.4 …); part 2 links into part 3 */
+let cur=inner;
+function part(no,title,sub,id){const s=el('section','part'+(no==='01'||(no==='02'&&!Y)?'':' pb'));s.id=id;const h=el('div','part-head');const t=el('div','part-t');
+  t.append(el('div','part-k',T('part_k',{no:String(+no)})),el('h2',null,title));if(sub)t.append(el('p',null,sub));h.append(el('div','part-no',no),t);s.append(h);inner.append(s);cur=s;return s}
+const jump=(id,sec)=>{const a=el('a','jump',T('see',{sec}));a.href='#'+id;return a};
+const SECNO={};let n3=0;
 
 /* five-habit radar for one group (or all tasks) */
 function radar(g){const W=262,H=224,cx=131,cy=g.compact?118:116,R=g.compact?74:64;
@@ -429,48 +502,98 @@ function radar(g){const W=262,H=224,cx=131,cy=g.compact?118:116,R=g.compact?74:6
     const x0=d[i];b.setAttribute('fill',x0.score==null||x0.n<3?'#808a98':col);
     b.textContent=x0.score==null?L.na:f1(x0.score);t.append(a,b)});
   svg.setAttribute('aria-label',g.group+I.meta.colon+DIMS.map((n,i)=>dn(n)+(d[i].score==null?L.na:T('aria_val',{v:f1(d[i].score),n:d[i].n}))).join(I.meta.comma));
-  box.append(svg);return box}
+  box.append(svg);if(g.href)box.append(g.href);return box}
 
-/* AI proficiency: one bar per dimension (score as share of its points), the tick marks the measured part */
+/* AI proficiency: six-axis radar of each dimension's share of points (NA axes left open) */
 const yn=k=>I.ydim[k]||k;
-function ybars(){const w=el('div','ybars');YD.forEach(k=>{const d=Y.dims[k];const r=el('div','ybar'+(d.counted?'':' na'));
+function yradar(){const W=420,H=300,cx=210,cy=150,R=96,n=YD.length;
+  const svg=document.createElementNS(NS,'svg');svg.setAttribute('viewBox',`0 0 ${W} ${H}`);svg.setAttribute('class','chart yrad');svg.setAttribute('role','img');
+  const mk=(t,a,tx)=>{const e=document.createElementNS(NS,t);for(const k in a)e.setAttribute(k,a[k]);if(tx!=null)e.textContent=tx;svg.append(e);return e};
+  const ang=i=>(-90+i*360/n)*Math.PI/180,pt=(i,v)=>[cx+Math.cos(ang(i))*R*v,cy+Math.sin(ang(i))*R*v];
+  const P=v=>YD.map((_,i)=>pt(i,v).map(x=>x.toFixed(1)).join(',')).join(' ');
+  [.2,.4,.6,.8,1].forEach(v=>mk('polygon',{points:P(v),fill:'none',stroke:v===1?'#a9b1bc':'#e3e6ea','stroke-width':v===1?.9:.6}));
+  mk('polygon',{points:P(.5),fill:'none',stroke:'#c9ced6','stroke-dasharray':'3 3','stroke-width':.8});
+  YD.forEach((_,i)=>{const [x,y]=pt(i,1);mk('line',{x1:cx,y1:cy,x2:x,y2:y,stroke:'#e3e6ea','stroke-width':.6})});
+  const vs=YD.map(k=>{const d=Y.dims[k];return d.counted&&d.score!=null?d.score:null}),col='#0a2540';
+  if(vs.every(v=>v!=null))mk('polygon',{points:vs.map((v,i)=>pt(i,v).map(x=>x.toFixed(1)).join(',')).join(' '),fill:col,'fill-opacity':.1});
+  vs.forEach((v,i)=>{const j=(i+1)%n;if(v==null||vs[j]==null)return;const [x1,y1]=pt(i,v),[x2,y2]=pt(j,vs[j]);mk('line',{x1,y1,x2,y2,stroke:col,'stroke-width':1.8,'stroke-linecap':'round'})});
+  vs.forEach((v,i)=>{if(v==null)return;const [x,y]=pt(i,v);mk('circle',{cx:x,cy:y,r:3.2,fill:Y.short.includes(YD[i])?'#a3352a':col})});
+  YD.forEach((k,i)=>{const [x,y]=pt(i,1),c=Math.cos(ang(i)),s=Math.sin(ang(i));const lx=x+c*12,ly=y+s*12+(s<-.9?-16:s>.9?12:-2);
+    const t=mk('text',{x:lx,y:ly,'text-anchor':Math.abs(c)<.2?'middle':c>0?'start':'end','font-size':12,'font-weight':700,fill:'#111c2a'});
+    const a=document.createElementNS(NS,'tspan');a.setAttribute('x',lx);a.textContent=`${k} ${yn(k)}`;
+    const b=document.createElementNS(NS,'tspan');b.setAttribute('x',lx);b.setAttribute('dy',14);b.setAttribute('fill',vs[i]==null?'#808a98':col);b.textContent=vs[i]==null?L.na:Math.round(vs[i]*100)+'%';t.append(a,b)});
+  svg.setAttribute('aria-label',YD.map((k,i)=>`${k} ${yn(k)} ${vs[i]==null?L.na:Math.round(vs[i]*100)+'%'}`).join(I.meta.comma));return svg}
+function ybars(link){const w=el('div','ybars');YD.forEach(k=>{const d=Y.dims[k];const r=el('div','ybar'+(d.counted?'':' na'));
   const nm=el('div','nm');nm.append(el('b',null,`${k} ${yn(k)}`),el('small',null,d.counted?T('y_n',{n:d.n,m:d.mean==null?'—':d.mean.toFixed(1)}):(d.n?T('y_few',{n:d.n}):L.y_na)));
   const tr=el('div','track');if(d.score!=null){const i=el('i');i.style.width=(d.score*100).toFixed(0)+'%';if(Y.short.includes(k))i.className='short';tr.append(i)}
   if(d.measured!=null&&d.counted){const m=el('i','m');m.style.left=(d.measured*100).toFixed(0)+'%';m.title=L.y_measured_tick;tr.append(m)}
-  const pt=el('div','pts2');pt.append(txt(d.points==null?'—':f1(d.points)),el('small',null,T('y_of',{w:f1(d.weight_adj||d.weight)})));
+  const pt=el('div','pts2');pt.append(txt(d.points==null?'—':f1(d.points)),el('small',null,T('y_of',{w:f1(d.weight_adj||d.weight)})));if(link)pt.append(link(k));
   r.append(nm,tr,pt);w.append(r)});return w}
 const hm=s=>s==null?'—':s<90?Math.round(s)+L.unit_s:s<5400?(s/60).toFixed(s<600?1:0)+L.unit_min:(s/3600).toFixed(1)+L.unit_h;
 const pc=x=>x==null?'—':Math.round(x*100)+'%';
 const ycell=(m,n)=>{const s=el('span');if(m==null){s.textContent='—';s.className='muted';return s}s.append(txt(m.toFixed(1)),el('small',null,'n'+n));if(n<3)s.classList.add('weak');else if(m<2.5)s.classList.add('lo');else if(m>=4)s.classList.add('hi');return s};
 
-/* executive summary: the total, how the problems split across task types (pie), and one radar per task type */
-const ex=el('section','exec');
-const eh=el('div','exec-head');eh.append(el('span','label',L.exec_label));ex.append(eh);
-const GCOL={'低探索性':'#9fb5d3','中探索性':'#1b4b84','高探索性':'#0a2540'};
-const r1=el('div','exec-row');
-const rail1=el('div','rail');
-const big=el('div','big');big.append(txt(f1(S.total)),el('small',null,'/ '+(S.total_max||100)));
+/* quadrant chart: X across, Y up, 50 splits each; the reader's quadrant is shaded */
+const QID=q=>q==='放大器风险'?'行动者':q;
+const QORD=['驾驭者','行动者','手工匠','旁观者'],QPOS={'行动者':[0,0],'驾驭者':[1,0],'旁观者':[0,1],'手工匠':[1,1]};
+const myQ=Y&&Y.quadrant&&Y.total!=null?QID(Y.quadrant):null;
+function quadSvg(){const svg=document.createElementNS(NS,'svg');svg.setAttribute('viewBox','0 0 400 392');svg.setAttribute('class','quadsvg');svg.setAttribute('role','img');
+  const mk=(t,a,tx)=>{const e=document.createElementNS(NS,t);for(const k in a)e.setAttribute(k,a[k]);if(tx!=null)e.textContent=tx;svg.append(e);return e};
+  const X0=48,Y0=8,Wd=340,Ht=340;
+  QORD.forEach(q=>{const [c,r]=QPOS[q];const me=q===myQ;mk('rect',{x:X0+c*Wd/2,y:Y0+r*Ht/2,width:Wd/2,height:Ht/2,fill:me?'#e2e9f3':'#f7f8fa'});
+    mk('text',{x:X0+c*Wd/2+Wd/4,y:Y0+r*Ht/2+(r?Ht/2-14:24),'text-anchor':'middle','font-size':15,'font-weight':700,fill:me?'#0a2540':'#9aa3af'},I.quad[q])});
+  mk('rect',{x:X0,y:Y0,width:Wd,height:Ht,fill:'none',stroke:'#a9b1bc'});
+  mk('line',{x1:X0+Wd/2,y1:Y0,x2:X0+Wd/2,y2:Y0+Ht,stroke:'#a9b1bc','stroke-dasharray':'4 3'});mk('line',{x1:X0,y1:Y0+Ht/2,x2:X0+Wd,y2:Y0+Ht/2,stroke:'#a9b1bc','stroke-dasharray':'4 3'});
+  [0,50,100].forEach(v=>{mk('text',{x:X0+Wd*v/100,y:Y0+Ht+15,'text-anchor':'middle','font-size':10.5,fill:'#808a98'},String(v));mk('text',{x:X0-6,y:Y0+Ht*(1-v/100)+4,'text-anchor':'end','font-size':10.5,fill:'#808a98'},String(v))});
+  mk('text',{x:X0+Wd/2,y:Y0+Ht+33,'text-anchor':'middle','font-size':12,'font-weight':700,fill:'#465263'},L.q_x);
+  mk('text',{x:14,y:Y0+Ht/2,'text-anchor':'middle','font-size':12,'font-weight':700,fill:'#465263',transform:`rotate(-90 14 ${Y0+Ht/2})`},L.q_y);
+  const cx=X0+Wd*Math.min(100,Math.max(0,S.total))/100,cy=Y0+Ht*(1-Math.min(100,Math.max(0,Y.total))/100);
+  mk('line',{x1:cx,y1:cy,x2:cx,y2:Y0+Ht,stroke:'#0a2540','stroke-width':.8,'stroke-dasharray':'2 3'});mk('line',{x1:X0,y1:cy,x2:cx,y2:cy,stroke:'#0a2540','stroke-width':.8,'stroke-dasharray':'2 3'});
+  mk('circle',{cx,cy,r:9,fill:'#0a2540',stroke:'#fff','stroke-width':2.5});
+  const right=cx<X0+Wd-110;mk('text',{x:right?cx+14:cx-14,y:cy+4,'text-anchor':right?'start':'end','font-size':13,'font-weight':700,fill:'#0a2540'},`${f1(S.total)} · ${f1(Y.total)}`);
+  svg.setAttribute('aria-label',`${L.x_k} ${f1(S.total)}${I.meta.comma}${L.exec_y_k} ${f1(Y.total)}${I.meta.comma}${I.quad[myQ]}`);return svg}
+
+/* section numbers for the jumps from part 2 into part 3 */
+const ATT=S.attitude||{};const hasAtt=Object.keys(ATT).length>0;
+['hl',hasAtt?'att':null,'act',Y?'ydet':null,Y?'ymeas':null].filter(Boolean).forEach(k=>SECNO[k]='3.'+(++n3));
+const gid=g=>'xg-'+groups.indexOf(g);
+
+/* ===== 01 overview ===== */
+part('01',L.p1_title,L.p1_sub,'p1');
+const ov=el('div','ov'+(myQ?'':' noq'));
+if(myQ)ov.append(quadSvg());
+const ovr=el('div','ov-r');const sc2=el('div','sc2');
+function scoreBlock(k,v,head,sub,id,sec){const b=el('div','scb');const big=el('div','big');big.append(txt(v==null?'—':f1(v)),el('small',null,'/ 100'));
+  const h=el('h3',null,head);if(sub)h.append(el('small',null,sub));b.append(el('div','k',k),big,h);if(id)b.append(jump(id,sec));return b}
+sc2.append(scoreBlock(L.x_k,S.total,weakest&&strongest&&weakest[0]!==strongest[0]?T('exec_radar_note',{w:dn(weakest[0]),ws:f1(weakest[1]),s:dn(strongest[0]),ss:f1(strongest[1])}):L.x_def,weakest?L.x_def:'','p2x','2.1'));
+if(Y)sc2.append(scoreBlock(L.exec_y_k,Y.total,Y.level?`${Y.level} · ${I.y_level[Y.level]}`:L.y_no_total,Y.level?I.y_level_desc[Y.level]:T('y_cov',{c:Y.covered,m:Y.min_dims}),'p2y','2.2'));
+ovr.append(sc2);
+if(myQ){const q=el('div','myq');q.append(el('div','k',L.ov_q_k),el('h3',null,I.quad[myQ]),el('p',null,I.quad_desc[myQ]));ovr.append(q)}
+ovr.append(el('p','how',Y?L.y_not_combined+' '+L.q_note:L.ov_no_y));
+ov.append(ovr);
+const qs=el('div','quads');
+if(Y)QORD.forEach(q=>{const [c,r]=QPOS[q];const d=el('div','qc'+(q===myQ?' me':''));const h=el('div','qh');h.append(el('b',null,I.quad[q]));if(q===myQ)h.append(el('span','you',L.quad_you));
+  d.append(h,el('small',null,T('q_cond',{x:c?'≥':'<',y:r?'<':'≥'})),el('p',null,I.quad_desc[q]));qs.append(d)});
+cur.append(exhibit(L.ex_ov,Y?[ov,qs]:[ov]));
+if(smallN)cur.append(el('p','caveat-line',L.small_n));
+
+/* ===== 02 the two axes ===== */
+part('02',L.p2_title,L.p2_sub,'p2');
+/* 2.1 think intensity: spectrum per task type, then the five-habit radars */
+const pos=chapter('2.1',L.x_k,best&&worst&&best!==worst?T('ch1_title_split',{wg:gn(worst.group),ws:D(worst.state),bg:gn(best.group),bs:D(best.state)}):T('ch1_title_one',{st:best?D(best.state):'—'}),L.ch1_sub);pos.id='p2x';
+const xr=el('div','exec-row first');
+const rail1=el('div','rail');const big=el('div','big');big.append(txt(f1(S.total)),el('small',null,'/ '+(S.total_max||100)));
 rail1.append(el('div','k',L.exec_score_k),big);
-function pie(){const W=180,c=90,R=84,r=50,svg=document.createElementNS(NS,'svg');svg.setAttribute('viewBox',`0 0 ${W} ${W}`);svg.setAttribute('class','pie');svg.setAttribute('role','img');
-  const tot=groups.reduce((a,g)=>a+g.n,0)||1;let a0=-Math.PI/2;
-  const P=(a,rr)=>[(c+Math.cos(a)*rr).toFixed(2),(c+Math.sin(a)*rr).toFixed(2)];
-  groups.forEach(g=>{const f=g.n/tot;if(!f)return;const a1=a0+f*2*Math.PI;const p=document.createElementNS(NS,'path');
-    if(f>=.9999){p.setAttribute('d',`M${c-R},${c}A${R},${R} 0 1 1 ${c+R},${c}A${R},${R} 0 1 1 ${c-R},${c}M${c-r},${c}A${r},${r} 0 1 0 ${c+r},${c}A${r},${r} 0 1 0 ${c-r},${c}Z`);p.setAttribute('fill-rule','evenodd')}
-    else{const lg=f>.5?1:0,[x0,y0]=P(a0,R),[x1,y1]=P(a1,R),[x2,y2]=P(a1,r),[x3,y3]=P(a0,r);p.setAttribute('d',`M${x0},${y0}A${R},${R} 0 ${lg} 1 ${x1},${y1}L${x2},${y2}A${r},${r} 0 ${lg} 0 ${x3},${y3}Z`)}
-    p.setAttribute('fill',GCOL[g.group]||'#7c9bc4');p.setAttribute('stroke','#fff');p.setAttribute('stroke-width','1.5');svg.append(p);a0=a1});
-  const t=document.createElementNS(NS,'text');t.setAttribute('x',c);t.setAttribute('y',c-2);t.setAttribute('text-anchor','middle');t.setAttribute('class','pie-n');t.textContent=String(S.problems);
-  const t2=document.createElementNS(NS,'text');t2.setAttribute('x',c);t2.setAttribute('y',c+16);t2.setAttribute('text-anchor','middle');t2.setAttribute('class','pie-l');t2.textContent=L.pie_center;
-  svg.append(t,t2);svg.setAttribute('aria-label',groups.map(g=>`${gn(g.group)} ${g.n}`).join(I.meta.comma));return svg}
-const mixBox=el('div','mixbox');
-const mixLeg=el('div','mixleg');
-groups.forEach(g=>{const row=el('div','mixrow');const sw=el('i');sw.style.background=GCOL[g.group]||'#7c9bc4';
-  const nm=el('div','nm');nm.append(el('b',null,gn(g.group)),el('small',null,GPLAIN[g.group]));
-  const pc=el('div','pc');pc.append(el('b',null,Math.round(100*g.n/(S.problems||1))+'%'),el('small',null,T('pie_n',{n:g.n})));
-  const st=el('div','pst');st.append(tag(g.state),el('small',null,T('pie_pts',{p:f1(g.points),b:f1(g.budget)})));
-  row.append(sw,nm,pc,st);mixLeg.append(row)});
-mixBox.append(pie(),mixLeg);
-const sm=el('div','score-main');sm.append(el('div','pie-cap',L.pie_cap),mixBox);
-r1.append(rail1,sm);ex.append(r1);
+const parts=el('div','xparts');groups.forEach(g=>{const r=el('div');r.append(el('span',null,gn(g.group)),el('b','num',`${f1(g.points)}`),el('small','num',`/ ${f1(g.budget)}`));parts.append(r)});
+rail1.append(el('div','k2',L.x_parts_k),parts);
+const ts=el('div','tspec');
+const hdr=el('div','tspec-row hdr');const he=el('div','spec-ends');he.append(el('span',null,L.spec_low),el('span',null,L.spec_mid),el('span',null,L.spec_high));hdr.append(el('span'),he,el('span'));ts.append(hdr);
+groups.forEach(g=>{const r=el('div','tspec-row');const nm=el('div','nm');nm.append(el('b',null,gn(g.group)),el('small',null,T('tspec_sub',{plain:GPLAIN[g.group],n:g.n})));
+  const bar=el('div','spec-bar');const x=g.group==='低探索性'?xOf(g.state):xOf(g.state,g.mean,5,8);if(x!=null){const d=el('i','dot');d.style.left=x+'%';bar.append(d)}
+  const sc=el('div','st-cell');sc.append(tag(g.state),jump(gid(g),SECNO.hl));r.append(nm,bar,sc);ts.append(r)});
+const lr=el('div','tspec-row labs');const sl=el('div','spec-labs');STATES.forEach(n=>{const b=el('div');b.append(el('b',null,D(n)),el('span',null,SDESC[n]));sl.append(b)});lr.append(el('span'),sl,el('span'));ts.append(lr);
+const specFig=el('div','score-main');specFig.append(exhibit(L.ex_tspec,[ts],false));
+xr.append(rail1,specFig);pos.append(xr);
 const r2=el('figure','exec-row');
 const rail2=el('figcaption','rail');
 const cap=L.exec_radar_cap,cm=cap.match(/^(.*?)\s*[（(]([^（()）]*)[)）]\s*$/);
@@ -480,55 +603,24 @@ if(weakest&&strongest&&weakest[0]!==strongest[0])rail2.append(el('p','radar-note
 const lg=el('div','legend');[['',L.lg_solid],['hollow',L.lg_hollow],[null,L.lg_na]].forEach(([k,t])=>{const s=el('span');if(k!=null)s.append(el('span','key '+k));s.append(txt(t));lg.append(s)});
 rail2.append(lg);
 const rads=el('div','radars');rads.style.setProperty('--cols',Math.max(1,Math.min(3,groups.length)));
-groups.forEach(g=>rads.append(radar({...g,group:gn(g.group),compact:true})));
-r2.append(rail2,rads);ex.append(r2);
-if(Y){const r3=el('div','exec-row');const rail=el('div','rail');
+groups.forEach(g=>rads.append(radar({...g,group:gn(g.group),compact:true,href:jump(gid(g),SECNO.hl)})));
+r2.append(rail2,rads);pos.append(r2);
+
+/* 2.2 AI proficiency: score and level, the six-axis radar, and the six dimensions with their points */
+if(Y){const st=Y.strong.filter(k=>Y.dims[k].score!=null),wk=Y.weak.filter(k=>!st.slice(0,1).includes(k));
+  const yc=chapter('2.2',L.ch_y_kicker,Y.total!=null?T('ch_y_title',{t:f1(Y.total),lv:`${Y.level} ${I.y_level[Y.level]}`,s:st.length?yn(st[0]):'—',w:wk.length?yn(wk[0]):'—'}):L.y_no_total,L.ch_y_sub);yc.id='p2y';
+  const r3=el('div','exec-row first');const rail=el('div','rail');
   const bg=el('div','big');bg.append(txt(Y.total==null?'—':f1(Y.total)),el('small',null,'/ 100'));
   const lv=el('div','ylevel',Y.level?`${Y.level} · ${I.y_level[Y.level]}`:L.y_no_total);lv.append(el('small',null,Y.level?I.y_level_desc[Y.level]:T('y_cov',{c:Y.covered,m:Y.min_dims})));
-  rail.append(el('div','k',L.exec_y_k),bg,lv);
-  const right=el('div','score-main');right.append(el('div','pie-cap',L.y_bars_cap),ybars());
-  right.append(el('p','how',L.y_not_combined+(Y.quadrant?' '+T('y_quad_line',{q:I.quad[Y.quadrant]}):'')));
-  r3.append(rail,right);ex.append(r3)}
-if(smallN)ex.append(el('p','caveat-line',L.small_n));
-inner.append(ex);
+  rail.append(el('div','k',L.exec_y_k),bg,lv,el('p','radar-note',L.y_b1));
+  const yv=el('div','yview');const rf=el('div','yradbox');rf.append(yradar());
+  const lst=el('div');lst.append(el('div','pie-cap',L.y_bars_cap),ybars(k=>jump('y-'+k,SECNO.ydet)));
+  yv.append(rf,lst);
+  r3.append(rail,exhibit(L.ex_y_radar,[yv,el('p','caveat-line',T('y_cov_note',{c:Y.covered,m:Y.min_dims}))],false));yc.append(r3)}
 
-/* 01 where you stand: one spectrum per task type, then how to read it */
-const pos=chapter('01',L.ch1_kicker,best&&worst&&best!==worst?T('ch1_title_split',{wg:gn(worst.group),ws:D(worst.state),bg:gn(best.group),bs:D(best.state)}):T('ch1_title_one',{st:best?D(best.state):'—'}),L.ch1_sub);
-const ts=el('div','tspec');
-const hdr=el('div','tspec-row hdr');const he=el('div','spec-ends');he.append(el('span',null,L.spec_low),el('span',null,L.spec_mid),el('span',null,L.spec_high));hdr.append(el('span'),he,el('span'));ts.append(hdr);
-groups.forEach(g=>{const r=el('div','tspec-row');const nm=el('div','nm');nm.append(el('b',null,gn(g.group)),el('small',null,T('tspec_sub',{plain:GPLAIN[g.group],n:g.n})));
-  const bar=el('div','spec-bar');const x=g.group==='低探索性'?xOf(g.state):xOf(g.state,g.mean,5,8);if(x!=null){const d=el('i','dot');d.style.left=x+'%';bar.append(d)}
-  const sc=el('div','st-cell');sc.append(tag(g.state));r.append(nm,bar,sc);ts.append(r)});
-const lr=el('div','tspec-row labs');const sl=el('div','spec-labs');STATES.forEach(n=>{const b=el('div');b.append(el('b',null,D(n)),el('span',null,SDESC[n]));sl.append(b)});lr.append(el('span'),sl,el('span'));ts.append(lr);
-pos.append(exhibit(L.ex_tspec,[ts]));
-const expl=el('div','explain');
-const ea=el('div');ea.append(el('h4',null,L.read_spec_h),el('p',null,L.read_spec_intro),
-  pts([['mini_low',['回避','过度把控']],['mini_mid',['协作增强','卸载']],['mini_high',['依从','投降']]].map(([k,ss])=>[L[k],ss.map(x=>T('state_with_desc',{st:D(x),desc:SDESC[x]})).join(SEMI)])),
-  el('p',null,L.read_spec_pos));
-const eb=el('div');eb.append(el('h4',null,L.read_cls_h),el('p',null,L.read_cls_intro),
-  pts(groups.map(g=>[gn(g.group),T('cls_line',{plain:GPLAIN[g.group],band:(I.group_band||{})[g.group]||'',expect:(I.group_expect||{})[g.group]||''})])));
-expl.append(ea,eb);pos.append(exhibit(L.ex_explain,[expl],false));
-
-/* 02 attitudes: each one next to the critical-thinking disposition it comes from and the habit it should show up in */
-const ATT=S.attitude||{};
-if(Object.keys(ATT).length){
-  const ak=['T1','T2','T3','T4','T5'].filter(k=>ATT[k]);
-  const lowA=[...ak].sort((a,b)=>ATT[a].score-ATT[b].score)[0],highA=[...ak].sort((a,b)=>ATT[b].score-ATT[a].score)[0];
-  const att=chapter('02',L.ch_att_kicker,T('ch_att_title',{hi:I.att[highA],his:ATT[highA].score.toFixed(1),lo:I.att[lowA],los:ATT[lowA].score.toFixed(1)}),L.ch_att_sub);
-  const HAB={T1:'验证',T2:null,T3:'理解',T4:'独立判断',T5:'担当与标准'};
-  const attCell=t=>{const x=el('span','num b',t.score.toFixed(1));if(t.score<3)x.classList.add('lo');else if(t.score>=4)x.classList.add('hi');return x};
-  const cmp=(d,t)=>{if(!d||d.score==null)return L.da_open;const dg=d.score>=8,ag=t.score>=4;return L[dg&&ag?'da_both_good':!dg&&!ag?'da_both_weak':ag?'da_will_not_do':'da_do_not_habit']};
-  const rows=ak.map(k=>{const t=ATT[k],ct=(I.att_ct||{})[k]||['',''],h=HAB[k],d=h&&S.dims[h];
-    const c1=el('div','ac');c1.append(el('b',null,I.att[k]||t.name),attCell(t));
-    const c2=el('div','ct');c2.append(el('b',null,ct[0]),el('span',null,ct[1]));
-    const c4=el('div','ac2');if(d){c4.append(el('b',null,dn(h)),SCORE(d.score,d.n))}else c4.append(el('span','muted',L.da_no_dim));
-    const c5=el('div','why2');c5.append(el('b',null,cmp(d,t)),el('span',null,((t.reasons||[])[0]||{}).reason||''));
-    return [c1,c2,(I.att_ai||{})[k]||'',c4,c5]});
-  const tb=table(L.th_att,rows);tb.classList.add('atttab');
-  att.append(exhibit(L.ex_att,[tb,el('p','caveat-line',L.att_note)],false));
-}
-
-/* 03 highlights and improvements: retold examples per task type */
+/* ===== 03 details ===== */
+part('03',L.p3_title,L.p3_sub,'p3');
+/* 3.x highlights and improvements per task type */
 const CASES={};(S.cases||[]).forEach(c=>CASES[c.id]=c);
 const SN=['①','②','③','④','⑤'];
 function stageChips(it){const d=el('div','chips');SN.forEach((s,i)=>{const x=it.stages[s];if(!x)return;const c=el('span','chip '+x.v);c.append(txt(((I.dim_short||{})[DIMS[i]]||dn(DIMS[i]))+' '+I.verdict_short[x.v]));c.title=x.why;d.append(c)});return d}
@@ -544,14 +636,33 @@ function caseCard(it,mode){const b=el('article','case '+mode);
     if(mode!=='good'){const k=DIMS.filter((d,i)=>it.stages[SN[i]]&&it.stages[SN[i]].v==='N')[0];if(k){const adv=el('div','advice');adv.append(el('b',null,L.lbl_advice),el('span',null,ADVICE[k]));b.append(adv)}}}
   return b}
 const nU=it=>Object.values(it.stages).filter(x=>x.v==='U').length;
-const hl=chapter('03',L.ch_hl_kicker,goodGroups.length&&badGroups.length?T('ch_hl_title',{good:goodGroups.map(g=>gn(g.group)).join(LS),bad:badGroups.map(g=>gn(g.group)).join(LS)}):L.ch_hl_kicker,L.ch_hl_sub);
+const hl=chapter(SECNO.hl,L.ch_hl_kicker,goodGroups.length&&badGroups.length?T('ch_hl_title',{good:goodGroups.map(g=>gn(g.group)).join(LS),bad:badGroups.map(g=>gn(g.group)).join(LS)}):L.ch_hl_kicker,L.ch_hl_sub);
+/* how the problems split across task types (pie) */
+const GCOL={'低探索性':'#9fb5d3','中探索性':'#1b4b84','高探索性':'#0a2540'};
+function pie(){const W=180,c=90,R=84,r=50,svg=document.createElementNS(NS,'svg');svg.setAttribute('viewBox',`0 0 ${W} ${W}`);svg.setAttribute('class','pie');svg.setAttribute('role','img');
+  const tot=groups.reduce((a,g)=>a+g.n,0)||1;let a0=-Math.PI/2;
+  const P=(a,rr)=>[(c+Math.cos(a)*rr).toFixed(2),(c+Math.sin(a)*rr).toFixed(2)];
+  groups.forEach(g=>{const f=g.n/tot;if(!f)return;const a1=a0+f*2*Math.PI;const p=document.createElementNS(NS,'path');
+    if(f>=.9999){p.setAttribute('d',`M${c-R},${c}A${R},${R} 0 1 1 ${c+R},${c}A${R},${R} 0 1 1 ${c-R},${c}M${c-r},${c}A${r},${r} 0 1 0 ${c+r},${c}A${r},${r} 0 1 0 ${c-r},${c}Z`);p.setAttribute('fill-rule','evenodd')}
+    else{const lg=f>.5?1:0,[x0,y0]=P(a0,R),[x1,y1]=P(a1,R),[x2,y2]=P(a1,r),[x3,y3]=P(a0,r);p.setAttribute('d',`M${x0},${y0}A${R},${R} 0 ${lg} 1 ${x1},${y1}L${x2},${y2}A${r},${r} 0 ${lg} 0 ${x3},${y3}Z`)}
+    p.setAttribute('fill',GCOL[g.group]||'#7c9bc4');p.setAttribute('stroke','#fff');p.setAttribute('stroke-width','1.5');svg.append(p);a0=a1});
+  const t=document.createElementNS(NS,'text');t.setAttribute('x',c);t.setAttribute('y',c-2);t.setAttribute('text-anchor','middle');t.setAttribute('class','pie-n');t.textContent=String(S.problems);
+  const t2=document.createElementNS(NS,'text');t2.setAttribute('x',c);t2.setAttribute('y',c+16);t2.setAttribute('text-anchor','middle');t2.setAttribute('class','pie-l');t2.textContent=L.pie_center;
+  svg.append(t,t2);svg.setAttribute('aria-label',groups.map(g=>`${gn(g.group)} ${g.n}`).join(I.meta.comma));return svg}
+const mixBox=el('div','mixbox');const mixLeg=el('div','mixleg');
+groups.forEach(g=>{const row=el('div','mixrow');const sw=el('i');sw.style.background=GCOL[g.group]||'#7c9bc4';
+  const nm=el('div','nm');nm.append(el('b',null,gn(g.group)),el('small',null,GPLAIN[g.group]));
+  const pcl=el('div','pc');pcl.append(el('b',null,Math.round(100*g.n/(S.problems||1))+'%'),el('small',null,T('pie_n',{n:g.n})));
+  const st=el('div','pst');st.append(tag(g.state),el('small',null,T('pie_pts',{p:f1(g.points),b:f1(g.budget)})));
+  row.append(sw,nm,pcl,st);mixLeg.append(row)});
+mixBox.append(pie(),mixLeg);hl.append(exhibit(L.pie_cap,[mixBox,el('p','caveat-line',L.exec_how)],false));
 const picked=(g,mode)=>{const fromCases=(S.cases||[]).filter(c=>c.mode===mode).map(c=>items.find(i=>i.id===c.id)).filter(i=>i&&i.group===g.group);
   if(S.cases)return fromCases;
   return mode==='good'?items.filter(i=>i.group===g.group&&nU(i)>=2).sort((a,b)=>nU(b)-nU(a)).slice(0,2)
     :items.filter(i=>i.group===g.group&&nN(i)>=1).sort((a,b)=>(nN(b)-nN(a))||((val(a)??1)-(val(b)??1))).slice(0,2)};
-if(lowG){const box=el('div','finding');const h=el('div','finding-head');const h3=el('h3',null,gn('低探索性'));h3.append(el('small',null,T('n_problems_plain',{n:lowG.n,plain:GPLAIN['低探索性']})));h.append(h3,tag(lowG.state));box.append(h);
+if(lowG){const box=el('div','finding');box.id=gid(lowG);const h=el('div','finding-head');const h3=el('h3',null,gn('低探索性'));h3.append(el('small',null,T('n_problems_plain',{n:lowG.n,plain:GPLAIN['低探索性']})));h.append(h3,tag(lowG.state));box.append(h);
   box.append(el('p','sub',lowG.state==='过度把控'?L.act_low_over_why:T('low_intent',{s:f1(lowG.dims['意图清晰'].score)})+SEMI+L.low_concl_v));hl.append(box)}
-groups.filter(g=>g.group!=='低探索性').forEach(g=>{const box=el('div','finding');const h=el('div','finding-head');const h3=el('h3',null,gn(g.group));h3.append(el('small',null,T('n_problems_plain',{n:g.n,plain:GPLAIN[g.group]})));h.append(h3,tag(g.state));box.append(h);
+groups.filter(g=>g.group!=='低探索性').forEach(g=>{const box=el('div','finding');box.id=gid(g);const h=el('div','finding-head');const h3=el('h3',null,gn(g.group));h3.append(el('small',null,T('n_problems_plain',{n:g.n,plain:GPLAIN[g.group]})));h.append(h3,tag(g.state));box.append(h);
   const two=el('div','hl2');
   const sd=strongDims(g),wd=weakList(g).slice(0,2);
   const gp=el('div','hlcol good');gp.append(el('div','lbl',L.sub_good),sd.length?pts(sd.slice(0,2).map(k=>[`${dn(k)} ${f1(g.dims[k].score)}`,STRONGTXT[k]])):el('p','sub',L.good_none_group));
@@ -562,21 +673,44 @@ groups.filter(g=>g.group!=='低探索性').forEach(g=>{const box=el('div','findi
   if(bad.length){const cg=el('div','cases');bad.forEach(it=>cg.append(caseCard(it,'bad')));box.append(exhibit(T('ex_where',{g:gn(g.group)}),[cg],false))}
   hl.append(box)});
 if(S.confirm_use_rate>=.1)hl.append(el('p','warn-line',T('confirm_use',{p:Math.round(S.confirm_use_rate*100)})));
-hl.append(el('h3','subhead',L.sub_act),el('p','sub',L.ch5_sub));
-const actT=table(L.th_actions,actions.map(a=>[el('span','tag '+(a.pri==='keep'?'s-卸载':a.pri==='fix'?'s-依从':'s-协作增强'),I.pri[a.pri]),a.where,el('span','b',a.what),a.why,a.how]));actT.classList.add('actions');hl.append(exhibit(L.ex_actions,[actT],false));
 
-/* 04 AI proficiency (Y axis): scored separately from the five habits, never added to them */
-if(Y){const st=Y.strong.filter(k=>Y.dims[k].score!=null),wk=Y.weak.filter(k=>!st.slice(0,1).includes(k));
-  const yc=chapter('04',L.ch_y_kicker,Y.total!=null?T('ch_y_title',{t:f1(Y.total),lv:`${Y.level} ${I.y_level[Y.level]}`,s:st.length?yn(st[0]):'—',w:wk.length?yn(wk[0]):'—'}):L.y_no_total,L.ch_y_sub,
-    [[L.y_b1_k,L.y_b1],[L.y_b2_k,L.y_b2]]);
+/* attitudes: each one next to the critical-thinking disposition it comes from and the habit it should show up in */
+if(hasAtt){
+  const ak=['T1','T2','T3','T4','T5'].filter(k=>ATT[k]);
+  const lowA=[...ak].sort((a,b)=>ATT[a].score-ATT[b].score)[0],highA=[...ak].sort((a,b)=>ATT[b].score-ATT[a].score)[0];
+  const att=chapter(SECNO.att,L.ch_att_kicker,T('ch_att_title',{hi:I.att[highA],his:ATT[highA].score.toFixed(1),lo:I.att[lowA],los:ATT[lowA].score.toFixed(1)}),L.ch_att_sub);
+  const HAB={T1:'验证',T2:null,T3:'理解',T4:'独立判断',T5:'担当与标准'};
+  const attCell=t=>{const x=el('span','num b',t.score.toFixed(1));if(t.score<3)x.classList.add('lo');else if(t.score>=4)x.classList.add('hi');return x};
+  const cmp=(d,t)=>{if(!d||d.score==null)return L.da_open;const dg=d.score>=8,ag=t.score>=4;return L[dg&&ag?'da_both_good':!dg&&!ag?'da_both_weak':ag?'da_will_not_do':'da_do_not_habit']};
+  const rows=ak.map(k=>{const t=ATT[k],ctx=(I.att_ct||{})[k]||['',''],h=HAB[k],d=h&&S.dims[h];
+    const c1=el('div','ac');c1.append(el('b',null,I.att[k]||t.name),attCell(t));
+    const c2=el('div','ct');c2.append(el('b',null,ctx[0]),el('span',null,ctx[1]));
+    const c4=el('div','ac2');if(d){c4.append(el('b',null,dn(h)),SCORE(d.score,d.n))}else c4.append(el('span','muted',L.da_no_dim));
+    const c5=el('div','why2');c5.append(el('b',null,cmp(d,t)),el('span',null,((t.reasons||[])[0]||{}).reason||''));
+    return [c1,c2,(I.att_ai||{})[k]||'',c4,c5]});
+  const tb=table(L.th_att,rows);tb.classList.add('atttab');
+  att.append(exhibit(L.ex_att,[tb,el('p','caveat-line',L.att_note)],false));
+}
+
+/* actions */
+const ac=chapter(SECNO.act,L.ch5_kicker,L.sub_act,L.ch5_sub);
+const actT=table(L.th_actions,actions.map(a=>[el('span','tag '+(a.pri==='keep'?'s-卸载':a.pri==='fix'?'s-依从':'s-协作增强'),I.pri[a.pri]),a.where,el('span','b',a.what),a.why,a.how]));actT.classList.add('actions');ac.append(exhibit(L.ex_actions,[actT],false));
+
+/* AI proficiency in detail: evidence per dimension, then what the logs measured */
+if(Y){
+  const yd=chapter(SECNO.ydet,L.ch_y_kicker,L.sec_y_detail,L.sec_y_detail_sub,[[L.y_b1_k,L.y_b1],[L.y_b2_k,L.y_b2]]);
   const rows=YD.map(k=>{const d=Y.dims[k],e=Y.evidence[k]||{};const ev=el('div','yev');
     if(e.best&&d.n){const a=el('div');a.append(el('b',null,`${e.best.v}/5`),txt(`${e.best.title||e.best.id}${I.meta.colon}${e.best.why}`));ev.append(a)}
     if(e.worst&&d.n&&e.worst.id!==(e.best||{}).id){const a=el('div');a.append(el('b',null,`${e.worst.v}/5`),txt(`${e.worst.title||e.worst.id}${I.meta.colon}${e.worst.why}`));ev.append(a)}
     const nmc=el('div');nmc.append(el('b',null,`${k} ${yn(k)}`));
-    return [nmc,I.ydim_q[k],d.mean==null?L.y_na:T('y_mean',{m:d.mean.toFixed(1),n:d.n}),d.measured==null?'—':pc(d.measured),
-      el('span','b',d.points==null?'—':`${f1(d.points)} / ${f1(d.weight_adj||d.weight)}`),ev]});
+    return {id:'y-'+k,cells:[nmc,I.ydim_q[k],d.mean==null?L.y_na:T('y_mean',{m:d.mean.toFixed(1),n:d.n}),d.measured==null?'—':pc(d.measured),
+      el('span','b',d.points==null?'—':`${f1(d.points)} / ${f1(d.weight_adj||d.weight)}`),ev]}});
   const yt=table(L.th_y,rows,['','','r','r','r','']);yt.classList.add('ytab');
-  yc.append(exhibit(L.ex_y_dims,[yt,el('p','caveat-line',T('y_cov_note',{c:Y.covered,m:Y.min_dims}))],false));
+  yd.append(exhibit(L.ex_y_dims,[yt],false));
+  const WT=Object.entries(Y.work_types||{});
+  if(WT.length){const wrows=WT.map(([w,v])=>[el('span','b',I.work_type[w]||w),String(v.n),...YD.map(k=>{const d=v.dims[k];return ycell(d.mean,d.n)})]);
+    yd.append(exhibit(L.ex_y_work,[table([L.th_wt,L.th_n,...YD.map(k=>`${k}`)],wrows,['','r',...YD.map(()=>'r')]),el('p','caveat-line',L.wt_note)],false))}
+  const ym=chapter(SECNO.ymeas,L.ch_y_kicker,L.sec_y_meas,L.sec_y_meas_sub);
   const M=Y.measured;
   if(M){const R=(M.params||{}).refs||{};
     const mrows=[[L.m_fo,M.fo_obs==null?'—':M.fo_obs.toFixed(2),T('m_fo_ref',{c:R.c_ref}),M.y4==null?L.m_few:pc(M.y4)],
@@ -586,53 +720,39 @@ if(Y){const st=Y.strong.filter(k=>Y.dims[k].score!=null),wk=Y.weak.filter(k=>!st
       [L.m_queue,`${hm((M.queue_wait||{}).p50_s)} / ${hm((M.queue_wait||{}).p90_s)}`,'—',L.m_shown],
       [L.m_present,T('m_hours',{p:f1(M.present_hours),a:f1(M.ai_hours)}),'—',L.m_shown],
       [L.m_pred,M.fo_pred==null?'—':M.fo_pred.toFixed(2),'—',L.m_diag]];
-    yc.append(exhibit(L.ex_y_meas,[table(L.th_meas,mrows,['','r','r','r']),el('p','caveat-line',T('m_note',{d:R.date||'?'}))],false))}
-  /* two axes: where you stand, and whether the amplified work was looked at */
-  const qb=el('div','quad');
-  if(Y.total!=null&&S.total!=null){const svg=document.createElementNS(NS,'svg');svg.setAttribute('viewBox','0 0 300 300');svg.setAttribute('role','img');
-    const mk=(t,a,tx)=>{const n=document.createElementNS(NS,t);for(const k in a)n.setAttribute(k,a[k]);if(tx!=null)n.textContent=tx;svg.append(n);return n};
-    const X0=36,Y0=12,Wd=252,Ht=252;mk('rect',{x:X0,y:Y0,width:Wd,height:Ht,fill:'#f5f6f8',stroke:'#c9ced6'});
-    mk('line',{x1:X0+Wd/2,y1:Y0,x2:X0+Wd/2,y2:Y0+Ht,stroke:'#c9ced6','stroke-dasharray':'3 3'});mk('line',{x1:X0,y1:Y0+Ht/2,x2:X0+Wd,y2:Y0+Ht/2,stroke:'#c9ced6','stroke-dasharray':'3 3'});
-    [['放大器风险',X0+Wd/4,Y0+18],['驾驭者',X0+3*Wd/4,Y0+18],['旁观者',X0+Wd/4,Y0+Ht-10],['手工匠',X0+3*Wd/4,Y0+Ht-10]].forEach(([q,x,y])=>mk('text',{x,y,'text-anchor':'middle','font-size':12,'font-weight':700,fill:q===Y.quadrant?'#0a2540':'#808a98'},I.quad[q]));
-    mk('text',{x:X0+Wd/2,y:296,'text-anchor':'middle','font-size':11,fill:'#465263'},L.q_x);
-    const yl=mk('text',{x:12,y:Y0+Ht/2,'text-anchor':'middle','font-size':11,fill:'#465263',transform:`rotate(-90 12 ${Y0+Ht/2})`},L.q_y);
-    const cx=X0+Wd*S.total/100,cy=Y0+Ht*(1-Y.total/100);mk('circle',{cx,cy,r:7,fill:'#0a2540',stroke:'#fff','stroke-width':2});
-    mk('text',{x:cx+10,y:cy+4,'font-size':11,'font-weight':700,fill:'#0a2540'},`${f1(S.total)} / ${f1(Y.total)}`);
-    svg.setAttribute('aria-label',T('y_quad_line',{q:I.quad[Y.quadrant]}));qb.append(svg)}
-  const qt=el('div');qt.style.display='grid';qt.style.gap='10px';
-  if(Y.quadrant)qt.append(el('h4',null,I.quad[Y.quadrant]),el('p','sub',I.quad_desc[Y.quadrant]));
-  const cr=Y.cross||{},am=cr.amplified||{},bs=cr.baseline||{};
-  if(am.n)qt.append(el('p',null,T('cross_line',{n:am.n,s:pc(am.seen),N:am.N,b:pc(bs.seen)})));
-  if(cr.away_share!=null)qt.append(el('p','sub',T('away_line',{p:pc(cr.away_share)})));
-  qt.append(el('p','caveat-line',L.q_note));
-  qb.append(qt);yc.append(exhibit(L.ex_y_quad,[qb],false));
-  const WT=Object.entries(Y.work_types||{});
-  if(WT.length){const wrows=WT.map(([w,v])=>[el('span','b',I.work_type[w]||w),String(v.n),...YD.map(k=>{const d=v.dims[k];return ycell(d.mean,d.n)})]);
-    yc.append(exhibit(L.ex_y_work,[table([L.th_wt,L.th_n,...YD.map(k=>`${k}`)],wrows,['','r',...YD.map(()=>'r')]),el('p','caveat-line',L.wt_note)],false))}
+    ym.append(exhibit(L.ex_y_meas,[table(L.th_meas,mrows,['','r','r','r']),el('p','caveat-line',T('m_note',{d:R.date||'?'}))],false))}
+  const cr=Y.cross||{},am=cr.amplified||{},bs=cr.baseline||{};const cx=[];
+  if(am.n)cx.push(el('p',null,T('cross_line',{n:am.n,s:pc(am.seen),N:am.N,b:pc(bs.seen)})));
+  if(cr.away_share!=null)cx.push(el('p','sub',T('away_line',{p:pc(cr.away_share)})));
+  if(cx.length){const n=el('div','note');n.append(...cx);ym.append(exhibit(L.ex_y_cross,[n],false))}
 }
 
-/* appendix A: method */
-const apx=chapter('A',L.apx_kicker,L.apxA_title,L.apxA_sub);
+/* ===== 04 method and references ===== */
+part('04',L.p4_title,L.p4_sub,'p4');
+const apx=chapter('4.1',L.apx_kicker,L.sec_x_method,L.apxA_sub);
 const flow=el('div','flow');L.flow.forEach(([b,c],i)=>{const d=el('div');d.append(el('small',null,'STEP '+(i+1)),el('b',null,b),el('span',null,c));flow.append(d)});
 apx.append(exhibit(L.ex_flow,[flow],false));
 const rules=el('ul','rules');L.rules.forEach(t=>rules.append(el('li',null,t)));
 apx.append(exhibit(L.ex_feat,[table(L.th_feat,FK.map(k=>I.feat[k]).map(r=>[el('span','b',r[0]),r[1],r[2],r[3]])),el('div','lbl',L.lbl_rules),rules],false));
-apx.append(exhibit(L.ex_score,[pts([...L.score_a,
-  [L.total_k,T('total_v',{min_n:S.min_n||3})],...L.score_b])],false));
+apx.append(exhibit(L.ex_score,[pts([...L.score_a,[L.total_k,T('total_v',{min_n:S.min_n||3})],...L.score_b])],false));
+const expl=el('div','explain');
+const ea=el('div');ea.append(el('h4',null,L.read_spec_h),el('p',null,L.read_spec_intro),
+  pts([['mini_low',['回避','过度把控']],['mini_mid',['协作增强','卸载']],['mini_high',['依从','投降']]].map(([k,ss])=>[L[k],ss.map(x=>T('state_with_desc',{st:D(x),desc:SDESC[x]})).join(SEMI)])),
+  el('p',null,L.read_spec_pos));
+const eb=el('div');eb.append(el('h4',null,L.read_cls_h),el('p',null,L.read_cls_intro),
+  pts(groups.map(g=>[gn(g.group),T('cls_line',{plain:GPLAIN[g.group],band:(I.group_band||{})[g.group]||'',expect:(I.group_expect||{})[g.group]||''})])));
+expl.append(ea,eb);apx.append(exhibit(L.ex_explain,[expl],false));
+let n4=1;
+if(Y){const ym2=chapter('4.'+(++n4),L.apx_kicker,L.sec_y_method,'');
+  ym2.append(exhibit(L.ex_y_method,[pts(L.y_method),table(L.th_ylv,['L0','L1','L2','L3','L4'].map((l,i)=>[el('span','b',`${l} ${I.y_level[l]}`),`${i*20}–${i*20+20}`,I.y_level_desc[l]]),['','r',''])],false))}
 
-if(Y)apx.append(exhibit(L.ex_y_method,[pts(L.y_method),table(L.th_ylv,['L0','L1','L2','L3','L4'].map((l,i)=>[el('span','b',`${l} ${I.y_level[l]}`),`${i*20}–${i*20+20}`,I.y_level_desc[l]]),['','r',''])],false));
-
-/* appendix B: data */
-const dt=chapter('B',L.apx_kicker,L.apxB_title,'');
-/* projects (appendix B) */
+/* data tables */
+const dt=chapter('4.'+(++n4),L.apx_kicker,L.apxB_title,'');
 const wOf=p=>['独立判断','验证','理解','担当与标准'].filter(k=>p.dims[k].score!=null&&p.dims[k].n>=1).sort((a,b)=>p.dims[a].score-p.dims[b].score)[0];
-const pj=dt;pj.append(el('h3','subhead',L.ch6_kicker),el('p','sub',L.ch6_sub));
-pj.append(exhibit(L.ex_proj,[table(L.th_proj,(S.projects||[]).map(p=>{const w=wOf(p);return [el('span','b',short(p.project)),String(p.n),SCORE(p.mean),
+dt.append(exhibit(L.ex_proj,[table(L.th_proj,(S.projects||[]).map(p=>{const w=wOf(p);return [el('span','b',short(p.project)),String(p.n),SCORE(p.mean),
   w?el('span',null,`${dn(w)} ${f1(p.dims[w].score)}`):txt('—'),p.mean!=null&&p.mean<8&&w?ACT[w]:I.pri.keep]}),['','r','r','',''])]));
-pj.append(exhibit(L.ex_proj_dims,[table([...L.th_pd,...DIMS.map(dn),L.th_mean],(S.projects||[]).map(p=>[el('span','b',short(p.project)),String(p.n),
+dt.append(exhibit(L.ex_proj_dims,[table([...L.th_pd,...DIMS.map(dn),L.th_mean],(S.projects||[]).map(p=>[el('span','b',short(p.project)),String(p.n),
   ['低','中','高'].map(l=>(p.levels||{})[l]||0).join(' / '),...DIMS.map(n=>SCORE(p.dims[n].score,p.dims[n].n)),SCORE(p.mean)]),['','r','c',...DIMS.map(()=>'r'),'r'])]));
-pj.append(el('p','foot',L.proj_foot));
-
 const cols=[...groups,{group:'汇总',n:S.problems,dims:S.dims,mean:null,state:null,total:true}];
 const rowsT=DIMS.map(d=>[el('span','b',dn(d)),...cols.map(g=>SCORE(g.dims[d].score,g.dims[d].n))]);
 rowsT.push({cls:'sep',cells:[el('span','b',L.row_basis),...cols.map(g=>txt(g.total?'—':g.group==='低探索性'?T('basis_low',{d:dn('意图清晰'),s:f1(g.dims['意图清晰'].score)}):T('basis_core',{m:f1(g.mean)})))]});
@@ -645,15 +765,17 @@ const ag=S.agreement;
 if(ag)dt.append(exhibit(L.ex_agree,[table(L.th_agree,[
   [L.agree_demand,Math.round(ag.demand_exact*100)+'%',Math.round(ag.demand_within_one*100)+'%','—'],
   ...Object.entries(ag.stages).map(([k,v])=>[dn(k),Math.round(v.exact*100)+'%',Math.round(v.within_one*100)+'%',`${f1(v.mean_orig)} / ${f1(v.mean_rerate)}`])],['','r','r','r'])]));
-
 if(ag&&ag.y)dt.append(exhibit(L.ex_y_agree,[table(L.th_y_agree,Object.entries(ag.y).map(([k,v])=>[`${k} ${yn(k)}`,String(v.n),pc(v.exact),pc(v.within_one),`${v.mean_orig.toFixed(1)} / ${v.mean_rerate.toFixed(1)}`]),['','r','r','r','r'])]));
 
-/* appendix C: limits */
-const lc=chapter('C',L.apx_kicker,L.apxC_title,ag?'':L.no_rerate);
-const lim=el('ul','rules');
-L.limits.forEach(t=>lim.append(el('li',null,t)));
-if(Y)L.y_limits.forEach(t=>lim.append(el('li',null,t)));
-lc.append(lim);
+/* limits */
+const lc=chapter('4.'+(++n4),L.apx_kicker,L.apxC_title,ag?'':L.no_rerate);
+const lim=el('ul','rules');L.limits.forEach(t=>lim.append(el('li',null,t)));if(Y)L.y_limits.forEach(t=>lim.append(el('li',null,t)));lc.append(lim);
+
+/* references */
+const rc=chapter('4.'+(++n4),L.apx_kicker,L.sec_refs,'');
+const refList=(h,list)=>{const d=el('div','refs');d.append(el('h4',null,h));const ol=el('ol');list.forEach(([t,u,use])=>{const li=el('li');const a=el('a',null,t);a.href=u;a.target='_blank';a.rel='noopener';li.append(a,el('span',null,use));ol.append(li)});d.append(ol);return d};
+const rg=el('div','refgrid');rg.append(refList(L.refs_x_h,L.refs_x));if(Y)rg.append(refList(L.refs_y_h,L.refs_y));rc.append(rg);
+
 const col=el('div','colophon');col.append(el('span',null,T('colophon',{ver:S.rubric_version.join('/')+((S.y_rubric_version||[]).length?' · '+S.y_rubric_version.join('/'):''),model:S.rater_model.join('/')})),el('span',null,L.share_warn));inner.append(col);
 })();
 </script>

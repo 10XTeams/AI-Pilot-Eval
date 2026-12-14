@@ -9,6 +9,10 @@ assets/i18n/<code>.json; for another language pass a translated copy of en.json 
 The PDF uses a local Chrome/Chromium/Edge in headless mode; if none is found the
 HTML is still written and the script says so.
 """
+from pathlib import Path
+import sys
+# select.py next to this script shadows the standard 'select' module that subprocess needs
+sys.path[:] = [p for p in sys.path if p and Path(p).resolve() != Path(__file__).resolve().parent]
 import argparse
 import json
 import re

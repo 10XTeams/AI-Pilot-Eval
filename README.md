@@ -58,12 +58,10 @@ On a separate axis, the same raters in the same pass also score **AI proficiency
 
 A local **HTML / PDF** file (also exportable from the page), in four parts:
 
-1. **Score**: the total, a pie of how your problems split across the three task types, and one radar of the five habits per type.
-2. **Reliance spectrum**: one bar per task type, with how to read it.
-3. **Attitude table**: each attitude next to its classic critical-thinking disposition, what it looks like when working with AI, and its matching habit.
-4. **Highlights and improvements**: for the review and lead task types, two highlights and two gaps each, retold step by step (what you asked, what Claude did, how you responded), with the judgement in plain words and a concrete suggestion you could say next time. Then a prioritized action list.
-
-Appendices cover the method, per-project and per-problem data, inter-rater agreement and limits.
+1. **Overview**: the quadrant chart (think intensity across, AI proficiency up, split at 50), both scores, and what each quadrant (Conductor, Doer, Craftsperson, Bystander) means.
+2. **Scores on each axis**: think intensity as a reliance spectrum per task type plus the five-habit radars; AI proficiency as a six-dimension radar with the points per dimension. Each item links to its explanation in Part 3.
+3. **Details**: highlights and gaps per task type (retold step by step, judged in plain words, with a suggestion you could say next time), the attitude table and the action list; for AI proficiency, the evidence per dimension, a split by type of work, the measured data, and whether amplified output was looked at.
+4. **Method and references**: how both axes are scored, per-project and per-problem data, inter-rater agreement, limits and sources.
 
 ## Usage
 

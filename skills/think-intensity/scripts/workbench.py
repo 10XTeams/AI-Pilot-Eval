@@ -10,6 +10,10 @@ sessions counted by extract.py are reported as automation.
 
 Usage: workbench.py --data DIR --out workbench.json [--claude-dir ~/.claude]
 """
+from pathlib import Path
+import sys
+# select.py next to this script shadows the standard 'select' module that subprocess needs
+sys.path[:] = [p for p in sys.path if p and Path(p).resolve() != Path(__file__).resolve().parent]
 import argparse
 import json
 import subprocess

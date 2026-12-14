@@ -186,7 +186,7 @@ def y_summary(problems, tmap, ym, wb, x_total):
     yt = total
     quad = None
     if x_total is not None and yt is not None:
-        quad = {(True, True): '驾驭者', (True, False): '手工匠', (False, True): '放大器风险', (False, False): '旁观者'}[(x_total >= 50, yt >= 50)]
+        quad = {(True, True): '驾驭者', (True, False): '手工匠', (False, True): '行动者', (False, False): '旁观者'}[(x_total >= 50, yt >= 50)]
     meas = None
     if ym:
         meas = {k: v for k, v in ym.items() if k != 'turns'} | {'y5_p90_s': None if p90 is None else round(p90),
