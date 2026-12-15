@@ -58,8 +58,13 @@ def main():
             exp = '低' if tot <= 3 else '中' if tot <= 6 else '高'
             if d['后果'] == 2 and exp == '低':
                 exp = '中'
-            if d.get('level') != exp:
-                errs.append(f'{pid}: level {d.get("level")} does not match feature total {tot} (expected {exp})')
+            raised = exp == '低' and d.get('level') == '中' and str(d.get('raise') or '').strip()
+            if d.get('level') != exp and not raised:
+                errs.append(f'{pid}: level {d.get("level")} does not match feature total {tot} (expected {exp}'
+                            f'{"; raising 低 to 中 needs demand.raise" if exp == "低" and d.get("level") == "中" else ""})')
+            if d.get('level') == '低' and not str(d.get('why_low') or '').strip():
+                errs.append(f'{pid}: 低 problem needs demand.why_low (why the error is visible at a glance, '
+                            f'the result is only for the user, and undo is cheap)')
         for flag in ('collab', 'overcontrol', 'confirm_use'):
             f = p.get(flag)
             if not isinstance(f, dict) or not isinstance(f.get('v'), bool):

@@ -196,7 +196,7 @@
   "mini_low": "Under-reliance",
   "mini_mid": "Appropriate",
   "mini_high": "Over-reliance",
-  "exec_how": "The total is the sum of three task groups: routine tasks are worth 16.7, tasks to check 33.3, and tasks you lead 50 (split 1 : 2 : 3). Each group scores its share times your average on the five habits there; a group with no tasks adds 0. Leading more demanding tasks yourself raises the total.",
+  "exec_how": "The total is the sum of three task groups: routine tasks are worth 16.7, tasks to check 33.3, and tasks you lead 50 (split 1 : 2 : 3). Routine tasks are scored on clear intent only (once the goal is clear, letting go is right and costs nothing); the other two groups score their share times your average on the five habits. A group with no tasks adds 0, and however many routine tasks you do, they never add more than 16.7, so leading more demanding tasks yourself is what raises the total.",
   "k_total": "Points by task group: {parts}",
   "k_points": "{g} {p}/{b}",
   "pts": "{p} / {b}",
@@ -325,7 +325,7 @@
    ]
   ],
   "total_k": "Total",
-  "total_v": "Sum of three groups, out of 100: routine 16.7 + check 33.3 + lead 50 (1 : 2 : 3). Each group = its share × mean of its habits with enough data (n ≥ {min_n}) ÷ 10; a group with no tasks or too little data adds 0",
+  "total_v": "Sum of three groups, out of 100: routine 16.7 + check 33.3 + lead 50 (1 : 2 : 3). Each group = its share × mean of its habits with enough data (n ≥ {min_n}) ÷ 10, routine tasks using clear intent only; a group with no tasks or too little data adds 0",
   "score_b": [
    [
     "Routine tasks",
@@ -534,7 +534,7 @@
    ],
    [
     "Levels",
-    "The total maps to L0–L4, 20 points per level"
+    "The total maps to L1–L4, split at 40, 60 and 80"
    ]
   ],
   "th_ylv": [
@@ -683,7 +683,19 @@
     "https://arxiv.org/abs/2512.14012",
     "How professional developers control agents"
    ]
-  ]
+  ],
+  "ex_y_atdist": "How long the AI worked after each instruction",
+  "th_atdist": [
+   "Run length",
+   "Instructions",
+   "Counted for long runs",
+   "Share of AI work time"
+  ],
+  "at_lt": "< {b}",
+  "at_ge": "≥ {a}",
+  "at_note": "{n} instructions with AI work in the evaluated conversations; median {p50}, P90 {p90}, {h} h in all; {n5} of them count toward the measured long-run score (uncorrected, in medium/high problems). The time includes commands, tests and builds the AI waited on and is not reduced for them: running its own tests and fixing is part of working autonomously. Shown only, not scored separately.",
+  "x_missing_none": "No problems in “{g}” this period, so these {b} points could not be earned.",
+  "x_missing_thin": "Only {n} problems in “{g}”, with no habit reaching {min_n}, so these {b} points were not counted."
  },
  "verdict_short": {
   "U": "✓",
@@ -737,15 +749,13 @@
   "Y6": "Turns repeated workflows into reusable, automatic configuration"
  },
  "y_level": {
-  "L0": "Chat use",
   "L1": "Capable",
   "L2": "Fluent",
   "L3": "At scale",
   "L4": "Conductor"
  },
  "y_level_desc": {
-  "L0": "One window, default model, one question at a time",
-  "L1": "Shares files and screenshots, uses a skill now and then, works serially",
+  "L1": "One window, default model; shares files and screenshots, uses a skill now and then, works serially",
   "L2": "Picks models by difficulty, manages context, uses the common tools",
   "L3": "Parallel and long unattended runs are routine; has own rules and skills",
   "L4": "A systematic, automated workbench; agents built into workflows and shared with the team"

@@ -274,6 +274,7 @@ blockquote{margin:0;padding:3px 10px;border-left:2px solid var(--navy-3);color:v
 .case.good .advice{background:var(--good-soft)}.case.good .advice b{color:var(--good)}
 
 /* AI proficiency (Y axis) */
+.dbar{display:inline-block;width:9em;height:8px;background:var(--tint);vertical-align:middle;margin-left:10px}.dbar i{display:block;height:100%;background:var(--navy-2)}
 .ybars{display:grid;gap:0}
 .ybar{display:grid;grid-template-columns:minmax(9em,13em) minmax(0,1fr) 7.5em;gap:14px;align-items:center;font-size:13px;padding:9px 0;border-bottom:1px solid var(--rule)}
 .ybar:first-child{border-top:1px solid var(--ink-rule)}
@@ -342,6 +343,7 @@ a.jump:hover{text-decoration:underline}
 .xparts{display:grid;gap:3px;align-self:stretch;font-size:13px}
 .xparts>div{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:6px;align-items:baseline}
 .xparts b{font-size:15px;font-weight:600;color:var(--navy)}.xparts small{color:var(--muted);font-size:11px}
+.xparts .miss b,.xparts .miss span{color:var(--muted)}.miss-note{margin:6px 0 0;font-size:11.5px;line-height:1.5;color:var(--muted)}
 .yview{display:grid;grid-template-columns:390px minmax(0,1fr);gap:20px;align-items:center}
 @media screen and (max-width:860px){.yview{grid-template-columns:1fr}}
 .yrad{max-width:390px}
@@ -469,6 +471,7 @@ if(projs.length&&projs[0].mean<8&&projs.length>1){const p=projs[0];const w=['独
 const cover=el('header','cover');const ct=el('div','cover-top');ct.append(el('span',null,'THINK INTENSITY × AI PROFICIENCY'));if(S.assessed_at)ct.append(el('span','when',T('cover_assessed',{t:S.assessed_at})));ct.append(el('span',null,L.cover_private));
 cover.append(ct,el('h1',null,L.cover_h1),el('p','lead',L.cover_lead));
 const Y=S.y||null,YD=['Y1','Y2','Y3','Y4','Y5','Y6'];
+if(Y&&Y.level==='L0')Y.level='L1';   // summaries from before the four-level scale
 const facts=el('div','facts');[[`${f1(S.total)}`,L.fact_total],...(Y?[[Y.total==null?'—':`${f1(Y.total)}`,L.fact_y]]:[]),[String(S.problems),L.fact_n],[`${since.slice(5)} – ${until.slice(5)}`,L.fact_period],[String(actions.filter(a=>a.pri!=='keep').length),L.fact_pri]]
   .forEach(([v,l])=>{const d=el('div');d.append(el('b',null,v),el('span',null,l));facts.append(d)});
 cover.append(facts);app.append(cover,inner);
@@ -587,7 +590,9 @@ const xr=el('div','exec-row first');
 const rail1=el('div','rail');const big=el('div','big');big.append(txt(f1(S.total)),el('small',null,'/ '+(S.total_max||100)));
 rail1.append(el('div','k',L.exec_score_k),big);
 const parts=el('div','xparts');groups.forEach(g=>{const r=el('div');r.append(el('span',null,gn(g.group)),el('b','num',`${f1(g.points)}`),el('small','num',`/ ${f1(g.budget)}`));parts.append(r)});
+(S.groups_missing||[]).filter(m=>!groups.some(g=>g.group===m.group)).forEach(m=>{const r=el('div','miss');r.append(el('span',null,gn(m.group)),el('b','num','0'),el('small','num',`/ ${f1(m.budget)}`));parts.append(r)});
 rail1.append(el('div','k2',L.x_parts_k),parts);
+(S.groups_missing||[]).forEach(m=>rail1.append(el('p','miss-note',T(m.why==='none'?'x_missing_none':'x_missing_thin',{g:gn(m.group),plain:GPLAIN[m.group],n:m.n,b:f1(m.budget),min_n:S.min_n||3}))));
 const ts=el('div','tspec');
 const hdr=el('div','tspec-row hdr');const he=el('div','spec-ends');he.append(el('span',null,L.spec_low),el('span',null,L.spec_mid),el('span',null,L.spec_high));hdr.append(el('span'),he,el('span'));ts.append(hdr);
 groups.forEach(g=>{const r=el('div','tspec-row');const nm=el('div','nm');nm.append(el('b',null,gn(g.group)),el('small',null,T('tspec_sub',{plain:GPLAIN[g.group],n:g.n})));
@@ -722,7 +727,16 @@ if(Y){
       [L.m_queue,`${hm((M.queue_wait||{}).p50_s)} / ${hm((M.queue_wait||{}).p90_s)}`,'—',L.m_shown],
       [L.m_present,T('m_hours',{p:f1(M.present_hours),a:f1(M.ai_hours)}),'—',L.m_shown],
       [L.m_pred,M.fo_pred==null?'—':M.fo_pred.toFixed(2),'—',L.m_diag]];
-    ym.append(exhibit(L.ex_y_meas,[table(L.th_meas,mrows,['','r','r','r']),el('p','caveat-line',T('m_note',{d:R.date||'?'}))],false))}
+    ym.append(exhibit(L.ex_y_meas,[table(L.th_meas,mrows,['','r','r','r']),el('p','caveat-line',T('m_note',{d:R.date||'?'}))],false));
+    const AD=M.at_dist;
+    if(AD&&AD.n){const mx=Math.max(...AD.buckets.map(b=>b.n),1);
+      const hb=x=>x<90?x+L.unit_s:Math.round(x/60)+L.unit_min;
+      const bl=b=>b.lo===0?T('at_lt',{b:hb(b.hi)}):b.hi==null?T('at_ge',{a:hb(b.lo)}):`${hb(b.lo)} – ${hb(b.hi)}`;
+      const drows=AD.buckets.map(b=>{const c=el('span');c.append(txt(`${b.n} · ${pc(b.n/AD.n)}`));
+        const t=el('span','dbar'),i=el('i');i.style.width=(100*b.n/mx)+'%';t.append(i);c.append(t);
+        return [el('span','b',bl(b)),c,String(b.n_y5),pc(b.time_share)]});
+      ym.append(exhibit(L.ex_y_atdist,[table(L.th_atdist,drows,['','r','r','r']),
+        el('p','caveat-line',T('at_note',{n:AD.n,p50:hm(AD.p50_s),p90:hm(AD.p90_s),h:f1(AD.sum_h),n5:AD.n_y5}))],false))}}
   const cr=Y.cross||{},am=cr.amplified||{},bs=cr.baseline||{};const cx=[];
   if(am.n)cx.push(el('p',null,T('cross_line',{n:am.n,s:pc(am.seen),N:am.N,b:pc(bs.seen)})));
   if(cr.away_share!=null)cx.push(el('p','sub',T('away_line',{p:pc(cr.away_share)})));
@@ -746,7 +760,7 @@ const eb=el('div');eb.append(el('h4',null,L.read_cls_h),el('p',null,L.read_cls_i
 expl.append(ea,eb);apx.append(exhibit(L.ex_explain,[expl],false));
 let n4=1;
 if(Y){const ym2=chapter('4.'+(++n4),L.apx_kicker,L.sec_y_method,'');
-  ym2.append(exhibit(L.ex_y_method,[pts(L.y_method),table(L.th_ylv,['L0','L1','L2','L3','L4'].map((l,i)=>[el('span','b',`${l} ${I.y_level[l]}`),`${i*20}–${i*20+20}`,I.y_level_desc[l]]),['','r',''])],false))}
+  ym2.append(exhibit(L.ex_y_method,[pts(L.y_method),table(L.th_ylv,[['L1',0,40],['L2',40,60],['L3',60,80],['L4',80,100]].map(([l,a,b])=>[el('span','b',`${l} ${I.y_level[l]}`),`${a}–${b}`,I.y_level_desc[l]]),['','r',''])],false))}
 
 /* data tables */
 const dt=chapter('4.'+(++n4),L.apx_kicker,L.apxB_title,'');

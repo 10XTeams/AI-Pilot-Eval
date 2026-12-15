@@ -22,7 +22,7 @@ from collections import Counter, defaultdict
 from math import log, log2
 from pathlib import Path
 
-RUBRIC_VERSION = '4.6'
+RUBRIC_VERSION = '4.7'
 MIN_N = 3  # a dimension needs at least this many problems to count toward the total
 W = {'低': 1, '中': 2, '高': 3}
 # the total is a weighted sum: each group owns a fixed share of 100 in proportion to W
@@ -39,7 +39,8 @@ YMIX = 0.6                 # Y4/Y5 = 0.6 × behaviour + 0.4 × measured
 Y_MIN_DIMS = 4             # fewer covered dimensions: no Y total
 Y5_MIN_EPISODES = 10
 Y4_MIN_MINUTES = 60
-YLEVELS = [(80, 'L4'), (60, 'L3'), (40, 'L2'), (20, 'L1'), (0, 'L0')]
+YLEVELS = [(80, 'L4'), (60, 'L3'), (40, 'L2'), (0, 'L1')]
+AT_EDGES = [45, 120, 300, 900, 2700]   # seconds: buckets of the run-length distribution shown in the report
 WORK = ['开发', '设计', '研究', '日常']
 
 
@@ -71,6 +72,13 @@ def perf(d):
     """How well a group did, 0–1: mean of its dimensions with at least MIN_N problems; None if none qualify."""
     xs = [v['score'] for v in d.values() if v['score'] is not None and v['n'] >= MIN_N]
     return sum(xs) / len(xs) / 10 if xs else None
+
+
+def perf_low(d):
+    """Routine tasks are scored on clear intent only: once the goal is stated, letting go is right,
+    so ② and ④ (often N there because the user delegated) must not pull the score down."""
+    v = d['意图清晰']
+    return v['score'] / 10 if v['score'] is not None and v['n'] >= MIN_N else None
 
 
 def yval(p, k):
@@ -123,6 +131,28 @@ def merge_measure(ms):
             'away_share': round(1 - aip / ait, 3) if ait else None,
             'it': big.get('it'), 'fo_pred': round((aip + ith) / ith, 2) if ith else None,
             'queue_wait': big.get('queue_wait'), 'params': big.get('params'), 'turns': turns}
+
+
+def at_dist(turns, tmap, level):
+    """Run length per instruction, bucketed: all instructions with AI work, and the ones Y5 counts
+    (uncorrected, in 中/高 problems). Shown only; the time includes commands and tests the AI waited on."""
+    alls, y5 = [], []
+    for tid, v in turns.items():
+        alls.append(v[0])
+        if not v[1] and any(level.get(pid) in ('中', '高') for pid in tmap.get(tid, [])):
+            y5.append(v[0])
+    if not alls:
+        return None
+    lo = [0] + AT_EDGES
+    hi = AT_EDGES + [None]
+    inb = lambda x, a, b: x >= a and (b is None or x < b)
+    tot = sum(alls)
+    return {'edges': AT_EDGES, 'n': len(alls), 'n_y5': len(y5), 'sum_h': round(tot / 3600, 1),
+            'p50_s': round(pct(alls, .5)), 'p90_s': round(pct(alls, .9)),
+            'buckets': [{'lo': a, 'hi': b, 'n': sum(inb(x, a, b) for x in alls),
+                         'n_y5': sum(inb(x, a, b) for x in y5),
+                         'time_share': round(sum(x for x in alls if inb(x, a, b)) / tot, 3) if tot else 0}
+                        for a, b in zip(lo, hi)]}
 
 
 def y_summary(problems, tmap, ym, wb, x_total):
@@ -190,7 +220,8 @@ def y_summary(problems, tmap, ym, wb, x_total):
     meas = None
     if ym:
         meas = {k: v for k, v in ym.items() if k != 'turns'} | {'y5_p90_s': None if p90 is None else round(p90),
-                                                               'y5_episodes': n5, 'y4': m4, 'y5': m5}
+                                                               'y5_episodes': n5, 'y4': m4, 'y5': m5,
+                                                               'at_dist': at_dist(ym.get('turns') or {}, tmap, level)}
     return {'dims': dims, 'total': total, 'total_max': 100, 'level': lv, 'covered': len(cov),
             'min_dims': Y_MIN_DIMS, 'weak': ranked[:2], 'strong': ranked[::-1][:2],
             'short': [k for k in cov if dims[k]['score'] < .25], 'problems': len(yp),
@@ -251,7 +282,7 @@ def item(p):
             'stages': {s: {k: p['stages'].get(s, {}).get(k, '') for k in ('v', 'why', 'quote')} for s in ST},
             'per_trunk': p.get('per_trunk', []), 'collab': flag(p, 'collab'), 'confirm_use': flag(p, 'confirm_use'),
             'overcontrol': flag(p, 'overcontrol'), 'note': p.get('note', ''),
-            'work_type': p.get('work_type'),
+            'work_type': p.get('work_type'), 'why_low': dm.get('why_low', ''),
             'y': {k: (p.get('y') or {}).get(k, {}).get('v') for k in YD} if p.get('y') else None}
 
 
@@ -328,13 +359,16 @@ def main():
     for p in problems:
         groups[group_of(p)].append(p)
     order = ['低探索性', '中探索性', '高探索性']
-    G = []
+    G, missing = [], []
     for g in order:
         ps = groups.get(g, [])
         if not ps:
+            missing.append({'group': g, 'n': 0, 'budget': round(BUDGET[g], 1), 'why': 'none'})
             continue
         d = dims(ps)
-        pf = perf(d)
+        pf = perf_low(d) if g == '低探索性' else perf(d)
+        if pf is None:
+            missing.append({'group': g, 'n': len(ps), 'budget': round(BUDGET[g], 1), 'why': 'thin'})
         G.append({'group': g, 'n': len(ps), 'dims': d, 'mean': mean_core(d), 'state': state(g, ps, d),
                   'budget': round(BUDGET[g], 1), 'perf': None if pf is None else round(pf, 3),
                   'points': round(BUDGET[g] * (pf or 0), 1),
@@ -370,7 +404,7 @@ def main():
         'scope': [json.loads(Path(m).read_text()) | {'projects': None} for m in a.manifest],
         'problems': len(problems), 'demand': dict(Counter(p['demand']['level'] for p in problems)),
         'dims': D, 'total': total, 'total_max': 100, 'min_n': MIN_N,
-        'groups': G, 'attitude': T, 'projects': P,
+        'groups': G, 'groups_missing': missing, 'attitude': T, 'projects': P,
         'confirm_use_rate': round(sum(flag(p, 'confirm_use') for p in problems) / len(problems), 3),
         'cases': {'strong': [case(p) for p in strong], 'weak': [case(p) for p in weak]},
         'items': [item(p) for p in problems],

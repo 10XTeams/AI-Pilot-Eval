@@ -50,7 +50,7 @@ Your history is split into **problems** (one goal, from ask to done).
 
 **5. Attitudes.** Five attitudes, scored 1–5, are taken from the critical-thinking dispositions in the Delphi consensus and the CCTDI: truth-seeking, open-mindedness, inquisitiveness, confidence in your own reasoning (independence) and maturity of judgement (prudence). They are shown next to the habit each should show up in, as a cross-check, and do not count toward the total.
 
-Parallel rater agents score against a fixed [rubric](skills/think-intensity/references/rubric.md) (v4.6) with [calibration examples](skills/think-intensity/references/calibration.md), and an independent rater re-scores a sample to measure agreement.
+Parallel rater agents score against a fixed [rubric](skills/think-intensity/references/rubric.md) (v4.7) with [calibration examples](skills/think-intensity/references/calibration.md), and an independent rater re-scores a sample to measure agreement.
 
 On a separate axis, the same raters in the same pass also score **AI proficiency** — models, context, tools, parallel work, long unattended runs and your own workbench — with the parallel and long-run parts partly measured from session timestamps. The report shows both axes side by side and never adds them: better tools don't make up for gaps in judgment. Design and sources: [`docs/Y轴-AI熟练度.md`](docs/Y轴-AI熟练度.md) (Chinese); `--no-y` turns it off.
 

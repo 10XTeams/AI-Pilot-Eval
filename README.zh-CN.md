@@ -50,7 +50,7 @@ Think Intensity 按你实际做了什么来告诉你处在哪个位置，而不�
 
 **5. 态度。** 五项态度（1–5 分）取自德尔菲专家共识和 CCTDI 量表里的批判性思维倾向：求真、开放、好奇、推理自信（独立）、审慎。报告把每项态度和它应该体现出来的那项习惯放在一起对照，不计入总分。
 
-多个评分子代理并行，按固定[细则](skills/think-intensity/references/rubric.md)（v4.6）和[校准样例](skills/think-intensity/references/calibration.md)打分，再由一个独立评分员抽样复评，计算一致率。
+多个评分子代理并行，按固定[细则](skills/think-intensity/references/rubric.md)（v4.7）和[校准样例](skills/think-intensity/references/calibration.md)打分，再由一个独立评分员抽样复评，计算一致率。
 
 同一批评分员在同一次评分中，还会在另一条轴上评 **AI 熟练度**：模型、上下文、工具、并行、长时间无人值守和自建工作台；其中并行和长程两项部分由会话时间戳实测。报告把两条轴并列展示，但不相加：工具用得再好，也不能抵消判断上的缺口。设计与依据见 [`docs/Y轴-AI熟练度.md`](docs/Y轴-AI熟练度.md)；加 `--no-y` 可以只评思考强度。
 

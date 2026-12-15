@@ -146,6 +146,6 @@ Copy each machine's `results/`, `data/manifest.json`, and optional `rerate.resul
 
 ## Step 6 — Report back
 Summarize concisely in the user's language:
-- **Think Intensity (X)**: total `/100`, split across 低/中/高探索性 (`points` / `budget`: 16.7 / 33.3 / 50.0), task-group reliance states, weakest dimension, lowest attitude, and reliability agreement (flag exact agreement `< 80%` as medium confidence).
-- **AI Proficiency (Y)** (separate axis — never add to X): total `/100`, level (`L0–L4`), strongest and weakest dimensions, two-axis quadrant, and verified share of amplified work (`high Y4/Y5`).
+- **Think Intensity (X)**: total `/100`, split across 低/中/高探索性 (`points` / `budget`: 16.7 / 33.3 / 50.0; the 低 group is scored on ① clear intent only; name any group in `groups_missing`, which adds 0), task-group reliance states, weakest dimension, lowest attitude, and reliability agreement (flag exact agreement `< 80%` as medium confidence).
+- **AI Proficiency (Y)** (separate axis — never add to X): total `/100`, level (`L1–L4`), strongest and weakest dimensions, two-axis quadrant, and verified share of amplified work (`high Y4/Y5`).
 - Report file path(s), which local agent(s) were included, and any telemetry caveats for non-Claude agents.
