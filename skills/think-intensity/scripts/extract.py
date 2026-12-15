@@ -22,12 +22,17 @@ session's AI-active intervals go to activity.json for ymeasure.py. --no-y leaves
 import argparse
 import difflib
 import glob
+import importlib.util
 import json
 import os
 import re
 import sys
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
+
+_red_spec = importlib.util.spec_from_file_location('ti_redact', Path(__file__).with_name('redact.py'))
+_redact = importlib.util.module_from_spec(_red_spec)
+_red_spec.loader.exec_module(_redact)
 
 NOISE = ('<local-command', '<system-reminder', '<task-notification', 'Caveat:',
          '<bash-', '<user-prompt-submit-hook')
@@ -445,6 +450,10 @@ def finish(turns):
                         seen.append(p)
             if seen:
                 t['claude_flags'] = seen[:3]
+        st_ts = t.pop('_start_ts', None)
+        en_ts = t.pop('_end_ts', None)
+        if st_ts is not None and en_ts is not None and en_ts > st_ts and not t.get('duration_sec'):
+            t['duration_sec'] = round(min(7200.0, en_ts - st_ts), 1)
         if 'actions' in t:
             t['actions'] = t['actions'][:8]
     for a, b in zip(turns, turns[1:]):
@@ -475,6 +484,57 @@ def main_lang(projects):
     return {'primary': next(iter(shares)), 'shares': shares}
 
 
+def add_project(out, manifest, name, turns, session_ep, session_lang, max_turns=0, default_ep='cli', cwd=None):
+    """Write one project's turns to <out>/<name>.json and record it in the manifest.
+    Shared by every source extractor (Claude Code, Codex, Antigravity, T3 Code, Copilot, ...).
+    Secrets in the text (tokens, keys, passwords, ...) are masked here before anything is written."""
+    if not turns:
+        return
+    turns.sort(key=lambda t: t['ts'])
+    if max_turns:
+        turns = turns[-max_turns:]
+    finish(turns)
+    turns, masked = _redact.redact_obj(turns)
+    manifest['redacted'] = manifest.get('redacted', 0) + masked
+    for i, t in enumerate(turns, 1):
+        t['tid'] = f'{name}#{i:04d}'                   # globally unique: full project name + sequence
+    fname = re.sub(r'[^A-Za-z0-9_.-]', '_', name) + '.json'
+    (out / fname).write_text(json.dumps({'project': name, 'turns': turns}, ensure_ascii=False, separators=(',', ':')))
+    sessions = {}
+    for t in turns:
+        s = sessions.setdefault(t['session'], {'first': t['ts'], 'last': t['ts'], 'turns': 0, 'chars': 0,
+                                               'title': re.sub(r'\s+', ' ', t['user'])[:60],
+                                               'entrypoint': session_ep.get(t['session'], default_ep),
+                                               'langs': session_lang.get(t['session'], {})})
+        s['last'] = t['ts']; s['turns'] += 1; s['chars'] += len(json.dumps(t, ensure_ascii=False))
+    entry = {'file': fname, 'turns': len(turns),
+             'chars': sum(s['chars'] for s in sessions.values()),
+             'sessions': sessions}
+    if cwd:
+        entry['cwd'] = cwd
+    manifest['projects'][name] = entry
+
+
+def write_manifest(out, manifest):
+    tot_t = sum(p['turns'] for p in manifest['projects'].values())
+    tot_c = sum(p['chars'] for p in manifest['projects'].values())
+    manifest['total_turns'], manifest['total_chars'] = tot_t, tot_c
+    by_ep = {}
+    for p in manifest['projects'].values():
+        for s in p['sessions'].values():
+            by_ep[s['entrypoint']] = by_ep.get(s['entrypoint'], 0) + s['turns']
+    manifest['turns_by_entrypoint'] = by_ep
+    manifest['lang'] = main_lang(manifest['projects'])
+    manifest['est_tokens'] = int(tot_c * 1.15)          # rater reading + writing, observed ~1.1–1.2 tokens per char
+    manifest.setdefault('redacted', 0)
+    (out / 'manifest.json').write_text(json.dumps(manifest, ensure_ascii=False, indent=1))
+    print(json.dumps({k: manifest[k] for k in ('since', 'until', 'total_turns', 'total_chars', 'est_tokens',
+                                               'turns_by_entrypoint', 'excluded_sessions', 'redacted', 'lang')},
+                     ensure_ascii=False))
+    for n, p in sorted(manifest['projects'].items(), key=lambda x: -x[1]['chars']):
+        print(f"  {n}: {p['turns']} turns, {p['chars']} chars")
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument('--out', required=True)
@@ -488,6 +548,7 @@ def main():
                     help='comma-separated prefixes of session sources to skip [sdk-]; "" keeps all')
     ap.add_argument('--entrypoints', help='comma-separated allowlist (e.g. cli,claude-vscode); overrides --skip-entrypoints')
     ap.add_argument('--max-turns-per-project', type=int, default=0, help='keep the most recent N turns (0 = all)')
+    ap.add_argument('--label', default='', help='prefix project names with "<label>:" when combining several agents')
     ap.add_argument('--no-y', action='store_true', help='leave out the AI Proficiency (Y axis) evidence')
     a = ap.parse_args()
 
@@ -503,16 +564,18 @@ def main():
     only = {e.strip() for e in (a.entrypoints or '').split(',') if e.strip()}
     skip = [e.strip() for e in a.skip_entrypoints.split(',') if e.strip()]
     manifest = {'since': since.date().isoformat(), 'until': (until - timedelta(seconds=1)).date().isoformat(),
-                'projects': {}, 'created': now.isoformat(timespec='seconds'),
+                'projects': {}, 'created': now.isoformat(timespec='seconds'), 'agent': 'claude-code',
                 'entrypoint_filter': {'only': sorted(only), 'skip': skip}, 'excluded_sessions': {}}
     session_ep, session_lang, activity = {}, {}, {}
+    prefix = f'{a.label}:' if a.label else ''
     for pdir in sorted(p for p in root.iterdir() if p.is_dir()):
         if is_scratch(pdir.name):
             continue
-        name = readable_name(pdir.name, home_prefix)
-        if a.include and not re.search(a.include, name):
+        raw_name = readable_name(pdir.name, home_prefix)
+        name = prefix + raw_name
+        if a.include and not re.search(a.include, raw_name) and not re.search(a.include, name):
             continue
-        if a.exclude and re.search(a.exclude, name):
+        if a.exclude and (re.search(a.exclude, raw_name) or re.search(a.exclude, name)):
             continue
         turns, cwd = [], None
         for f in glob.glob(str(pdir / '*.jsonl')):
@@ -533,45 +596,15 @@ def main():
                     cwd = m.group(1) if m else None
         if not turns:
             continue
-        turns.sort(key=lambda t: t['ts'])
-        if a.max_turns_per_project:
-            turns = turns[-a.max_turns_per_project:]
-            keep = {t['session'] for t in turns}
-            if name in activity:
-                activity[name] = {k: v for k, v in activity[name].items() if k in keep}
-        finish(turns)
-        for i, t in enumerate(turns, 1):
-            t['tid'] = f'{name}#{i:04d}'               # globally unique: full project name + sequence
-        fname = re.sub(r'[^A-Za-z0-9_.-]', '_', name) + '.json'
-        (out / fname).write_text(json.dumps({'project': name, 'turns': turns}, ensure_ascii=False, separators=(',', ':')))
-        sessions = {}
-        for t in turns:
-            s = sessions.setdefault(t['session'], {'first': t['ts'], 'last': t['ts'], 'turns': 0, 'chars': 0,
-                                                   'title': re.sub(r'\s+', ' ', t['user'])[:60],
-                                                   'entrypoint': session_ep.get(t['session'], 'cli'),
-                                                   'langs': session_lang.get(t['session'], {})})
-            s['last'] = t['ts']; s['turns'] += 1; s['chars'] += len(json.dumps(t, ensure_ascii=False))
-        manifest['projects'][name] = {'file': fname, 'turns': len(turns), 'cwd': cwd,
-                                      'chars': sum(s['chars'] for s in sessions.values()),
-                                      'sessions': sessions}
-    tot_t = sum(p['turns'] for p in manifest['projects'].values())
-    tot_c = sum(p['chars'] for p in manifest['projects'].values())
-    manifest['total_turns'], manifest['total_chars'] = tot_t, tot_c
-    by_ep = {}
-    for p in manifest['projects'].values():
-        for s in p['sessions'].values():
-            by_ep[s['entrypoint']] = by_ep.get(s['entrypoint'], 0) + s['turns']
-    manifest['turns_by_entrypoint'] = by_ep
-    manifest['lang'] = main_lang(manifest['projects'])
-    manifest['est_tokens'] = int(tot_c * 1.15)          # rater reading + writing, observed ~1.1–1.2 tokens per char
+        if a.max_turns_per_project and name in activity:
+            turns_sorted = sorted(turns, key=lambda t: t['ts'])[-a.max_turns_per_project:]
+            keep = {t['session'] for t in turns_sorted}
+            activity[name] = {k: v for k, v in activity[name].items() if k in keep}
+        add_project(out, manifest, name, turns, session_ep, session_lang, a.max_turns_per_project, cwd=cwd)
     manifest['y'] = not a.no_y
-    (out / 'manifest.json').write_text(json.dumps(manifest, ensure_ascii=False, indent=1))
+    write_manifest(out, manifest)
     if not a.no_y:
         (out / 'activity.json').write_text(json.dumps(activity, separators=(',', ':')))
-    print(json.dumps({k: manifest[k] for k in ('since', 'until', 'total_turns', 'total_chars', 'est_tokens',
-                                               'turns_by_entrypoint', 'excluded_sessions', 'lang')}, ensure_ascii=False))
-    for n, p in sorted(manifest['projects'].items(), key=lambda x: -x[1]['chars']):
-        print(f"  {n}: {p['turns']} turns, {p['chars']} chars")
 
 
 if __name__ == '__main__':

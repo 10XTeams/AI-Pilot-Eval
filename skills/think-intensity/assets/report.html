@@ -412,7 +412,9 @@ const items=S.items||[];const fsum=it=>Object.values(it.features||{}).reduce((a,
 const short=p=>(p||'').replace(/^my-todo-/,'');
 const tag=s=>el('span','tag s-'+s,D(s));
 const sc=S.scope||[];const since=sc.map(x=>x.since).filter(Boolean).sort()[0]||'?',until=sc.map(x=>x.until).filter(Boolean).sort().pop()||'?';
-const SRC=T('src',{since,until,n:S.problems,ver:S.rubric_version.join('/')});
+const agentNames=[...new Set(sc.flatMap(x=>(x.agents||[]).map(a=>a.name||a.label).concat(x.agents?.length?[]:(x.agent&&x.agent!=='multi'?[x.agent]:[]))))];
+const agents=agentNames.length?agentNames.join(' / '):'AI Agent';
+const SRC=T('src',{agents,since,until,n:S.problems,ver:S.rubric_version.join('/')});
 const SCORE=(v,n)=>{const s=el('span');if(v==null){s.textContent='—';s.className='muted';return s}
   s.append(txt(f1(v)));if(n!=null)s.append(el('small',null,'n'+n));
   if(n!=null&&n<3)s.classList.add('weak');else if(v<5)s.classList.add('lo');else if(v>=8)s.classList.add('hi');return s};

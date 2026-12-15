@@ -1,29 +1,169 @@
 {
- "meta": {"code": "en", "name": "English", "html_lang": "en", "title": "Think Intensity Report", "list_sep": ", ", "semi": "; ", "colon": ": ", "comma": ", "},
- "dim": {"意图清晰": "Clear intent", "独立判断": "Own judgement", "验证": "Verification", "理解": "Understanding", "担当与标准": "Ownership & standards"},
- "dim_short": {"意图清晰": "Intent", "独立判断": "Judgement", "验证": "Verification", "理解": "Understanding", "担当与标准": "Ownership"},
- "att": {"T1": "Truth-seeking", "T2": "Open-mindedness", "T3": "Curiosity", "T4": "Independence", "T5": "Prudence"},
- "level": {"低探索性": "Low exploration", "中探索性": "Medium exploration", "高探索性": "High exploration"},
- "lv": {"低": "Low", "中": "Med", "高": "High"},
- "state": {"回避": "Avoidance", "过度把控": "Over-control", "协作增强": "Augmented", "卸载": "Sensible delegation", "依从": "Passive acceptance", "投降": "Surrendered judgement"},
- "state_desc": {"回避": "Not using AI where it would help", "过度把控": "Won't let go of small things", "协作增强": "Using AI to think more deeply", "卸载": "Hands work over, keeps judgement and ownership", "依从": "Claude's output is adopted without checking", "投降": "Claude's answer quietly becomes your conclusion"},
- "pri": {"fix": "Fix", "keep": "Keep", "start": "Start here"},
- "verdict": {"U": "You did it", "F": "Claude did it", "N": "Missing"},
- "group_name": {"低探索性": "Routine tasks", "中探索性": "Tasks that need your review", "高探索性": "Tasks you need to lead"},
- "group_plain": {"低探索性": "clear answer, easy to undo", "中探索性": "trade-offs, or costly to undo", "高探索性": "no ready answer: key decisions, large batches of output, or open research"},
- "dim_plain": {"意图清晰": "State goals and constraints up front", "独立判断": "Form your own view on key decisions", "验证": "Check Claude's results", "理解": "Understand Claude's trade-offs", "担当与标准": "Review before anything goes out"},
- "dim_weak": {"意图清晰": "Goals and constraints are often unclear at the start", "独立判断": "Key decisions are mostly made by Claude and accepted as is", "验证": "Most results are committed or adopted without your check", "理解": "You rarely ask about the trade-offs Claude made", "担当与标准": "No review before outward-facing or irreversible actions"},
- "advice": {"意图清晰": "Besides the goal, write down one constraint or acceptance criterion before starting: scope, what must not change, what to show you when done.", "独立判断": "For decisions about what to do and how far to go, state your own leaning first, then ask Claude to compare or push back; don't hand over the whole decision.", "验证": "Before committing or approving, ask for evidence you can look at (test results, screenshots or a change list) and spot-check at least one item yourself.", "理解": "When Claude reports a trade-off after the fact, ask \"why this way?\", or restate it in your own words.", "担当与标准": "Check the scope of changes before outward-facing or irreversible actions; write the lesson into a rule, skill or backlog."},
- "impact": {"意图清晰": "Claude has to guess what you want, so deliveries often need rework.", "独立判断": "Claude sets the direction, and the result may not be what you actually want.", "验证": "Unchecked results go straight into code and docs; errors surface later, when rework costs more.", "理解": "You don't know which trade-offs Claude made, so later decisions rest on premises you don't understand.", "担当与标准": "Problems may recur, and good conclusions and lessons are not kept."},
- "act": {"意图清晰": "Write down constraints and acceptance criteria before starting", "独立判断": "State your own leaning on key decisions first", "验证": "Look at one piece of evidence before approving", "理解": "Ask \"why\" about Claude's trade-offs", "担当与标准": "Review the changes and write down the conclusion when wrapping up"},
- "strong": {"意图清晰": "stated goals and constraints up front", "独立判断": "gave your own view first on key decisions", "验证": "asked for checks, even adversarial review by Claude", "理解": "asked why and restated the trade-offs", "担当与标准": "captured conclusions in docs or the backlog"},
- "feat": {"不确定性": ["Uncertainty", "Clear answer", "A few workable approaches", "No ready answer; needs exploration"], "主干决定数": ["Key decisions", "None", "1–2", "≥3"], "后果": ["Consequence", "Reversible, affects only you", "Costly to undo (push to main, overwrite files that can't be regenerated, small spend)", "Irreversible or outward-facing (release, deploy, send externally, delete data, real spend, security)"], "新颖度": ["Novelty", "Routine", "Partly new", "Entirely new to you"], "冲突": ["Conflict", "None", "Mild trade-offs", "Clearly conflicting requirements"]},
- "group_band": {"低探索性": "feature score 0–3", "中探索性": "feature score 4–6", "高探索性": "feature score 7–10"},
- "group_expect": {"低探索性": "state the goal, then let go; no need to check each one", "中探索性": "check the result before it ships and understand Claude's trade-offs", "高探索性": "form your own view and set the standard before Claude runs, then check before delivery"},
+ "meta": {
+  "code": "en",
+  "name": "English",
+  "html_lang": "en",
+  "title": "Think Intensity Report",
+  "list_sep": ", ",
+  "semi": "; ",
+  "colon": ": ",
+  "comma": ", "
+ },
+ "dim": {
+  "意图清晰": "Clear intent",
+  "独立判断": "Own judgement",
+  "验证": "Verification",
+  "理解": "Understanding",
+  "担当与标准": "Ownership & standards"
+ },
+ "dim_short": {
+  "意图清晰": "Intent",
+  "独立判断": "Judgement",
+  "验证": "Verification",
+  "理解": "Understanding",
+  "担当与标准": "Ownership"
+ },
+ "att": {
+  "T1": "Truth-seeking",
+  "T2": "Open-mindedness",
+  "T3": "Curiosity",
+  "T4": "Independence",
+  "T5": "Prudence"
+ },
+ "level": {
+  "低探索性": "Low exploration",
+  "中探索性": "Medium exploration",
+  "高探索性": "High exploration"
+ },
+ "lv": {
+  "低": "Low",
+  "中": "Med",
+  "高": "High"
+ },
+ "state": {
+  "回避": "Avoidance",
+  "过度把控": "Over-control",
+  "协作增强": "Augmented",
+  "卸载": "Sensible delegation",
+  "依从": "Passive acceptance",
+  "投降": "Surrendered judgement"
+ },
+ "state_desc": {
+  "回避": "Not using AI where it would help",
+  "过度把控": "Won't let go of small things",
+  "协作增强": "Using AI to think more deeply",
+  "卸载": "Hands work over, keeps judgement and ownership",
+  "依从": "AI's output is adopted without checking",
+  "投降": "AI's answer quietly becomes your conclusion"
+ },
+ "pri": {
+  "fix": "Fix",
+  "keep": "Keep",
+  "start": "Start here"
+ },
+ "verdict": {
+  "U": "You did it",
+  "F": "AI did it",
+  "N": "Missing"
+ },
+ "group_name": {
+  "低探索性": "Routine tasks",
+  "中探索性": "Tasks that need your review",
+  "高探索性": "Tasks you need to lead"
+ },
+ "group_plain": {
+  "低探索性": "clear answer, easy to undo",
+  "中探索性": "trade-offs, or costly to undo",
+  "高探索性": "no ready answer: key decisions, large batches of output, or open research"
+ },
+ "dim_plain": {
+  "意图清晰": "State goals and constraints up front",
+  "独立判断": "Form your own view on key decisions",
+  "验证": "Check AI's results",
+  "理解": "Understand AI's trade-offs",
+  "担当与标准": "Review before anything goes out"
+ },
+ "dim_weak": {
+  "意图清晰": "Goals and constraints are often unclear at the start",
+  "独立判断": "Key decisions are mostly made by AI and accepted as is",
+  "验证": "Most results are committed or adopted without your check",
+  "理解": "You rarely ask about the trade-offs AI made",
+  "担当与标准": "No review before outward-facing or irreversible actions"
+ },
+ "advice": {
+  "意图清晰": "Besides the goal, write down one constraint or acceptance criterion before starting: scope, what must not change, what to show you when done.",
+  "独立判断": "For decisions about what to do and how far to go, state your own leaning first, then ask AI to compare or push back; don't hand over the whole decision.",
+  "验证": "Before committing or approving, ask for evidence you can look at (test results, screenshots or a change list) and spot-check at least one item yourself.",
+  "理解": "When AI reports a trade-off after the fact, ask \"why this way?\", or restate it in your own words.",
+  "担当与标准": "Check the scope of changes before outward-facing or irreversible actions; write the lesson into a rule, skill or backlog."
+ },
+ "impact": {
+  "意图清晰": "AI has to guess what you want, so deliveries often need rework.",
+  "独立判断": "AI sets the direction, and the result may not be what you actually want.",
+  "验证": "Unchecked results go straight into code and docs; errors surface later, when rework costs more.",
+  "理解": "You don't know which trade-offs AI made, so later decisions rest on premises you don't understand.",
+  "担当与标准": "Problems may recur, and good conclusions and lessons are not kept."
+ },
+ "act": {
+  "意图清晰": "Write down constraints and acceptance criteria before starting",
+  "独立判断": "State your own leaning on key decisions first",
+  "验证": "Look at one piece of evidence before approving",
+  "理解": "Ask \"why\" about AI's trade-offs",
+  "担当与标准": "Review the changes and write down the conclusion when wrapping up"
+ },
+ "strong": {
+  "意图清晰": "stated goals and constraints up front",
+  "独立判断": "gave your own view first on key decisions",
+  "验证": "asked for checks, even adversarial review by AI",
+  "理解": "asked why and restated the trade-offs",
+  "担当与标准": "captured conclusions in docs or the backlog"
+ },
+ "feat": {
+  "不确定性": [
+   "Uncertainty",
+   "Clear answer",
+   "A few workable approaches",
+   "No ready answer; needs exploration"
+  ],
+  "主干决定数": [
+   "Key decisions",
+   "None",
+   "1–2",
+   "≥3"
+  ],
+  "后果": [
+   "Consequence",
+   "Reversible, affects only you",
+   "Costly to undo (push to main, overwrite files that can't be regenerated, small spend)",
+   "Irreversible or outward-facing (release, deploy, send externally, delete data, real spend, security)"
+  ],
+  "新颖度": [
+   "Novelty",
+   "Routine",
+   "Partly new",
+   "Entirely new to you"
+  ],
+  "冲突": [
+   "Conflict",
+   "None",
+   "Mild trade-offs",
+   "Clearly conflicting requirements"
+  ]
+ },
+ "group_band": {
+  "低探索性": "feature score 0–3",
+  "中探索性": "feature score 4–6",
+  "高探索性": "feature score 7–10"
+ },
+ "group_expect": {
+  "低探索性": "state the goal, then let go; no need to check each one",
+  "中探索性": "check the result before it ships and understand AI's trade-offs",
+  "高探索性": "form your own view and set the standard before AI runs, then check before delivery"
+ },
  "s": {
   "pdf_hint": "Choose \"Save as PDF\" in the print dialog",
   "pdf_btn": "Export PDF",
-  "src": "Source: local Claude Code transcripts, {since} to {until}, n = {n} problems; rubric v{ver}.",
+  "src": "Source: local {agents} transcripts, {since} to {until}, n = {n} problems; rubric v{ver}.",
   "exhibit_no": "Exhibit {no}",
   "na": "N/A",
   "with_score": "{t} ({s})",
@@ -34,7 +174,7 @@
   "act_keep_why": "These tasks are at \"{st}\"",
   "act_keep_how": "Bring the same habits to tasks that need your review.",
   "act_low_keep_what": "Keep delegating",
-  "act_low_keep_why": "Your goals are clear, so handing these to Claude is reasonable",
+  "act_low_keep_why": "Your goals are clear, so handing these to AI is reasonable",
   "act_low_keep_how": "Spend the time you save on tasks that need your review.",
   "act_low_over_what": "Fewer tweaks, more delegation",
   "act_low_over_why": "Repeated edits to wording and styling",
@@ -46,7 +186,7 @@
   "cover_private": "For your eyes only",
   "cover_assessed": "Assessed {t}",
   "cover_h1": "AI Collaboration Assessment: Think Intensity × AI Proficiency",
-  "cover_lead": "Whether you put judgement into your work with Claude (think intensity) and used the tools well (AI proficiency); your quadrant, what you do well and where to improve.",
+  "cover_lead": "Whether you put judgement into your work with AI (think intensity) and used the tools well (AI proficiency); your quadrant, what you do well and where to improve.",
   "fact_total": "Think intensity (out of 100)",
   "fact_n": "Problems assessed",
   "fact_period": "Period",
@@ -66,13 +206,13 @@
   "k_bad_h": "Gap: {g} ({n}, {plain})",
   "k_bad_b": "{weak} ({s}/10). {impact}",
   "k_low_h": "Delegating routine tasks is right ({n})",
-  "k_low_b": "Your goals are clear, so letting Claude handle these is reasonable.",
+  "k_low_b": "Your goals are clear, so letting AI handle these is reasonable.",
   "next": "Next: {list}",
   "small_n": "Small sample: some conclusions rest on only 1–2 problems and are indicative only.",
   "ch1_kicker": "Where you stand",
   "ch1_title_split": "Your state shifts with the task: {ws} on {wg}, {bs} on {bg}",
   "ch1_title_one": "At \"{st}\"",
-  "ch1_sub": "Adopting Claude's proposal as is can be sensible delegation on a routine task and over-reliance on a task that needs your review. Here is where you stand on each kind of task:",
+  "ch1_sub": "Adopting AI's proposal as is can be sensible delegation on a routine task and over-reliance on a task that needs your review. Here is where you stand on each kind of task:",
   "ch1_bullet": "{plain} · {n} problems → {st}",
   "spec_low": "← Under-reliance",
   "spec_mid": "Appropriate reliance",
@@ -106,31 +246,100 @@
   "ch4_none": "No clear gaps this time.",
   "weak_line": "{weak}. {impact}",
   "ex_where": "Where to improve: {g}",
-  "confirm_use": "Also: in {p}% of problems, you held to your original intent without giving a reason after Claude pushed back with evidence.",
+  "confirm_use": "Also: in {p}% of problems, you held to your original intent without giving a reason after AI pushed back with evidence.",
   "ch5_kicker": "Actions",
   "ch5_sub": "In priority order. \"Fix\" is what to change; \"Keep\" is what to continue:",
-  "th_actions": ["Priority", "Task type", "What to do", "Why", "How"],
+  "th_actions": [
+   "Priority",
+   "Task type",
+   "What to do",
+   "Why",
+   "How"
+  ],
   "ex_actions": "Action list",
   "ch6_kicker": "By project",
   "ch6_title": "{p} needs the most attention",
   "ch6_sub": "Overall result and weakest habit for each project:",
   "ex_proj": "Results by project",
-  "th_proj": ["Project", "Problems", "Average", "Weakest habit", "Suggestion"],
+  "th_proj": [
+   "Project",
+   "Problems",
+   "Average",
+   "Weakest habit",
+   "Suggestion"
+  ],
   "proj_foot": "Average = mean of own judgement, verification, understanding and ownership (0–10). Projects with fewer than 3 problems are indicative only.",
   "apx_kicker": "Appendix",
   "apxA_title": "Scoring method",
   "apxA_sub": "How tasks are classified and scored. You don't need this section to read the findings.",
-  "flow": [["Score five features", "Uncertainty, key decisions, consequence, novelty, conflict; 0–2 each"], ["Add them up", "0–10, then apply the adjustment rules"], ["Three levels", "0–3 low exploration (routine) · 4–6 medium (needs review) · 7–10 high exploration"], ["Read each type's state", "Routine tasks: intent clarity only; the other two: the mean of the last four habits"]],
+  "flow": [
+   [
+    "Score five features",
+    "Uncertainty, key decisions, consequence, novelty, conflict; 0–2 each"
+   ],
+   [
+    "Add them up",
+    "0–10, then apply the adjustment rules"
+   ],
+   [
+    "Three levels",
+    "0–3 low exploration (routine) · 4–6 medium (needs review) · 7–10 high exploration"
+   ],
+   [
+    "Read each type's state",
+    "Routine tasks: intent clarity only; the other two: the mean of the last four habits"
+   ]
+  ],
   "ex_flow": "How tasks are classified",
-  "rules": ["A problem with consequence 2 (irreversible or outward-facing) is at least medium exploration.", "Anything involving security exposure (including fixing a security issue) scores consequence 2.", "If you proposed a hypothesis and asked Claude to test it, uncertainty is at least 1.", "\"Key decisions\" are about what to do, how far to go and which consequences to accept; how to do it is execution detail and does not count."],
+  "rules": [
+   "A problem with consequence 2 (irreversible or outward-facing) is at least medium exploration.",
+   "Anything involving security exposure (including fixing a security issue) scores consequence 2.",
+   "If you proposed a hypothesis and asked AI to test it, uncertainty is at least 1.",
+   "\"Key decisions\" are about what to do, how far to go and which consequences to accept; how to do it is execution detail and does not count."
+  ],
   "ex_feat": "Scoring the five features",
-  "th_feat": ["Feature", "0", "1", "2"],
+  "th_feat": [
+   "Feature",
+   "0",
+   "1",
+   "2"
+  ],
   "lbl_rules": "Adjustment rules",
   "ex_score": "Scoring and state rules",
-  "score_a": [["U · 10", "You did it"], ["F · 6", "The process or Claude did it; you accepted"], ["N · 0", "Nobody did it"], ["Weighting", "Each problem is weighted by difficulty: low 1, medium 2, high 3"]],
+  "score_a": [
+   [
+    "U · 10",
+    "You did it"
+   ],
+   [
+    "F · 6",
+    "The process or AI did it; you accepted"
+   ],
+   [
+    "N · 0",
+    "Nobody did it"
+   ],
+   [
+    "Weighting",
+    "Each problem is weighted by difficulty: low 1, medium 2, high 3"
+   ]
+  ],
   "total_k": "Total",
   "total_v": "Sum of three groups, out of 100: routine 16.7 + check 33.3 + lead 50 (1 : 2 : 3). Each group = its share × mean of its habits with enough data (n ≥ {min_n}) ÷ 10; a group with no tasks or too little data adds 0",
-  "score_b": [["Routine tasks", "Clear intent only: ≥ 8 sensible delegation, < 8 passive acceptance"], ["Other tasks", "Mean of the last four habits: ≥ 8 sensible delegation (augmented if ≥ 25% of problems show collaboration), 5–7.9 passive acceptance, < 5 surrendered judgement"], ["Overall", "Total ≥ 40 sensible delegation, 25–39.9 passive acceptance, < 25 surrendered judgement"]],
+  "score_b": [
+   [
+    "Routine tasks",
+    "Clear intent only: ≥ 8 sensible delegation, < 8 passive acceptance"
+   ],
+   [
+    "Other tasks",
+    "Mean of the last four habits: ≥ 8 sensible delegation (augmented if ≥ 25% of problems show collaboration), 5–7.9 passive acceptance, < 5 surrendered judgement"
+   ],
+   [
+    "Overall",
+    "Total ≥ 40 sensible delegation, 25–39.9 passive acceptance, < 25 surrendered judgement"
+   ]
+  ],
   "apxB_title": "Data tables",
   "row_basis": "Basis",
   "row_points": "Points",
@@ -143,16 +352,40 @@
   "col_group": "{g} · {lv} ({n})",
   "ex_att": "Five attitudes: classic critical-thinking dispositions and how they show with AI",
   "ex_items": "Classification of each problem",
-  "th_items": ["Problem", "Project", "Uncert.", "Decisions", "Conseq.", "Novelty", "Conflict", "Sum", "Type"],
+  "th_items": [
+   "Problem",
+   "Project",
+   "Uncert.",
+   "Decisions",
+   "Conseq.",
+   "Novelty",
+   "Conflict",
+   "Sum",
+   "Type"
+  ],
   "ex_proj_dims": "Habit scores by project",
-  "th_pd": ["Project", "Problems", "Low / Med / High"],
+  "th_pd": [
+   "Project",
+   "Problems",
+   "Low / Med / High"
+  ],
   "th_mean": "Average",
   "ex_agree": "Rater agreement (sample re-rated)",
-  "th_agree": ["Item", "Exact match", "Within one step", "Mean original / re-rated"],
+  "th_agree": [
+   "Item",
+   "Exact match",
+   "Within one step",
+   "Mean original / re-rated"
+  ],
   "agree_demand": "Task level",
   "apxC_title": "Limitations",
   "no_rerate": "No sample was re-rated this time, so rater agreement is not available.",
-  "limits": ["Only local Claude Code transcripts are included; no web conversations and no conversations from other machines.", "Choices made in other web pages or tools (such as approval pages) are not in the transcripts, so related habits may be underestimated.", "Only the start, end and key paragraphs of Claude's replies are kept; screenshots are not visible.", "The rubric has not been externally validated: use it to track your own change, not to compare with others."],
+  "limits": [
+   "Only local AI agent transcripts are included; no web conversations and no conversations from other machines.",
+   "Choices made in other web pages or tools (such as approval pages) are not in the transcripts, so related habits may be underestimated.",
+   "Only the start, end and key paragraphs of AI's replies are kept; screenshots are not visible.",
+   "The rubric has not been externally validated: use it to track your own change, not to compare with others."
+  ],
   "exec_score_k": "Overall score",
   "exec_radar_cap": "Five collaboration habits by task type (0–10, further out is better)",
   "exec_radar_note": "Needs most work: {w} ({ws}); strongest: {s} ({ss}).",
@@ -160,11 +393,11 @@
   "tspec_sub": "{plain} · {n} problems",
   "ex_explain": "How to read this",
   "read_spec_h": "Reading the spectrum",
-  "read_spec_intro": "The spectrum asks whether your reliance on Claude fits the task: the middle is appropriate reliance; further left, you held on when you could have let go; further right, you let go when you should have checked.",
+  "read_spec_intro": "The spectrum asks whether your reliance on AI fits the task: the middle is appropriate reliance; further left, you held on when you could have let go; further right, you let go when you should have checked.",
   "state_with_desc": "{st}: {desc}",
   "read_spec_pos": "The state decides the segment a dot falls in; within a state, a lower average sits further right.",
   "read_cls_h": "How tasks are classified",
-  "read_cls_intro": "Each problem is scored on five features (uncertainty, core decisions, consequences, novelty, conflict; 0–10 in total) and sorted into the types below. Each type asks something different of you: taking Claude's plan as-is is sensible delegation on a routine task but over-reliance on one that needs your sign-off.",
+  "read_cls_intro": "Each problem is scored on five features (uncertainty, core decisions, consequences, novelty, conflict; 0–10 in total) and sorted into the types below. Each type asks something different of you: taking AI's plan as-is is sensible delegation on a routine task but over-reliance on one that needs your sign-off.",
   "cls_line": "{plain} ({band}). Expected: {expect}.",
   "ch_hl_kicker": "Highlights and improvements",
   "ch_hl_title": "Strong on {good}; {bad} needs work",
@@ -174,14 +407,21 @@
   "sub_act": "Action list",
   "good_none": "No clear highlights this time.",
   "ex_dimatt": "Five collaboration habits and their matching attitudes",
-  "th_dimatt": ["Habit", "Score (0–10)", "Attitude", "Score (1–5)", "Cross-check", "Why (attitude)"],
+  "th_dimatt": [
+   "Habit",
+   "Score (0–10)",
+   "Attitude",
+   "Score (1–5)",
+   "Cross-check",
+   "Why (attitude)"
+  ],
   "da_both_good": "Agree: both strong",
   "da_both_weak": "Agree: both weak",
   "da_will_not_do": "Willing, but not yet acting on it",
   "da_do_not_habit": "Done, but not yet a habit",
   "da_none": "no matching attitude",
   "da_no_dim": "no matching habit",
-  "da_open": "whether you adjust when Claude pushes back with evidence",
+  "da_open": "whether you adjust when AI pushes back with evidence",
   "dimatt_note": "Habits are scored per problem; attitudes are an overall leaning the rater scores once per batch. They are shown for comparison only and do not count toward the total. Cross-check: a habit counts as strong at 8+, an attitude at 4+.",
   "colophon": "Think Intensity · rubric v{ver} · rater {model}",
   "share_warn": "This report quotes your conversations; read it through before sharing",
@@ -192,7 +432,13 @@
   "ch_att_kicker": "Attitudes",
   "ch_att_title": "{hi} is strongest ({his}), {lo} weakest ({los})",
   "ch_att_sub": "The five habits correspond to critical-thinking skills; the five attitudes to critical-thinking dispositions, from the Delphi expert consensus led by Facione (1990) and the California Critical Thinking Disposition Inventory (CCTDI) built on it. The table maps each attitude back to its classic definition, then shows what it looks like when working with AI and which habit it should show up in.",
-  "th_att": ["Attitude (1–5)", "Classic critical thinking (CCTDI)", "What it looks like with AI", "Matching habit (0–10)", "Comparison and basis"],
+  "th_att": [
+   "Attitude (1–5)",
+   "Classic critical thinking (CCTDI)",
+   "What it looks like with AI",
+   "Matching habit (0–10)",
+   "Comparison and basis"
+  ],
   "att_note": "Attitudes are the rater's score for overall tendencies across problems; shown for comparison only, not part of the total. CCTDI's other two dispositions, analyticity and systematicity, show up in the Intent and Ownership habits and are not listed separately. Comparison: habits split at 8, attitudes at 4.",
   "lbl_process": "WHAT HAPPENED",
   "lbl_judge_good": "WHY IT COUNTS",
@@ -223,7 +469,14 @@
   "y_b2_k": "Relation to think intensity",
   "y_b2": "The axes are separate: verifying, understanding and gatekeeping count under think intensity and are not scored again here.",
   "y_mean": "{m} (n{n})",
-  "th_y": ["Dimension", "Asks", "Behaviour", "Measured", "Points / weight", "Evidence: best / worst problem"],
+  "th_y": [
+   "Dimension",
+   "Asks",
+   "Behaviour",
+   "Measured",
+   "Points / weight",
+   "Evidence: best / worst problem"
+  ],
   "ex_y_dims": "The six dimensions of AI proficiency",
   "y_cov_note": "{c} of 6 dimensions covered; a dimension with no opportunity or fewer than 3 problems is not scored and its weight goes to the others; with fewer than {m} there is no total.",
   "m_fo": "Sessions working at the same time (mean)",
@@ -240,7 +493,12 @@
   "m_pred": "Concurrency your interaction time could sustain",
   "m_diag": "diagnostic",
   "ex_y_meas": "Parallel work and autonomy measured from the logs",
-  "th_meas": ["Measure", "Yours", "Reference points", "Measured score"],
+  "th_meas": [
+   "Measure",
+   "Yours",
+   "Reference points",
+   "Measured score"
+  ],
   "m_note": "Concurrency is sampled per minute while you were at the computer and at least one session was working; run length counts only uncorrected instructions in medium- and high-demand problems. Reference points come from public data of {d} and are reset as models change.",
   "q_x": "Think intensity →",
   "q_y": "AI proficiency →",
@@ -253,11 +511,50 @@
   "th_n": "Problems",
   "wt_note": "Local logs are mostly development; design, research and everyday work happen more on the web and desktop apps, so these samples are small and should not be compared with development directly.",
   "ex_y_method": "How AI proficiency is scored",
-  "y_method": [["Opportunity", "Each problem is first checked for an opportunity per dimension; none means NA, not scored; an opportunity left unused scores 1–2"], ["Behaviour", "1–5 mapped to 0–100%, averaged with difficulty weights (low 1, medium 2, high 3)"], ["Measured", "Parallel: sessions working at once, 1 = 0% and 4 = 100% (log); long runs: P90 of uncorrected run length in medium/high problems, 45 s = 0% and 45 min = 100% (log)"], ["Combined", "Parallel and long runs = behaviour 60% + measured 40%; the others are behaviour only"], ["Weights", "Models 15, context 20, tools 15, parallel 15, long runs 15, workbench 20; dimensions with fewer than 3 problems are left out and their weight shared out"], ["Levels", "The total maps to L0–L4, 20 points per level"]],
-  "th_ylv": ["Level", "Total", "Typical picture"],
+  "y_method": [
+   [
+    "Opportunity",
+    "Each problem is first checked for an opportunity per dimension; none means NA, not scored; an opportunity left unused scores 1–2"
+   ],
+   [
+    "Behaviour",
+    "1–5 mapped to 0–100%, averaged with difficulty weights (low 1, medium 2, high 3)"
+   ],
+   [
+    "Measured",
+    "Parallel: sessions working at once, 1 = 0% and 4 = 100% (log); long runs: P90 of uncorrected run length in medium/high problems, 45 s = 0% and 45 min = 100% (log)"
+   ],
+   [
+    "Combined",
+    "Parallel and long runs = behaviour 60% + measured 40%; the others are behaviour only"
+   ],
+   [
+    "Weights",
+    "Models 15, context 20, tools 15, parallel 15, long runs 15, workbench 20; dimensions with fewer than 3 problems are left out and their weight shared out"
+   ],
+   [
+    "Levels",
+    "The total maps to L0–L4, 20 points per level"
+   ]
+  ],
+  "th_ylv": [
+   "Level",
+   "Total",
+   "Typical picture"
+  ],
   "ex_y_agree": "Rating agreement for AI proficiency",
-  "th_y_agree": ["Dimension", "Problems", "Exact", "Within 1", "Mean: original / re-rated"],
-  "y_limits": ["The measured reference points (45 s / 45 min / 4 concurrent) come from public data and are not yet calibrated on many users; faster or stronger models shift them.", "The workbench snapshot sees only ~/.claude on this machine and the rated projects' folders; whether team configuration is yours is estimated from commit history.", "Conversations left out do not count toward concurrency, so rating only some projects can understate it."],
+  "th_y_agree": [
+   "Dimension",
+   "Problems",
+   "Exact",
+   "Within 1",
+   "Mean: original / re-rated"
+  ],
+  "y_limits": [
+   "The measured reference points (45 s / 45 min / 4 concurrent) come from public data and are not yet calibrated on many users; faster or stronger models shift them.",
+   "The workbench snapshot sees only local AI agent config folders on this machine and the rated projects' folders; whether team configuration is yours is estimated from commit history.",
+   "Conversations left out do not count toward concurrency, so rating only some projects can understate it."
+  ],
   "part_k": "PART {no}",
   "p1_title": "Overview: your quadrant",
   "p1_sub": "The horizontal axis is think intensity: judgement, checking and ownership. The vertical axis is AI proficiency: whether the tools were used well and fully. Each axis scores 100; 50 splits them into four quadrants.",
@@ -289,18 +586,186 @@
   "sec_refs": "References",
   "refs_x_h": "Think intensity",
   "refs_y_h": "AI proficiency",
-  "th_refs": ["Source", "Used for"],
-  "refs_x": [["Addy Osmani, Critical thinking when agents do the work, X, 2026", "https://x.com/addyosmani/article/2117512471930167377", "Offload → comply → surrender spectrum; verification handed over too"], ["Shaw & Nave, Thinking—Fast, Slow, and Artificial, Wharton, 2026", "https://papers.ssrn.com/abstract=6097646", "Cognitive surrender: concept and experimental evidence"], ["Lee et al., The Impact of Generative AI on Critical Thinking, CHI 2025", "https://www.microsoft.com/en-us/research/?p=1135061", "Critical thinking shifts to verification and task stewardship"], ["Facione, The Delphi Report, American Philosophical Association, 1990", "https://philarchive.org/rec/FACCTA", "Expert consensus on critical-thinking skills and dispositions"], ["CCTST / CCTDI, W-GCTA, HCTA (survey of critical-thinking assessment)", "https://plato.stanford.edu/entries/critical-thinking/assessment.html", "Source of the five habits and five attitudes"]],
-  "refs_y": [["Anthropic, Dakan & Feller, AI Fluency Framework (4D)", "https://www.anthropic.com/ai-fluency", "Where the two axes divide"], ["Anthropic, The AI Fluency Index, 2026-02", "https://anthropic.com/research/AI-fluency-index", "Observable fluency behaviours"], ["Zapier, AI fluency rubric, 2026", "https://zapier.com/blog/ai-fluency-rubric/", "How level descriptions are written"], ["European Commission & OECD, AI Literacy Framework, 2026", "https://education.ec.europa.eu/node/3537", "Competence framework cross-check"], ["Dell'Acqua et al., Navigating the Jagged Technological Frontier, 2023", "https://mitsloan.mit.edu/sites/default/files/2023-10/SSRN-id4573321.pdf", "Y1: the jagged capability frontier"], ["METR, Measuring AI Ability to Complete Long Tasks, 2025", "https://arxiv.org/abs/2503.14499", "Y5: length of tasks AI completes on its own"], ["Olsen & Wood, Fan-out: Measuring Human Control of Multiple Robots, CHI 2004", "https://hci.rwth-aachen.de/materials/conferences/CHI2004/1p231.pdf", "Y4, Y5 measured: fan-out and interaction-time model"], ["Crandall, Goodrich et al., Validating Human-Robot Interaction Schemes in Multitasking Environments, IEEE SMC 2005", "https://students.cs.byu.edu/~crandall/papers/CGON_SMCa_05.pdf", "Neglect tolerance and interaction time"], ["Anthropic, Measuring AI agent autonomy in practice, 2026-02", "https://www.anthropic.com/research/measuring-agent-autonomy", "Y5 reference: Claude Code turn duration"], ["Jellyfish Research, Measuring AI Agent Concurrency", "https://jellyfishresearch.substack.com/p/measuring-ai-agent-concurrency", "Y4 reference: agents run at once (summary only)"], ["METR, Early-2025 AI and Experienced Open-Source Developer Productivity, 2025-07", "https://metr.org/blog/2025-07-10-early-2025-ai-experienced-os-dev-study/", "Using AI is not automatically faster: only use that works counts"], ["Harness Engineering for Agentic AI Coding Tools: An Exploratory Study, 2026", "https://arxiv.org/abs/2602.14690", "Y6: the harness around the agent"], ["Huang et al., Professional Software Developers Don't Vibe, They Control, 2025-12", "https://arxiv.org/abs/2512.14012", "How professional developers control agents"]]
+  "th_refs": [
+   "Source",
+   "Used for"
+  ],
+  "refs_x": [
+   [
+    "Addy Osmani, Critical thinking when agents do the work, X, 2026",
+    "https://x.com/addyosmani/article/2117512471930167377",
+    "Offload → comply → surrender spectrum; verification handed over too"
+   ],
+   [
+    "Shaw & Nave, Thinking—Fast, Slow, and Artificial, Wharton, 2026",
+    "https://papers.ssrn.com/abstract=6097646",
+    "Cognitive surrender: concept and experimental evidence"
+   ],
+   [
+    "Lee et al., The Impact of Generative AI on Critical Thinking, CHI 2025",
+    "https://www.microsoft.com/en-us/research/?p=1135061",
+    "Critical thinking shifts to verification and task stewardship"
+   ],
+   [
+    "Facione, The Delphi Report, American Philosophical Association, 1990",
+    "https://philarchive.org/rec/FACCTA",
+    "Expert consensus on critical-thinking skills and dispositions"
+   ],
+   [
+    "CCTST / CCTDI, W-GCTA, HCTA (survey of critical-thinking assessment)",
+    "https://plato.stanford.edu/entries/critical-thinking/assessment.html",
+    "Source of the five habits and five attitudes"
+   ]
+  ],
+  "refs_y": [
+   [
+    "Anthropic, Dakan & Feller, AI Fluency Framework (4D)",
+    "https://www.anthropic.com/ai-fluency",
+    "Where the two axes divide"
+   ],
+   [
+    "Anthropic, The AI Fluency Index, 2026-02",
+    "https://anthropic.com/research/AI-fluency-index",
+    "Observable fluency behaviours"
+   ],
+   [
+    "Zapier, AI fluency rubric, 2026",
+    "https://zapier.com/blog/ai-fluency-rubric/",
+    "How level descriptions are written"
+   ],
+   [
+    "European Commission & OECD, AI Literacy Framework, 2026",
+    "https://education.ec.europa.eu/node/3537",
+    "Competence framework cross-check"
+   ],
+   [
+    "Dell'Acqua et al., Navigating the Jagged Technological Frontier, 2023",
+    "https://mitsloan.mit.edu/sites/default/files/2023-10/SSRN-id4573321.pdf",
+    "Y1: the jagged capability frontier"
+   ],
+   [
+    "METR, Measuring AI Ability to Complete Long Tasks, 2025",
+    "https://arxiv.org/abs/2503.14499",
+    "Y5: length of tasks AI completes on its own"
+   ],
+   [
+    "Olsen & Wood, Fan-out: Measuring Human Control of Multiple Robots, CHI 2004",
+    "https://hci.rwth-aachen.de/materials/conferences/CHI2004/1p231.pdf",
+    "Y4, Y5 measured: fan-out and interaction-time model"
+   ],
+   [
+    "Crandall, Goodrich et al., Validating Human-Robot Interaction Schemes in Multitasking Environments, IEEE SMC 2005",
+    "https://students.cs.byu.edu/~crandall/papers/CGON_SMCa_05.pdf",
+    "Neglect tolerance and interaction time"
+   ],
+   [
+    "Anthropic, Measuring AI agent autonomy in practice, 2026-02",
+    "https://www.anthropic.com/research/measuring-agent-autonomy",
+    "Y5 reference: local AI agent turn duration"
+   ],
+   [
+    "Jellyfish Research, Measuring AI Agent Concurrency",
+    "https://jellyfishresearch.substack.com/p/measuring-ai-agent-concurrency",
+    "Y4 reference: agents run at once (summary only)"
+   ],
+   [
+    "METR, Early-2025 AI and Experienced Open-Source Developer Productivity, 2025-07",
+    "https://metr.org/blog/2025-07-10-early-2025-ai-experienced-os-dev-study/",
+    "Using AI is not automatically faster: only use that works counts"
+   ],
+   [
+    "Harness Engineering for Agentic AI Coding Tools: An Exploratory Study, 2026",
+    "https://arxiv.org/abs/2602.14690",
+    "Y6: the harness around the agent"
+   ],
+   [
+    "Huang et al., Professional Software Developers Don't Vibe, They Control, 2025-12",
+    "https://arxiv.org/abs/2512.14012",
+    "How professional developers control agents"
+   ]
+  ]
  },
- "verdict_short": {"U": "✓", "F": "½", "N": "✗", "NA": "—"},
- "att_ct": {"T1": ["Truth-seeking", "follow the evidence and the best reasons, even against your own expectations"], "T2": ["Open-mindedness", "tolerate other views and admit you may be biased"], "T3": ["Inquisitiveness", "want to know why things are the way they are"], "T4": ["CT self-confidence", "trust your own reasoning enough to judge and to overrule"], "T5": ["Maturity of judgment", "decide carefully under uncertainty and risk, leave room to check"]},
- "att_ai": {"T1": "ask for the basis, have conclusions checked with data or a real run, don't take Claude's word as fact", "T2": "change your mind when Claude pushes back with reasons or flags a risk", "T3": "ask why Claude did it that way and understand the trade-off before approving", "T4": "form your own view before reading Claude's plan, not just reply ok / continue", "T5": "set your own checkpoint before pushes, deletions, public releases and other high-stakes steps"},
- "ydim": {"Y1": "Models & limits", "Y2": "Context", "Y3": "Tools", "Y4": "Parallel work", "Y5": "Long runs", "Y6": "Workbench"},
- "ydim_q": {"Y1": "Picks the model and effort for the difficulty; knows where AI stops", "Y2": "Gives the model just enough material; manages the context window", "Y3": "Extends what AI can do with skills, connectors, search, screenshots", "Y4": "Splits work into independent lines that run at once", "Y5": "Sets completion checks and checkpoints so AI can run long and get it right", "Y6": "Turns repeated workflows into reusable, automatic configuration"},
- "y_level": {"L0": "Chat use", "L1": "Capable", "L2": "Fluent", "L3": "At scale", "L4": "Conductor"},
- "y_level_desc": {"L0": "One window, default model, one question at a time", "L1": "Shares files and screenshots, uses a skill now and then, works serially", "L2": "Picks models by difficulty, manages context, uses the common tools", "L3": "Parallel and long unattended runs are routine; has own rules and skills", "L4": "A systematic, automated workbench; agents built into workflows and shared with the team"},
- "quad": {"驾驭者": "Conductor", "手工匠": "Craftsperson", "行动者": "Doer", "旁观者": "Bystander"},
- "quad_desc": {"驾驭者": "Clear judgment and full leverage. Keep it: the more leverage, the more verification and gatekeeping matter.", "手工匠": "Clear judgment, but basic means: slower, costlier, and the bigger things stay out of reach. AI proficiency is the best place to invest.", "行动者": "Strong execution: many lines, long runs, but the judgement has been handed over. Strengthen think intensity before scaling up.", "旁观者": "Neither thought through nor well tooled. Start with two small things: clear intent and good context."},
- "work_type": {"开发": "Development", "设计": "Design", "研究": "Research", "日常": "Everyday work"}
+ "verdict_short": {
+  "U": "✓",
+  "F": "½",
+  "N": "✗",
+  "NA": "—"
+ },
+ "att_ct": {
+  "T1": [
+   "Truth-seeking",
+   "follow the evidence and the best reasons, even against your own expectations"
+  ],
+  "T2": [
+   "Open-mindedness",
+   "tolerate other views and admit you may be biased"
+  ],
+  "T3": [
+   "Inquisitiveness",
+   "want to know why things are the way they are"
+  ],
+  "T4": [
+   "CT self-confidence",
+   "trust your own reasoning enough to judge and to overrule"
+  ],
+  "T5": [
+   "Maturity of judgment",
+   "decide carefully under uncertainty and risk, leave room to check"
+  ]
+ },
+ "att_ai": {
+  "T1": "ask for the basis, have conclusions checked with data or a real run, don't take AI's word as fact",
+  "T2": "change your mind when AI pushes back with reasons or flags a risk",
+  "T3": "ask why AI did it that way and understand the trade-off before approving",
+  "T4": "form your own view before reading AI's plan, not just reply ok / continue",
+  "T5": "set your own checkpoint before pushes, deletions, public releases and other high-stakes steps"
+ },
+ "ydim": {
+  "Y1": "Models & limits",
+  "Y2": "Context",
+  "Y3": "Tools",
+  "Y4": "Parallel work",
+  "Y5": "Long runs",
+  "Y6": "Workbench"
+ },
+ "ydim_q": {
+  "Y1": "Picks the model and effort for the difficulty; knows where AI stops",
+  "Y2": "Gives the model just enough material; manages the context window",
+  "Y3": "Extends what AI can do with skills, connectors, search, screenshots",
+  "Y4": "Splits work into independent lines that run at once",
+  "Y5": "Sets completion checks and checkpoints so AI can run long and get it right",
+  "Y6": "Turns repeated workflows into reusable, automatic configuration"
+ },
+ "y_level": {
+  "L0": "Chat use",
+  "L1": "Capable",
+  "L2": "Fluent",
+  "L3": "At scale",
+  "L4": "Conductor"
+ },
+ "y_level_desc": {
+  "L0": "One window, default model, one question at a time",
+  "L1": "Shares files and screenshots, uses a skill now and then, works serially",
+  "L2": "Picks models by difficulty, manages context, uses the common tools",
+  "L3": "Parallel and long unattended runs are routine; has own rules and skills",
+  "L4": "A systematic, automated workbench; agents built into workflows and shared with the team"
+ },
+ "quad": {
+  "驾驭者": "Conductor",
+  "手工匠": "Craftsperson",
+  "行动者": "Doer",
+  "旁观者": "Bystander"
+ },
+ "quad_desc": {
+  "驾驭者": "Clear judgment and full leverage. Keep it: the more leverage, the more verification and gatekeeping matter.",
+  "手工匠": "Clear judgment, but basic means: slower, costlier, and the bigger things stay out of reach. AI proficiency is the best place to invest.",
+  "行动者": "Strong execution: many lines, long runs, but the judgement has been handed over. Strengthen think intensity before scaling up.",
+  "旁观者": "Neither thought through nor well tooled. Start with two small things: clear intent and good context."
+ },
+ "work_type": {
+  "开发": "Development",
+  "设计": "Design",
+  "研究": "Research",
+  "日常": "Everyday work"
+ }
 }

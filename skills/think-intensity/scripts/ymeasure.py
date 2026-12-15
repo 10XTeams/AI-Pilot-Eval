@@ -142,7 +142,9 @@ def main():
                 away = 0
                 if k in S:
                     # approximate start: the turn's minute; presence windows are minutes wide anyway
-                    t0 = datetime.fromisoformat(t['ts']).replace(tzinfo=timezone.utc).timestamp()
+                    ts_raw = t['ts'][:-1] + '+00:00' if t['ts'].endswith('Z') else t['ts']
+                    dt0 = datetime.fromisoformat(ts_raw)
+                    t0 = (dt0 if dt0.tzinfo else dt0.replace(tzinfo=timezone.utc)).timestamp()
                     away = int(measure(win_iv, t0, t0 + y['at']) < y['at'] / 2)
                 turns[t['tid']] = [y['at'], y.get('fix', 0), away]
 
