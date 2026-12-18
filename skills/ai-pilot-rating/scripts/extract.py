@@ -44,7 +44,7 @@ FLAG = re.compile(r'需要你|你决定|你定|要不要|是否要|注意|风险
                   r'改成了|删掉|删除了|去掉了|没做|未做|限制|代价|取舍|⚠|decide|risk|warning|note:|'
                   r'irreversible|instead|replaced|removed|skipped|trade-?off', re.I)
 GIT = re.compile(r'git (commit|push|merge|reset|rebase|branch -D|filter|tag)|gh (repo|release|pr)|rm -rf')
-SELF_MARK = re.compile(r'think-intensity:think-intensity|"skill":\s*"think-intensity')
+SELF_MARK = re.compile(r'(?:think-intensity|ai-pilot-rating):(?:think-intensity|ai-pilot-rating)|"skill":\s*"(?:think-intensity|ai-pilot-rating)')
 # Where a session came from: cli = terminal, claude-vscode = VS Code extension, others for other
 # interactive front ends (Desktop, JetBrains, …). sdk-* = programmatic calls (claude -p, Agent SDK)
 # whose prompts a script wrote, so they are skipped by default.

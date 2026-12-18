@@ -48,7 +48,7 @@ ag = _load('ti_agents', 'agents.py')
 
 # A session where the user ran this evaluation is never rated (as in extract.py / extract_copilot.py).
 # Checked on what the user typed and the commands run, not on injected instructions.
-SELF_MARK = re.compile(r'think-intensity|ti-rater')
+SELF_MARK = re.compile(r'think-intensity|ai-pilot-rating|ti-rater|pilot-rater')
 # Context Codex injects as "user" messages; only used by the response_item fallback.
 INJECTED = re.compile(r'^\s*(<environment_context>|<user_instructions>|<INSTRUCTIONS>|# AGENTS\.md|'
                       r'<turn_aborted>|<user_shell_command>|<subagent_notification>)', re.S)

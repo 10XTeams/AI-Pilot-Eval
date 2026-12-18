@@ -1,15 +1,17 @@
-# Think Intensity
+# AI Pilot Rating
+
+**Conductor or Doer: how do you pilot AI?**
 
 **English** · [简体中文](README.zh-CN.md)
 
-A Claude Code plugin that measures how much critical thinking **you** put into working with AI, based on your own local session history.
+A plugin for Claude Code and other AI coding agents that rates how **you** pilot AI on two separate axes: think intensity (how much critical thinking you put in) and AI proficiency (how well you use the tools), based on your own local session history.
 
 ```
 /plugin marketplace add 10XTeams/ThinkIntensity
-/plugin install think-intensity@think-intensity
+/plugin install ai-pilot-rating@ai-pilot-rating
 ```
 
-Then ask Claude Code: *"Evaluate my think intensity for the last 30 days."*
+Then ask Claude Code: *"Give me my AI Pilot Rating for the last 30 days."*
 
 ## Why
 
@@ -20,7 +22,7 @@ Addy Osmani calls where this ends up **cognitive surrender**: the AI's answer qu
 - **Shaw & Nave, Wharton 2026** ([SSRN](https://papers.ssrn.com/abstract=6097646)): with AI help, accuracy rose ~25 pts when the AI was right and fell ~15 pts when it was wrong. Confidence rose in both cases.
 - **Lee et al., Microsoft Research, CHI 2025** ([paper](https://www.microsoft.com/en-us/research/?p=1135061)): the more knowledge workers trusted GenAI, the less critical thinking they reported.
 
-Think Intensity shows where you stand, based on what you actually did rather than what you remember doing.
+AI Pilot Rating shows where you stand, based on what you actually did rather than what you remember doing.
 
 ## What it measures
 
@@ -50,7 +52,7 @@ Your history is split into **problems** (one goal, from ask to done).
 
 **5. Attitudes.** Five attitudes, scored 1–5, are taken from the critical-thinking dispositions in the Delphi consensus and the CCTDI: truth-seeking, open-mindedness, inquisitiveness, confidence in your own reasoning (independence) and maturity of judgement (prudence). They are shown next to the habit each should show up in, as a cross-check, and do not count toward the total.
 
-Parallel rater agents score against a fixed [rubric](skills/think-intensity/references/rubric.md) (v4.7) with [calibration examples](skills/think-intensity/references/calibration.md), and an independent rater re-scores a sample to measure agreement.
+Parallel rater agents score against a fixed [rubric](skills/ai-pilot-rating/references/rubric.md) (v4.7) with [calibration examples](skills/ai-pilot-rating/references/calibration.md), and an independent rater re-scores a sample to measure agreement.
 
 On a separate axis, the same raters in the same pass also score **AI proficiency** — models, context, tools, parallel work, long unattended runs and your own workbench — with the parallel and long-run parts partly measured from session timestamps. The report shows both axes side by side and never adds them: better tools don't make up for gaps in judgment. Design and sources: [`docs/Y轴-AI熟练度.md`](docs/Y轴-AI熟练度.md) (Chinese); `--no-y` turns it off.
 
@@ -66,7 +68,7 @@ A local **HTML / PDF** file (also exportable from the page), in four parts:
 ## Usage
 
 ```
-Evaluate my think intensity for the last 30 days
+Give me my AI Pilot Rating for the last 30 days
 Quick re-test, only the Pose3D and Opera projects     # sampling mode, cheaper
 Make a PDF
 Merge the results from this machine and my laptop
@@ -100,13 +102,13 @@ Context your editor attaches (open file, selection) doesn't count as your words.
 <details>
 <summary><b>Multiple machines</b></summary>
 
-Run the plugin on each machine, then copy each `~/.think-intensity/runs/<run>/` (only `results/` and `data/manifest.json` are needed) into one place and ask it to merge. Results from a different rubric version or rater model are flagged as not directly comparable.
+Run the plugin on each machine, then copy each `~/.ai-pilot-rating/runs/<run>/` (only `results/` and `data/manifest.json` are needed) into one place and ask it to merge. Results from a different rubric version or rater model are flagged as not directly comparable.
 </details>
 
 ## Privacy
 
 - It reads local transcripts only. Scoring runs as subagents under your own Claude account.
-- All output goes to `~/.think-intensity/runs/<timestamp>/`. Nothing is uploaded.
+- All output goes to `~/.ai-pilot-rating/runs/<timestamp>/`. Nothing is uploaded.
 - The report quotes you, so read it before you share it.
 
 ## Cost
@@ -133,8 +135,8 @@ A 16-item self-assessment scorecard (Chinese) that maps to these instruments is 
 ## Layout
 
 ```
-agents/ti-rater.md          rater and case writer (fixed model)
-skills/think-intensity/
+agents/pilot-rater.md       rater and case writer (fixed model)
+skills/ai-pilot-rating/
   SKILL.md                  extract → select → batch → rate → re-rate → aggregate → retell cases → report
   references/               rubric.md, rubric-y.md (AI proficiency), calibration.md
   scripts/                  Python 3, no dependencies

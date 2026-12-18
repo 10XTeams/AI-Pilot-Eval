@@ -36,7 +36,7 @@ _spec.loader.exec_module(ex)
 
 ENTRYPOINT = 'copilot-vscode'
 # A session that ran this evaluation is never rated (same rule as extract.py's SELF_MARK).
-SELF_MARK = re.compile(r'/think-intensity\b|think-intensity[/\\]+SKILL\.md|ti-rater')
+SELF_MARK = re.compile(r'/(?:think-intensity|ai-pilot-rating)\b|(?:think-intensity|ai-pilot-rating)[/\\]+SKILL\.md|ti-rater|pilot-rater')
 # What VS Code writes into a question when Autopilot answers it in place of the user.
 AUTOPILOT_ANSWER = 'The user is not available to respond'
 SUBAGENT_TOOLS = {'runSubagent', 'execution_subagent', 'task', 'agent'}

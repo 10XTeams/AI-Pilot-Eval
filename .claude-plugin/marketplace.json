@@ -1,11 +1,11 @@
 {
-  "name": "think-intensity",
+  "name": "ai-pilot-rating",
   "owner": { "name": "Think Strength" },
   "plugins": [
     {
-      "name": "think-intensity",
+      "name": "ai-pilot-rating",
       "source": "./",
-      "description": "Evaluate the critical thinking you invest in Claude Code collaboration: five dimensions, five attitudes, a reliance spectrum by task type, AI proficiency on a separate axis, local HTML/PDF report."
+      "description": "AI Pilot Rating: rate the judgment you keep and the leverage you get when working with AI coding agents: five dimensions, five attitudes, a reliance spectrum by task type, AI proficiency on a separate axis, local HTML/PDF report."
     }
   ]
 }

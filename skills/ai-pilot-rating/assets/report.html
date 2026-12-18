@@ -468,7 +468,7 @@ if(projs.length&&projs[0].mean<8&&projs.length>1){const p=projs[0];const w=['独
   actions.push({pri:'start',where:short(p.project),what:w?ACT[w]:L.act_start_what,why:T('act_start_why',{m:f1(p.mean)})+(w?T('act_start_why_dim',{d:dn(w),s:f1(p.dims[w].score)}):''),how:L.act_start_how})}
 
 /* cover */
-const cover=el('header','cover');const ct=el('div','cover-top');ct.append(el('span',null,'THINK INTENSITY × AI PROFICIENCY'));if(S.assessed_at)ct.append(el('span','when',T('cover_assessed',{t:S.assessed_at})));ct.append(el('span',null,L.cover_private));
+const cover=el('header','cover');const ct=el('div','cover-top');ct.append(el('span',null,'AI PILOT RATING · THINK INTENSITY × AI PROFICIENCY'));if(S.assessed_at)ct.append(el('span','when',T('cover_assessed',{t:S.assessed_at})));ct.append(el('span',null,L.cover_private));
 cover.append(ct,el('h1',null,L.cover_h1),el('p','lead',L.cover_lead));
 const Y=S.y||null,YD=['Y1','Y2','Y3','Y4','Y5','Y6'];
 if(Y&&Y.level==='L0')Y.level='L1';   // summaries from before the four-level scale

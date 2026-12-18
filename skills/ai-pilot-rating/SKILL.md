@@ -1,16 +1,16 @@
 ---
-name: think-intensity
-description: Evaluate the user's "think intensity" (critical thinking invested in AI collaboration) and "AI proficiency" (models, context, tools, parallel work, long runs, workbench) from local session transcripts of Claude Code, Codex, Antigravity, T3 Code, GitHub Copilot, Hermes, or Pi, then render a local HTML/PDF report. Use when the user asks to evaluate, assess, or re-test their critical thinking / 思考强度 / AI proficiency / AI 熟练度 / AI collaboration habits, or to merge results from several machines.
+name: ai-pilot-rating
+description: AI Pilot Rating. Evaluate the user's "think intensity" (critical thinking invested in AI collaboration) and "AI proficiency" (models, context, tools, parallel work, long runs, workbench) from local session transcripts of Claude Code, Codex, Antigravity, T3 Code, GitHub Copilot, Hermes, or Pi, then render a local HTML/PDF report. Use when the user asks for an AI Pilot Rating / AI 驾驭力评级, or to evaluate, assess, or re-test their critical thinking / 思考强度 / AI proficiency / AI 熟练度 / AI collaboration habits, or to merge results from several machines.
 ---
 
-# Think Intensity & AI Proficiency Evaluation
+# AI Pilot Rating: Think Intensity × AI Proficiency
 
 Everything stays on this machine: transcripts are read locally, secrets are masked before anything is written, rating runs via subagents under the user's own account, and the report is a local HTML/PDF file. Never publish or upload extracted data or reports unless the user explicitly asks.
 
 Paths:
-- `SK` = the folder containing this `SKILL.md` (in Claude Code: `${CLAUDE_PLUGIN_ROOT}/skills/think-intensity`; in Codex, Antigravity, T3 Code, or Copilot: the directory you loaded this `SKILL.md` from).
-- Rater prompt: `$SK/../../agents/ti-rater.md`.
-- Run directory: `RUN=~/.think-intensity/runs/<YYYY-MM-DD-HHMM>` (create it; on Windows `~` is `%USERPROFILE%`).
+- `SK` = the folder containing this `SKILL.md` (in Claude Code: `${CLAUDE_PLUGIN_ROOT}/skills/ai-pilot-rating`; in Codex, Antigravity, T3 Code, or Copilot: the directory you loaded this `SKILL.md` from).
+- Rater prompt: `$SK/../../agents/pilot-rater.md`.
+- Run directory: `RUN=~/.ai-pilot-rating/runs/<YYYY-MM-DD-HHMM>` (create it; on Windows `~` is `%USERPROFILE%`).
 - All scripts are plain Python 3 with zero third-party dependencies; always run with `python3 -I` (on Windows without `python3`, use `py -3 -I` or `python -I`).
 
 ## Supported Agents & Host Dispatch
@@ -32,11 +32,11 @@ Host-specific tooling (only two steps depend on the host):
 
 | Host | Parallel Rater Subagent (Steps 3–5) | Asking the User |
 |---|---|---|
-| Claude Code | `think-intensity:ti-rater` via `Agent` tool (send fixes via `SendMessage`) | `AskUserQuestion` or plain text |
-| Codex | `spawn_agent` using the body of `agents/ti-rater.md` as instructions | Plain text or host question tool |
-| Antigravity | `define_subagent` / `invoke_subagent` with the body of `agents/ti-rater.md` | `ask_question` or plain text |
+| Claude Code | `ai-pilot-rating:pilot-rater` via `Agent` tool (send fixes via `SendMessage`) | `AskUserQuestion` or plain text |
+| Codex | `spawn_agent` using the body of `agents/pilot-rater.md` as instructions | Plain text or host question tool |
+| Antigravity | `define_subagent` / `invoke_subagent` with the body of `agents/pilot-rater.md` | `ask_question` or plain text |
 | T3 Code | Native subagent tool (`invoke_subagent` / `spawn_agent` / `Agent`) or `delegate_task` | Plain text or host question tool |
-| GitHub Copilot | `ti-rater` custom agent via `runSubagent` / `task` | `askQuestions` or plain text |
+| GitHub Copilot | `pilot-rater` custom agent via `runSubagent` / `task` | `askQuestions` or plain text |
 
 Use the **same model** for every rater batch in a run (default: inherit the host's current model); `aggregate.py` marks runs with mixed rater models as not comparable. If a host cannot continue a finished subagent to fix `verify.py` errors, launch a new rater with the same fields plus the error list and ask it to fix the existing `out` file. Only rate in your own context as a last resort (and then skip Step 4).
 

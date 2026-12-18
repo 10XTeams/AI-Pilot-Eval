@@ -66,7 +66,7 @@ BLOCK_LABEL = {'image': '图片', 'text document': '附件', 'document': '附件
                'file': '附件', 'video': '视频'}
 HIDDEN_KINDS = {'hidden', 'internal_notification'}
 # A session that ran this evaluation is never rated (same rule as extract.py's SELF_MARK).
-SELF_MARK = re.compile(r'think-intensity[/\\:]|/think-intensity\b|ti-rater')
+SELF_MARK = re.compile(r'(?:think-intensity|ai-pilot-rating)[/\\:]|/(?:think-intensity|ai-pilot-rating)\b|ti-rater|pilot-rater')
 
 
 def find_dbs(extra):
