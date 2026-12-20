@@ -56,6 +56,10 @@ Parallel rater agents score against a fixed [rubric](skills/ai-pilot-rating/refe
 
 On a separate axis, the same raters in the same pass also score **AI proficiency** — models, context, tools, parallel work, long unattended runs and your own workbench — with the parallel and long-run parts partly measured from session timestamps. The report shows both axes side by side and never adds them: better tools don't make up for gaps in judgment. Design and sources: [`docs/Y轴-AI熟练度.md`](docs/Y轴-AI熟练度.md) (Chinese); `--no-y` turns it off.
 
+The report also shows **token use** — per day and model, per tool, by task type, and the problems and projects that used the most — in a short overview in part 1 and its own part after the details. It covers exactly the rated conversations, is read from local logs (Claude Code, Codex and GitHub Copilot CLI record tokens; tools that don't, such as Copilot in VS Code, are listed as not recorded) and is never part of either score.
+
+The report is a 16:9 slide deck (one PDF page per slide): a contents page up front, a navigation bar on every page, and a title on each page that states its conclusion in a full sentence.
+
 ## The report
 
 A local **HTML / PDF** file (also exportable from the page), in four parts:

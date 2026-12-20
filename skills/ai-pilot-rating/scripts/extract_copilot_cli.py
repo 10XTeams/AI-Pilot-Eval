@@ -137,9 +137,17 @@ def from_events(path, sid, since, until):
             if t == 'session.model_change' and da.get('newModel'):
                 cur_model = str(da['newModel'])
                 continue
+            when = parse_ts(d.get('timestamp'))
+            if t == 'session.usage_record':
+                # one model call, subagents' included; inputTokens counts the cached part too
+                u = da.get('usage') or {}
+                if cur is not None and when and since <= when < until:
+                    cr, cw = u.get('cacheReadTokens') or 0, u.get('cacheWriteTokens') or 0
+                    ex.add_usage(cur, when.timestamp(), u.get('responseModel') or u.get('model'),
+                                 (u.get('inputTokens') or 0) - cr - cw, cr, cw, u.get('outputTokens'))
+                continue
             if d.get('agentId'):
                 continue                              # inside a subagent: not the user's conversation
-            when = parse_ts(d.get('timestamp'))
             if t == 'user.message':
                 if da.get('source'):
                     cur = None                        # sent by an agent, not typed by the user

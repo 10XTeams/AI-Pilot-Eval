@@ -11,14 +11,19 @@ When the raters also scored AI Proficiency (rubric-y.md), adds `y`: six dimensio
 weak spots, scores per work type and the cross-axis check (were amplified outputs looked at, X ③).
 The two axes are never added together.
 
+With --manifest, adds `tokens`: token use of the rated turns, read from the `usage` the extractors write next to
+each project's turns (per local day and model, per agent, per task group, top problems and projects). Shown only.
+
 Usage: aggregate.py --results DIR [--results DIR2 …] --out summary.json
                     [--rerate rerate.result.json] [--manifest manifest.json …]
                     [--ymeasure ymeasure.json …] [--workbench workbench.json]
 """
 import argparse
+import importlib.util
 import json
 import re
 from collections import Counter, defaultdict
+from datetime import datetime, timedelta
 from math import log, log2
 from pathlib import Path
 
@@ -236,6 +241,115 @@ def y_summary(problems, tmap, ym, wb, x_total):
             'workbench': (wb or {}).get('totals') | (wb or {}).get('automation', {}) if wb else None}
 
 
+def agent_names():
+    """label/id -> display name, from agents.py (loaded by path: `python3 -I` leaves this folder off sys.path)."""
+    try:
+        spec = importlib.util.spec_from_file_location('ti_agents_ag', Path(__file__).with_name('agents.py'))
+        m = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(m)
+        return {k: a['name'] for a in m.AGENTS for k in (a['id'], a['label'])}
+    except Exception:
+        return {}
+
+
+def token_summary(manifest_paths, tmap, problems):
+    """Token use of the rated conversations: per local day and model, per agent, per task group, per problem.
+    Read from the `usage` the extractors put in each project file next to manifest.json; only turns the raters
+    mapped to problems count, so the scope is exactly the report's. Shown only; never part of a score."""
+    names = agent_names()
+    rows, agents, span = [], {}, []
+    for mp in manifest_paths:
+        mp = Path(mp)
+        m = json.loads(mp.read_text())
+        span += [m.get('since'), m.get('until')]
+        labels = {a['label']: a for a in m.get('agents') or []}
+        for pname, p in (m.get('projects') or {}).items():
+            lab = pname.split(':', 1)[0] if ':' in pname and pname.split(':', 1)[0] in labels else None
+            key = lab or m.get('agent') or '?'
+            ag = agents.setdefault(key, {'agent': key, 'name': (labels.get(lab) or {}).get('name') or names.get(key, key),
+                                         'turns': 0, 'tokens': 0, 'calls': 0, 'models': Counter(), 'recorded': False})
+            ag['turns'] += sum(1 for t in tmap if t.rsplit('#', 1)[0] == pname) if tmap else p.get('turns', 0)
+            f = mp.parent / p['file']
+            usage = json.loads(f.read_text()).get('usage') or {} if f.exists() else {}
+            for tid, rs in usage.items():
+                if tmap and tid not in tmap:
+                    continue                          # not rated (dropped in selection or sample mode)
+                for day, model, inp, cr, cw, out, n in rs:
+                    rows.append((tid, key, pname, day, model, inp, cr, cw, out, n))
+                    ag['recorded'] = True
+    agents = {k: a for k, a in agents.items() if a['turns']}
+    if not rows:
+        return None
+    tot = lambda r: r[5] + r[6] + r[7] + r[8]
+    T = {'input': sum(r[5] for r in rows), 'cache_read': sum(r[6] for r in rows), 'cache_write': sum(r[7] for r in rows),
+         'output': sum(r[8] for r in rows), 'calls': sum(r[9] for r in rows)}
+    T['tokens'] = T['input'] + T['cache_read'] + T['cache_write'] + T['output']
+    T['cache_share'] = round(T['cache_read'] / (T['tokens'] - T['output']), 3) if T['tokens'] > T['output'] else None
+    models = {}
+    for r in rows:
+        x = models.setdefault(r[4], {'model': r[4], 'input': 0, 'cache_read': 0, 'cache_write': 0, 'output': 0, 'calls': 0,
+                                     'tokens': 0, 'agents': set()})
+        for k, v in zip(('input', 'cache_read', 'cache_write', 'output', 'calls'), r[5:]):
+            x[k] += v
+        x['tokens'] += tot(r); x['agents'].add(r[1])
+        agents[r[1]]['tokens'] += tot(r); agents[r[1]]['calls'] += r[9]; agents[r[1]]['models'][r[4]] += tot(r)
+    M = sorted(models.values(), key=lambda x: -x['tokens'])
+    for x in M:
+        x['share'] = round(x['tokens'] / T['tokens'], 4)
+        x['agents'] = sorted(x['agents'])
+    # every day of the period, zero days included, so the chart shows the gaps
+    days = defaultdict(Counter)
+    for r in rows:
+        days[r[3]][r[4]] += tot(r)
+    # the period's days, zero days included so the chart shows the gaps; never past today (the period ends in UTC)
+    lo = min([d for d in span if d] + list(days))
+    hi = min(max([d for d in span if d] + list(days)), max(datetime.now().date().isoformat(), max(days)))
+    D, d = [], datetime.fromisoformat(lo).date()
+    while d.isoformat() <= hi:
+        k = d.isoformat()
+        D.append({'day': k, 'total': sum(days[k].values()), 'models': dict(days[k])})
+        d += timedelta(days=1)
+    active = [x for x in D if x['total']]
+    T['days'], T['active_days'] = len(D), len(active)
+    T['per_active_day'] = round(T['tokens'] / len(active)) if active else None
+    # per problem: a turn shared by several problems is split evenly
+    P = {p['id']: p for p in problems}
+    pt, pm = Counter(), defaultdict(Counter)
+    for r in rows:
+        ids = [i for i in tmap.get(r[0], []) if i in P]
+        for i in ids:
+            pt[i] += tot(r) / len(ids); pm[i][r[4]] += tot(r) / len(ids)
+    levels = {}
+    for lv in ('低', '中', '高'):
+        ps = [p for p in problems if p['demand']['level'] == lv]
+        vs = sorted(pt[p['id']] for p in ps if pt[p['id']])
+        mm = Counter()
+        for p in ps:
+            mm.update(pm[p['id']])
+        levels[lv] = {'n': len(ps), 'n_tok': len(vs), 'tokens': round(sum(vs)),
+                      'share': round(sum(vs) / T['tokens'], 4), 'problem_share': round(len(ps) / len(problems), 4) if problems else 0,
+                      'median': round(pct(vs, .5)) if vs else None, 'p90': round(pct(vs, .9)) if vs else None,
+                      'models': {k: round(v) for k, v in mm.most_common()}}
+
+    def score(p):
+        xs = [stage_val(p, s) for s in ST[1:]]
+        xs = [x for x in xs if x is not None]
+        return round(sum(xs) / len(xs) * 10, 1) if xs else None
+    top = [{'id': i, 'title': P[i].get('title'), 'project': P[i].get('project'), 'level': P[i]['demand']['level'],
+            'tokens': round(v), 'share': round(v / T['tokens'], 4), 'model': pm[i].most_common(1)[0][0],
+            'x': score(P[i])} for i, v in pt.most_common(8)]
+    proj = Counter()
+    for r in rows:
+        proj[r[2]] += tot(r)
+    A = sorted(agents.values(), key=lambda a: -a['tokens'])
+    for a in A:
+        a['share'] = round(a['tokens'] / T['tokens'], 4)
+        a['models'] = [k for k, _ in a['models'].most_common()]
+    return {'totals': T, 'models': M, 'days': D, 'agents': A, 'levels': levels, 'top_problems': top,
+            'projects': [{'project': k, 'tokens': v, 'share': round(v / T['tokens'], 4)} for k, v in proj.most_common(10)],
+            'unattributed': round(T['tokens'] - sum(pt.values())), 'tz': 'local'}
+
+
 def mean_core(d):
     xs = [d[k]['score'] for k in ('独立判断', '验证', '理解', '担当与标准') if d[k]['score'] is not None]
     return round(sum(xs) / len(xs), 1) if xs else None
@@ -416,6 +530,9 @@ def main():
         'unclosed': [{'id': p['id'], 'title': p.get('title')} for p in problems
                      if p['stages']['⑤'].get('v') == 'N' and re.search(r'放弃|abandon|gave up|give up', p['stages']['⑤'].get('why', ''), re.I)][:10],
     }
+    tk = token_summary(a.manifest, tmap, problems) if a.manifest else None
+    if tk:
+        summary['tokens'] = tk
     if a.rerate:
         summary['agreement'] = agreement(problems, json.loads(Path(a.rerate).read_text())['problems'])
     ym = merge_measure([json.loads(Path(f).read_text()) for f in a.ymeasure])
@@ -439,6 +556,11 @@ def main():
         print(f"  AI 熟练度: {ys['total']}/100 {ys['level'] or ''} (covered {ys['covered']}/6) " +
               ' '.join(f"{k}={'—' if v['score'] is None else round(v['score'] * 100)}" for k, v in ys['dims'].items()) +
               (f" · quadrant {ys['quadrant']}" if ys['quadrant'] else ''))
+    if tk:
+        t = tk['totals']
+        print(f"  tokens: {t['tokens'] / 1e6:.1f}M in {t['calls']} calls over {t['active_days']}/{t['days']} days · "
+              + ' '.join(f"{m['model']}={m['share']:.0%}" for m in tk['models'][:4])
+              + ' · ' + ' '.join(f"{a['agent']}={a['share']:.0%}" if a['recorded'] else f"{a['agent']}=not recorded" for a in tk['agents']))
     if summary.get('agreement'):
         ag = summary['agreement']
         print(f"  agreement n={ag['n']} demand={ag['demand_exact']} " +

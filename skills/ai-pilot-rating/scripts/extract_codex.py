@@ -161,7 +161,7 @@ def extract_session(path, since, until):
                     and ((d.get('payload') or {}).get('item') or {}).get('type') == 'UserMessage' for d in lines)
     has_events = any(d.get('type') == 'event_msg' and (d.get('payload') or {}).get('type') == 'user_message' for d in lines)
     sid = str(meta.get('id') or meta.get('session_id') or Path(path).stem)[-8:]
-    turns, langs, cur, tc, self_run = [], {}, None, {}, False
+    turns, langs, cur, tc, self_run, prev_tok = [], {}, None, {}, False, {}
 
     def start(text, ts):
         nonlocal cur, self_run
@@ -236,6 +236,25 @@ def extract_session(path, since, until):
                     cur['_texts'].append(p['message'].strip())
             elif et == 'turn_aborted' and cur is not None:
                 cur['interrupted'] = True
+            elif et == 'token_count':
+                # running totals per session: the step since the previous event is this call's use
+                # (falls back to last_token_usage when the totals restart); input includes cached input
+                info = p.get('info') or {}
+                tot, last = info.get('total_token_usage'), info.get('last_token_usage')
+                ks = ('input_tokens', 'cached_input_tokens', 'cache_write_input_tokens', 'output_tokens')
+                step = None
+                if isinstance(tot, dict):
+                    step = {k: (tot.get(k) or 0) - (prev_tok.get(k) or 0) for k in ks}
+                    if any(v < 0 for v in step.values()):
+                        step = last if isinstance(last, dict) else None
+                    prev_tok.clear(); prev_tok.update(tot)
+                elif isinstance(last, dict):
+                    step = last
+                when = ex.parse_ts(d.get('timestamp') or '')
+                if step and cur is not None and when:
+                    cr, cw = step.get('cached_input_tokens') or 0, step.get('cache_write_input_tokens') or 0
+                    ex.add_usage(cur, when.timestamp(), tc.get('model') or cur.get('model'),
+                                 (step.get('input_tokens') or 0) - cr - cw, cr, cw, step.get('output_tokens'))
             continue
         if typ == 'response_item':
             pt = p.get('type')

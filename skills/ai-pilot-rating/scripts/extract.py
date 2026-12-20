@@ -20,6 +20,7 @@ AI then worked on its own (`at`, seconds) and whether the next message corrected
 session's AI-active intervals go to activity.json for ymeasure.py. --no-y leaves all of that out.
 """
 import argparse
+import bisect
 import difflib
 import glob
 import importlib.util
@@ -149,6 +150,37 @@ def parse_ts(s):
         return None
 
 
+def add_usage(turn, ts, model, inp=0, cache_read=0, cache_write=0, out=0):
+    """Token use of one model call, kept on the turn it served, per local day and model. add_project moves it
+    to the project file's `usage` (keyed by tid), so raters never see it. `inp` is the input that was neither
+    read from nor written to the prompt cache; every agent's figures are normalised to these four parts."""
+    if turn is None or not model or str(model).startswith('<'):
+        return                                        # '<synthetic>' = an error the client wrote, not a call
+    vals = [max(0, int(x or 0)) for x in (inp, cache_read, cache_write, out)]
+    if not any(vals):
+        return
+    day = datetime.fromtimestamp(ts).date().isoformat()
+    row = turn.setdefault('_tok', {}).setdefault(f'{day}|{model}', [0, 0, 0, 0, 0])
+    for i, v in enumerate(vals):
+        row[i] += v
+    row[4] += 1
+
+
+def claude_calls(lines, calls):
+    """Claude Code model calls with their usage, one per message id (a message is logged once per content
+    block, each line repeating its usage). Includes sidechain lines; subagent files are read the same way."""
+    for line in lines:
+        if '"usage"' not in line:
+            continue
+        try:
+            d = json.loads(line)
+        except Exception:
+            continue
+        m = d.get('message') or {}
+        if d.get('type') == 'assistant' and isinstance(m.get('usage'), dict) and d.get('timestamp'):
+            calls[m.get('id') or d.get('uuid')] = (d['timestamp'], m.get('model'), m['usage'])
+
+
 def session_entrypoint(lines):
     for line in lines[:50]:
         m = re.search(r'"entrypoint":\s*"([^"]+)"', line)
@@ -268,6 +300,23 @@ def extract_session(path, since, until, only, skip, want_y=True):
                         cur.setdefault('actions', []).append('bash: ' + i['command'][:140])
                     elif n in ('Agent', 'Task'):
                         cur.setdefault('actions', []).append('subagent: ' + str(i.get('description', ''))[:60])
+    if turns:
+        # tokens: every call (main thread, sidechains, subagent files) goes to the last instruction before it
+        calls = {}
+        claude_calls(lines, calls)
+        for q in glob.glob(os.path.join(str(path)[:-6], 'subagents', '*.jsonl')):
+            if os.path.getmtime(q) >= since.timestamp():
+                with open(q, errors='ignore') as fh:
+                    claude_calls(fh, calls)
+        starts = [t['_t'] for t in turns]
+        for ts_raw, model, u in calls.values():
+            ts = parse_ts(ts_raw)
+            if not ts or ts < since or ts >= until:
+                continue
+            i = bisect.bisect_right(starts, ts.timestamp()) - 1
+            if i >= 0:
+                add_usage(turns[i], ts.timestamp(), model, u.get('input_tokens'), u.get('cache_read_input_tokens'),
+                          u.get('cache_creation_input_tokens'), u.get('output_tokens'))
     act = session_activity(path, lines, since.timestamp(), until.timestamp()) if want_y and turns else None
     for t in turns:
         y = t.pop('_y')
@@ -493,13 +542,19 @@ def add_project(out, manifest, name, turns, session_ep, session_lang, max_turns=
     turns.sort(key=lambda t: t['ts'])
     if max_turns:
         turns = turns[-max_turns:]
+    toks = [t.pop('_tok', None) for t in turns]       # token use stays out of what raters read
     finish(turns)
     turns, masked = _redact.redact_obj(turns)
     manifest['redacted'] = manifest.get('redacted', 0) + masked
     for i, t in enumerate(turns, 1):
         t['tid'] = f'{name}#{i:04d}'                   # globally unique: full project name + sequence
     fname = re.sub(r'[^A-Za-z0-9_.-]', '_', name) + '.json'
-    (out / fname).write_text(json.dumps({'project': name, 'turns': turns}, ensure_ascii=False, separators=(',', ':')))
+    blob = {'project': name, 'turns': turns}
+    # usage: {tid: [[local day, model, input, cache read, cache write, output, calls], …]}
+    usage = {t['tid']: [k.split('|', 1) + v for k, v in tk.items()] for t, tk in zip(turns, toks) if tk}
+    if usage:
+        blob['usage'] = usage
+    (out / fname).write_text(json.dumps(blob, ensure_ascii=False, separators=(',', ':')))
     sessions = {}
     for t in turns:
         s = sessions.setdefault(t['session'], {'first': t['ts'], 'last': t['ts'], 'turns': 0, 'chars': 0,

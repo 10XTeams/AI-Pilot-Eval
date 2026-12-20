@@ -1,0 +1,113 @@
+"""Token use: captured per turn by the extractors, kept out of what raters read, summarised by aggregate.py."""
+import importlib.util
+import json
+import subprocess
+import sys
+import tempfile
+import unittest
+from datetime import datetime, timedelta, timezone
+from pathlib import Path
+
+REPO = Path(__file__).resolve().parent.parent
+SCRIPTS = REPO / 'skills' / 'ai-pilot-rating' / 'scripts'
+
+
+def load_mod(name, filename):
+    spec = importlib.util.spec_from_file_location(name, SCRIPTS / filename)
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+    return mod
+
+
+ex = load_mod('ti_ex_tok', 'extract.py')
+agg = load_mod('ti_agg_tok', 'aggregate.py')
+
+
+def iso(t):
+    return t.strftime('%Y-%m-%dT%H:%M:%S.000Z')
+
+
+class TestClaudeTokens(unittest.TestCase):
+    def test_usage_is_deduplicated_attributed_and_kept_out_of_turns(self):
+        t0 = datetime.now(timezone.utc).replace(microsecond=0) - timedelta(hours=2)
+        u1 = {'input_tokens': 10, 'cache_read_input_tokens': 1000, 'cache_creation_input_tokens': 200, 'output_tokens': 50}
+        u2 = {'input_tokens': 5, 'cache_read_input_tokens': 3000, 'cache_creation_input_tokens': 0, 'output_tokens': 70}
+        lines = [
+            {'type': 'user', 'timestamp': iso(t0), 'message': {'content': '把首页按钮改成蓝色'}, 'entrypoint': 'cli'},
+            # one reply logged once per content block, each line repeating the same usage: counted once
+            {'type': 'assistant', 'timestamp': iso(t0 + timedelta(seconds=5)),
+             'message': {'id': 'msg_a', 'model': 'claude-opus-5-5', 'usage': u1, 'content': [{'type': 'text', 'text': '好的'}]}},
+            {'type': 'assistant', 'timestamp': iso(t0 + timedelta(seconds=6)),
+             'message': {'id': 'msg_a', 'model': 'claude-opus-5-5', 'usage': u1, 'content': [{'type': 'tool_use', 'name': 'Edit', 'input': {}}]}},
+            {'type': 'assistant', 'timestamp': iso(t0 + timedelta(seconds=7)),
+             'message': {'id': 'msg_err', 'model': '<synthetic>', 'usage': u2, 'content': []}},
+            {'type': 'user', 'timestamp': iso(t0 + timedelta(minutes=5)), 'message': {'content': '再把字号调大'}},
+            {'type': 'assistant', 'timestamp': iso(t0 + timedelta(minutes=5, seconds=3)),
+             'message': {'id': 'msg_b', 'model': 'claude-haiku-5-5', 'usage': u2, 'content': [{'type': 'text', 'text': '已调整'}]}},
+        ]
+        with tempfile.TemporaryDirectory() as td:
+            proj = Path(td) / 'projects' / '-Users-me-demo'
+            proj.mkdir(parents=True)
+            sess = proj / 'abcdef12-0000-0000-0000-000000000000.jsonl'
+            sess.write_text('\n'.join(json.dumps(x) for x in lines) + '\n')
+            # a subagent call during the first instruction
+            sub = proj / sess.stem / 'subagents'
+            sub.mkdir(parents=True)
+            (sub / 'agent-1.jsonl').write_text(json.dumps(
+                {'type': 'assistant', 'timestamp': iso(t0 + timedelta(seconds=30)), 'isSidechain': True,
+                 'message': {'id': 'msg_sub', 'model': 'claude-haiku-5-5', 'usage': u2, 'content': []}}) + '\n')
+            out = Path(td) / 'data'
+            r = subprocess.run([sys.executable, '-I', str(SCRIPTS / 'extract.py'), '--out', str(out), '--days', '2',
+                                '--projects-dir', str(Path(td) / 'projects')], capture_output=True, text=True)
+            self.assertEqual(r.returncode, 0, r.stderr)
+            m = json.loads((out / 'manifest.json').read_text())
+            (name, p), = m['projects'].items()
+            blob = json.loads((out / p['file']).read_text())
+            self.assertTrue(all('_tok' not in t and 'usage' not in t for t in blob['turns']))
+            usage = blob['usage']
+            first, second = blob['turns'][0]['tid'], blob['turns'][1]['tid']
+            day = (t0 + timedelta(seconds=5)).astimezone().date().isoformat()
+            rows1 = {r[1]: r[2:] for r in usage[first]}
+            self.assertEqual(rows1['claude-opus-5-5'], [10, 1000, 200, 50, 1])   # msg_a once, not twice
+            self.assertEqual(rows1['claude-haiku-5-5'], [5, 3000, 0, 70, 1])     # the subagent call
+            self.assertNotIn('<synthetic>', rows1)
+            self.assertEqual([r[1:] for r in usage[second]], [['claude-haiku-5-5', 5, 3000, 0, 70, 1]])
+            self.assertEqual(usage[first][0][0], day)
+
+
+class TestTokenSummary(unittest.TestCase):
+    def test_summary_scopes_to_rated_turns_and_splits_shared_turns(self):
+        today = datetime.now().date()
+        d1, d2 = (today - timedelta(days=2)).isoformat(), today.isoformat()
+        with tempfile.TemporaryDirectory() as td:
+            d = Path(td)
+            usage = {'claude:p#0001': [[d1, 'claude-opus-5-5', 100, 800, 50, 50, 2]],
+                     'claude:p#0002': [[d2, 'claude-haiku-5-5', 10, 80, 0, 10, 1]],
+                     'claude:p#0003': [[d2, 'claude-opus-5-5', 1, 1, 1, 1, 1]]}    # not rated: left out
+            (d / 'p.json').write_text(json.dumps({'project': 'claude:p', 'turns': [], 'usage': usage}))
+            (d / 'q.json').write_text(json.dumps({'project': 'copilot:q', 'turns': []}))
+            (d / 'manifest.json').write_text(json.dumps({
+                'since': d1, 'until': d2, 'agent': 'multi',
+                'agents': [{'id': 'claude-code', 'label': 'claude', 'name': 'Claude Code'},
+                           {'id': 'github-copilot', 'label': 'copilot', 'name': 'GitHub Copilot (VS Code)'}],
+                'projects': {'claude:p': {'file': 'p.json', 'turns': 3}, 'copilot:q': {'file': 'q.json', 'turns': 1}}}))
+            tmap = {'claude:p#0001': ['A', 'B'], 'claude:p#0002': ['B'], 'copilot:q#0001': ['C']}
+            st = {s: {'v': 'U'} for s in '①②③④⑤'}
+            problems = [{'id': 'A', 'demand': {'level': '高'}, 'stages': st, 'per_trunk': []},
+                        {'id': 'B', 'demand': {'level': '低'}, 'stages': st, 'per_trunk': []},
+                        {'id': 'C', 'demand': {'level': '中'}, 'stages': st, 'per_trunk': []}]
+            t = agg.token_summary([d / 'manifest.json'], tmap, problems)
+        self.assertEqual(t['totals']['tokens'], 1000 + 100)
+        self.assertEqual(t['totals']['calls'], 3)
+        self.assertEqual(t['totals']['active_days'], 2)
+        self.assertEqual([x['day'] for x in t['days']], [d1, (today - timedelta(days=1)).isoformat(), d2])
+        self.assertEqual(t['levels']['高']['tokens'], 500)          # turn 1 split between A and B
+        self.assertEqual(t['levels']['低']['tokens'], 600)
+        ags = {a['agent']: a for a in t['agents']}
+        self.assertTrue(ags['claude']['recorded'])
+        self.assertFalse(ags['copilot']['recorded'])                 # rated, but its logs keep no tokens
+        self.assertEqual(t['models'][0]['model'], 'claude-opus-5-5')
+
+
+if __name__ == '__main__':
+    unittest.main()
