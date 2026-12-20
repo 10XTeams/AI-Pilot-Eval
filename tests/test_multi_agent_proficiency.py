@@ -188,5 +188,16 @@ class TestMultiAgentDecoupling(unittest.TestCase):
         self.assertEqual(codex_mod.clean_user_text(inbox_msg), '把分页改成 20 条，并跑一遍测试。')
 
 
+
+class TestYScoringVersion(unittest.TestCase):
+    def test_reference_points_and_rubric_version_stay_in_sync(self):
+        agg = load_mod('ti_agg_ver', 'aggregate.py')
+        ym = load_mod('ti_ym_ver', 'ymeasure.py')
+        self.assertEqual(agg.YREFS_DATE, ym.REFS['date'])
+        rubric_y = (REPO / 'skills' / 'ai-pilot-rating' / 'references' / 'rubric-y.md').read_text(encoding='utf-8')
+        self.assertIn(f'v{agg.Y_RUBRIC_VERSION}', rubric_y.splitlines()[0])
+        self.assertIn(f'"y_rubric_version": "{agg.Y_RUBRIC_VERSION}"', rubric_y)
+
+
 if __name__ == '__main__':
     unittest.main()

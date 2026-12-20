@@ -35,6 +35,8 @@ ATT = {'T1': '求真', 'T2': '开放', 'T3': '好奇', 'T4': '独立', 'T5': '�
 # AI Proficiency (Y axis), docs/Y轴-AI熟练度.md section 7
 YD = ['Y1', 'Y2', 'Y3', 'Y4', 'Y5', 'Y6']
 YW = {'Y1': 15, 'Y2': 20, 'Y3': 15, 'Y4': 15, 'Y5': 15, 'Y6': 20}
+Y_RUBRIC_VERSION = 'Y0.9'   # bump with YMIX or the reference points, so old and new Y scores stay distinguishable
+YREFS_DATE = '2026-12'     # must match ymeasure.REFS['date']; older ymeasure.json files carry the old reference points
 YMIX = 0.3                 # Y4/Y5 = 0.3 × behaviour + 0.7 × measured (measured-first; behaviour only when the logs are too thin)
 Y_MIN_DIMS = 4             # fewer covered dimensions: no Y total
 Y5_MIN_EPISODES = 10
@@ -160,7 +162,8 @@ def y_summary(problems, tmap, ym, wb, x_total):
     if not yp:
         return None
     d = ydims(yp)
-    refs = ((ym or {}).get('params') or {}).get('refs') or {'at_lo_s': 45, 'at_hi_s': 3600, 'c_ref': 4}
+    refs = ((ym or {}).get('params') or {}).get('refs') or {'at_lo_s': 45, 'at_hi_s': 3600, 'c_ref': 4, 'date': YREFS_DATE}
+    refs_stale = bool(ym) and refs.get('date') != YREFS_DATE
     # measured parts: Y4 from the observed fan-out, Y5 from the P90 of uncorrected instructions in 中/高 problems
     level = {p['id']: p['demand']['level'] for p in problems}
     m4 = m5 = p90 = None; n5 = 0
@@ -223,6 +226,7 @@ def y_summary(problems, tmap, ym, wb, x_total):
                                                                'y5_episodes': n5, 'y4': m4, 'y5': m5,
                                                                'at_dist': at_dist(ym.get('turns') or {}, tmap, level)}
     return {'dims': dims, 'total': total, 'total_max': 100, 'level': lv, 'covered': len(cov), 'mix': YMIX,
+            'scoring': Y_RUBRIC_VERSION, 'refs_date': refs.get('date'), 'refs_stale': refs_stale,
             'gates': {'y4_min_minutes': Y4_MIN_MINUTES, 'y5_min_episodes': Y5_MIN_EPISODES},
             'min_dims': Y_MIN_DIMS, 'weak': ranked[:2], 'strong': ranked[::-1][:2],
             'short': [k for k in cov if dims[k]['score'] < .25], 'problems': len(yp),
@@ -419,6 +423,14 @@ def main():
     ys = y_summary(problems, tmap, ym, wb, total)
     if ys:
         summary['y'] = ys
+        old = sorted(v for v in meta['y_rubric'] if v != Y_RUBRIC_VERSION)
+        if old:
+            print(f"  note: results were rated under {'/'.join(old)}; Y4/Y5 are now computed with the {Y_RUBRIC_VERSION} "
+                  f"mix ({YMIX} behaviour + {round(1 - YMIX, 1)} measured)")
+        if ys['refs_stale']:
+            summary['comparable'] = False
+            print(f"  WARNING: ymeasure.json uses reference points dated {ys['refs_date'] or 'unknown'}, "
+                  f"current set is {YREFS_DATE}; re-run ymeasure.py, then aggregate.py")
     Path(a.out).write_text(json.dumps(summary, ensure_ascii=False, indent=1))
     print(f'{len(problems)} problems · total {total}/100 · text lang {"/".join(sorted(meta["lang"]))}')
     for g in G:

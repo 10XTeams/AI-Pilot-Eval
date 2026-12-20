@@ -199,7 +199,7 @@
   "fact_n": "Problems assessed",
   "fact_period": "Period",
   "fact_pri": "Priority fixes",
-  "not_comparable": "Note: results mix different rubric versions or rater models and cannot be compared directly with other reports.",
+  "not_comparable": "Note: results mix different rubric versions or rater models, or the measured reference points are out of date (re-run ymeasure.py), and cannot be compared directly with other reports.",
   "exec_label": "Executive summary",
   "mini_low": "Under-reliance",
   "mini_mid": "Appropriate",

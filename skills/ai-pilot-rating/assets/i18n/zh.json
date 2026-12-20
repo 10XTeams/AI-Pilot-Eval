@@ -199,7 +199,7 @@
   "fact_n": "评估的问题数",
   "fact_period": "对话期间",
   "fact_pri": "优先改进项",
-  "not_comparable": "注意：结果混合了不同细则版本或评分模型，不可直接与其他报告比较。",
+  "not_comparable": "注意：结果混合了不同细则版本或评分模型，或实测参考点已过期（需重跑 ymeasure.py），不可直接与其他报告比较。",
   "exec_label": "执行摘要",
   "mini_low": "依赖不足",
   "mini_mid": "恰当",
