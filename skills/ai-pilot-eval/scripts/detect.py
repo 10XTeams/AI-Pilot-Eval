@@ -2,7 +2,7 @@
 """List the AI coding agents that have local session transcripts on this machine.
 
 For each agent in agents.py: how many session files exist, how many changed in the period,
-the newest date, and whether AI Pilot Rating can rate it yet.
+the newest date, and whether AI Pilot Eval can rate it yet.
 
 Usage: detect.py [--days 30 | --since YYYY-MM-DD] [--json]
 """

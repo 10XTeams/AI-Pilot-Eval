@@ -3,7 +3,7 @@
 
 Reads native user threads (skipping subagent/delegated child threads and imported transcripts
 from Claude/Codex/Pi so cross-agent runs do not double-count), recording active model,
-elapsed duration, and assistant responses into the standard AI Pilot Rating turn format.
+elapsed duration, and assistant responses into the standard AI Pilot Eval turn format.
 """
 import argparse
 import importlib.util
@@ -31,7 +31,7 @@ def _load(name, file):
 ex = _load('ti_extract', 'extract.py')
 ag = _load('ti_agents', 'agents.py')
 
-SELF_MARK = re.compile(r'think-intensity|ai-pilot-rating|ti-rater|pilot-rater|评测我最近\s*30\s*天的思考强度|最近\s*30\s*天的\s*AI\s*驾驭力评级')
+SELF_MARK = re.compile(r'think-intensity|ai-pilot-rating|ai-pilot-eval|ti-rater|pilot-rater|评测我最近\s*30\s*天的思考强度|最近\s*30\s*天的\s*AI\s*驾驭力评(?:级|估)')
 SYNTHETIC_PREFIX = (
     '[T3 Code: this message came through',
     'Context handoff (full_thread_summary):',

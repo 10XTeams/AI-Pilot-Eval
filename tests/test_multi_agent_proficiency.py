@@ -11,7 +11,7 @@ from pathlib import Path
 from unittest import mock
 
 REPO = Path(__file__).resolve().parent.parent
-SCRIPTS = REPO / 'skills' / 'ai-pilot-rating' / 'scripts'
+SCRIPTS = REPO / 'skills' / 'ai-pilot-eval' / 'scripts'
 
 
 def load_mod(name, filename):
@@ -165,12 +165,12 @@ class TestMultiAgentDecoupling(unittest.TestCase):
 
     def test_i18n_packs_have_no_hardcoded_claude_and_dynamic_agents(self):
         for lang in ('zh', 'zh-Hant', 'en'):
-            raw = (REPO / 'skills' / 'ai-pilot-rating' / 'assets' / 'i18n' / f'{lang}.json').read_text(encoding='utf-8')
+            raw = (REPO / 'skills' / 'ai-pilot-eval' / 'assets' / 'i18n' / f'{lang}.json').read_text(encoding='utf-8')
             self.assertNotIn('claude', raw.lower(), f'{lang}.json still hardcodes claude')
             pack = json.loads(raw)
             self.assertIn('{agents}', pack['s']['src'])
         for ref in ('rubric.md', 'calibration.md'):
-            txt = (REPO / 'skills' / 'ai-pilot-rating' / 'references' / ref).read_text(encoding='utf-8')
+            txt = (REPO / 'skills' / 'ai-pilot-eval' / 'references' / ref).read_text(encoding='utf-8')
             self.assertNotIn('Claude', txt, f'{ref} still refers to Claude in prose')
 
     def test_codex_filters_subagent_callbacks_and_unwraps_inbox_replies(self):
@@ -194,7 +194,7 @@ class TestYScoringVersion(unittest.TestCase):
         agg = load_mod('ti_agg_ver', 'aggregate.py')
         ym = load_mod('ti_ym_ver', 'ymeasure.py')
         self.assertEqual(agg.YREFS_DATE, ym.REFS['date'])
-        rubric_y = (REPO / 'skills' / 'ai-pilot-rating' / 'references' / 'rubric-y.md').read_text(encoding='utf-8')
+        rubric_y = (REPO / 'skills' / 'ai-pilot-eval' / 'references' / 'rubric-y.md').read_text(encoding='utf-8')
         self.assertIn(f'v{agg.Y_RUBRIC_VERSION}', rubric_y.splitlines()[0])
         self.assertIn(f'"y_rubric_version": "{agg.Y_RUBRIC_VERSION}"', rubric_y)
 

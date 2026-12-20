@@ -1,16 +1,16 @@
 ---
-name: ai-pilot-rating
-description: AI Pilot Rating. Evaluate the user's "think intensity" (critical thinking invested in AI collaboration) and "AI proficiency" (models, context, tools, parallel work, long runs, workbench) from local session transcripts of Claude Code, Codex, Antigravity, T3 Code, GitHub Copilot, Hermes, or Pi, then render a local HTML/PDF report. Use when the user asks for an AI Pilot Rating / AI 驾驭力评级, or to evaluate, assess, or re-test their critical thinking / 思考强度 / AI proficiency / AI 熟练度 / AI collaboration habits, or to merge results from several machines.
+name: ai-pilot-eval
+description: AI Pilot Eval. Evaluate the user's "think intensity" (critical thinking invested in AI collaboration) and "AI proficiency" (models, context, tools, parallel work, long runs, workbench) from local session transcripts of Claude Code, Codex, Antigravity, T3 Code, GitHub Copilot, Hermes, or Pi, then render a local HTML/PDF report. Use when the user asks for an AI Pilot Eval / AI 驾驭力评估 (formerly AI Pilot Rating / AI 驾驭力评级), or to evaluate, assess, or re-test their critical thinking / 思考强度 / AI proficiency / AI 熟练度 / AI collaboration habits, or to merge results from several machines.
 ---
 
-# AI Pilot Rating: Think Intensity × AI Proficiency
+# AI Pilot Eval: Think Intensity × AI Proficiency
 
 Everything stays on this machine: transcripts are read locally, secrets are masked before anything is written, rating runs via subagents under the user's own account, and the report is a local HTML/PDF file. Never publish or upload extracted data or reports unless the user explicitly asks.
 
 Paths:
-- `SK` = the folder containing this `SKILL.md` (in Claude Code: `${CLAUDE_PLUGIN_ROOT}/skills/ai-pilot-rating`; in Codex, Antigravity, T3 Code, or Copilot: the directory you loaded this `SKILL.md` from).
+- `SK` = the folder containing this `SKILL.md` (in Claude Code: `${CLAUDE_PLUGIN_ROOT}/skills/ai-pilot-eval`; in Codex, Antigravity, T3 Code, or Copilot: the directory you loaded this `SKILL.md` from).
 - Rater prompt: `$SK/../../agents/pilot-rater.md`.
-- Run directory: `RUN=~/.ai-pilot-rating/runs/<YYYY-MM-DD-HHMM>` (create it; on Windows `~` is `%USERPROFILE%`).
+- Run directory: `RUN=~/.ai-pilot-eval/runs/<YYYY-MM-DD-HHMM>` (create it; on Windows `~` is `%USERPROFILE%`).
 - All scripts are plain Python 3 with zero third-party dependencies; always run with `python3 -I` (on Windows without `python3`, use `py -3 -I` or `python -I`).
 
 ## Supported Agents & Host Dispatch
@@ -32,7 +32,7 @@ Host-specific tooling (only two steps depend on the host):
 
 | Host | Parallel Rater Subagent (Steps 3–5) | Asking the User |
 |---|---|---|
-| Claude Code | `ai-pilot-rating:pilot-rater` via `Agent` tool (send fixes via `SendMessage`) | `AskUserQuestion` or plain text |
+| Claude Code | `ai-pilot-eval:pilot-rater` via `Agent` tool (send fixes via `SendMessage`) | `AskUserQuestion` or plain text |
 | Codex | `spawn_agent` using the body of `agents/pilot-rater.md` as instructions | Plain text or host question tool |
 | Antigravity | `define_subagent` / `invoke_subagent` with the body of `agents/pilot-rater.md` | `ask_question` or plain text |
 | T3 Code | Native subagent tool (`invoke_subagent` / `spawn_agent` / `Agent`) or `delegate_task` | Plain text or host question tool |

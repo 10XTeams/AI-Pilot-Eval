@@ -1,11 +1,11 @@
 {
-  "name": "ai-pilot-rating",
-  "owner": { "name": "Think Strength" },
+  "name": "ai-pilot-eval",
+  "owner": { "name": "10XTeams" },
   "plugins": [
     {
-      "name": "ai-pilot-rating",
+      "name": "ai-pilot-eval",
       "source": "./",
-      "description": "AI Pilot Rating: rate the judgment you keep and the leverage you get when working with AI coding agents: five dimensions, five attitudes, a reliance spectrum by task type, AI proficiency on a separate axis, local HTML/PDF report."
+      "description": "AI Pilot Eval: rate the judgment you keep and the leverage you get when working with AI coding agents: five dimensions, five attitudes, a reliance spectrum by task type, AI proficiency on a separate axis, local HTML/PDF report."
     }
   ]
 }

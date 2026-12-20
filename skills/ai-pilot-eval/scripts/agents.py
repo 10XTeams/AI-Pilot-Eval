@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
-"""Registry of the AI coding agents AI Pilot Rating knows about.
+"""Registry of the AI coding agents AI Pilot Eval knows about.
 
 Each entry says where the agent keeps its local session transcripts and, when supported,
-which extractor turns them into AI Pilot Rating turns. detect.py lists what is on this
+which extractor turns them into AI Pilot Eval turns. detect.py lists what is on this
 machine, extract_all.py runs the extractors, aggregate.py names the agents in the report.
 
 To add an agent: write scripts/extract_<agent>.py with the same options and output as
@@ -108,7 +108,7 @@ def detect_current_agent(env=None):
     Never falls back to selecting all agents.
     """
     e = os.environ if env is None else env
-    explicit = (e.get('AI_PILOT_RATING_AGENT') or e.get('THINK_INTENSITY_AGENT') or '').strip()
+    explicit = (e.get('AI_PILOT_EVAL_AGENT') or e.get('AI_PILOT_RATING_AGENT') or e.get('THINK_INTENSITY_AGENT') or '').strip()
     if explicit:
         return lookup(explicit)
     # Check specific agent harness signals before broader IDE/container signals.

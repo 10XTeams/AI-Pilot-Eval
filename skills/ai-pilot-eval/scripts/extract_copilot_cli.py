@@ -43,7 +43,7 @@ ex = _load('ti_extract', 'extract.py')
 ag = _load('ti_agents', 'agents.py')
 
 ENTRYPOINT = 'copilot-cli'
-SELF_MARK = re.compile(r'/(?:think-intensity|ai-pilot-rating)\b|(?:think-intensity|ai-pilot-rating)[/\\]+SKILL\.md|ti-rater|pilot-rater')
+SELF_MARK = re.compile(r'/(?:think-intensity|ai-pilot-rating|ai-pilot-eval)\b|(?:think-intensity|ai-pilot-rating|ai-pilot-eval)[/\\]+SKILL\.md|ti-rater|pilot-rater')
 NOT_AVAILABLE = re.compile(r'user is not available', re.I)   # Autopilot answering ask_user in the user's place
 SHELL_TOOLS = {'powershell', 'bash', 'shell', 'run_in_terminal'}
 SUBAGENT_TOOLS = {'task', 'runSubagent', 'agent'}

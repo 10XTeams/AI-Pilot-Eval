@@ -1,4 +1,4 @@
-# AI Pilot Rating · AI 驾驭力评级
+# AI Pilot Eval · AI 驾驭力评估
 
 **你是驾驭者，还是行动者？**
 
@@ -7,11 +7,13 @@
 一个用于 Claude Code 和其他 AI 编程助手的插件：根据你本机的会话记录，从两个独立的维度评估**你**怎样驾驭 AI：思考强度（协作时投入了多少批判性思维）和 AI 熟练度（工具用得好不好）。
 
 ```
-/plugin marketplace add 10XTeams/ThinkIntensity
-/plugin install ai-pilot-rating@ai-pilot-rating
+/plugin marketplace add 10XTeams/AI-Pilot-Eval
+/plugin install ai-pilot-eval@ai-pilot-eval
 ```
 
-然后对 Claude Code 说："给我做一次最近 30 天的 AI 驾驭力评级"。
+然后对 Claude Code 说："给我做一次最近 30 天的 AI 驾驭力评估"。
+
+以前按旧名 AI Pilot Rating（AI 驾驭力评级）装过？先用 `/plugin uninstall ai-pilot-rating@ai-pilot-rating` 和 `/plugin marketplace remove ai-pilot-rating` 卸掉旧版。之前的结果仍在 `~/.ai-pilot-rating/runs/`，照样可以合并。
 
 ## 为什么
 
@@ -22,7 +24,7 @@ Addy Osmani 把这种状态的终点叫作**认知投降**（cognitive surrender
 - **Shaw & Nave，沃顿 2026**（[SSRN](https://papers.ssrn.com/abstract=6097646)）：借助 AI 时，AI 答对正确率提高约 25 个百分点，AI 答错则下降约 15 个百分点；两种情况下信心都上升了。
 - **Lee 等，微软研究院，CHI 2025**（[论文](https://www.microsoft.com/en-us/research/?p=1135061)）：知识工作者越信任生成式 AI，自报的批判性思考越少。
 
-AI Pilot Rating 按你实际做了什么来告诉你处在哪个位置，而不是按你记得自己做了什么。
+AI Pilot Eval 按你实际做了什么来告诉你处在哪个位置，而不是按你记得自己做了什么。
 
 ## 评什么
 
@@ -52,7 +54,7 @@ AI Pilot Rating 按你实际做了什么来告诉你处在哪个位置，而不�
 
 **5. 态度。** 五项态度（1–5 分）取自德尔菲专家共识和 CCTDI 量表里的批判性思维倾向：求真、开放、好奇、推理自信（独立）、审慎。报告把每项态度和它应该体现出来的那项习惯放在一起对照，不计入总分。
 
-多个评分子代理并行，按固定[细则](skills/ai-pilot-rating/references/rubric.md)（v4.8）和[校准样例](skills/ai-pilot-rating/references/calibration.md)打分，再由一个独立评分员抽样复评，计算一致率。
+多个评分子代理并行，按固定[细则](skills/ai-pilot-eval/references/rubric.md)（v4.8）和[校准样例](skills/ai-pilot-eval/references/calibration.md)打分，再由一个独立评分员抽样复评，计算一致率。
 
 同一批评分员在同一次评分中，还会在另一条轴上评 **AI 熟练度**：模型、上下文、工具、并行、长时间无人值守和自建工作台；其中三项有实测部分：工具看配置（skill、子代理、MCP、按项目统计的规则文件）和中、高要求问题里的实际触发比例；并行看会话时间戳里的并行线数，同一对话里同时运行的子代理也算；长程看中、高要求问题里未被纠正指令的连续工作时长。报告把两条轴并列展示，但不相加：工具用得再好，也不能抵消判断上的缺口。设计与依据见 [`docs/Y轴-AI熟练度.md`](docs/Y轴-AI熟练度.md)；加 `--no-y` 可以只评思考强度。
 
@@ -97,7 +99,7 @@ AI Pilot Rating 按你实际做了什么来告诉你处在哪个位置，而不�
 ## 使用
 
 ```
-给我做一次最近 30 天的 AI 驾驭力评级
+给我做一次最近 30 天的 AI 驾驭力评估
 快速复测一下，只看 Pose3D 和 Opera        # 抽样模式，更省
 生成 PDF
 把这台和另一台机器的结果合并
@@ -131,13 +133,13 @@ AI Pilot Rating 按你实际做了什么来告诉你处在哪个位置，而不�
 <details>
 <summary><b>多台机器</b></summary>
 
-在每台机器上分别运行，把各自的 `~/.ai-pilot-rating/runs/<run>/`（只需要 `results/` 和 `data/manifest.json`）拷到一处，再让它合并。细则版本或评分模型不同的结果会被标为"不可直接比较"。
+在每台机器上分别运行，把各自的 `~/.ai-pilot-eval/runs/<run>/`（只需要 `results/` 和 `data/manifest.json`）拷到一处，再让它合并。细则版本或评分模型不同的结果会被标为"不可直接比较"。
 </details>
 
 ## 隐私
 
 - 只读本机记录，评分在你自己的 Claude 账号下由子代理完成。
-- 所有输出都写在 `~/.ai-pilot-rating/runs/<时间>/`，不上传。
+- 所有输出都写在 `~/.ai-pilot-eval/runs/<时间>/`，不上传。
 - 报告里有你的原话，分享前请先看一遍。
 
 ## 成本
@@ -165,7 +167,7 @@ AI Pilot Rating 按你实际做了什么来告诉你处在哪个位置，而不�
 
 ```
 agents/pilot-rater.md       评分员与案例撰写（固定模型）
-skills/ai-pilot-rating/
+skills/ai-pilot-eval/
   SKILL.md                  提取 → 选择 → 分批 → 评分 → 复评 → 汇总 → 案例回顾 → 报告
   references/               rubric.md、rubric-y.md（AI 熟练度）、calibration.md
   scripts/                  纯 Python 3，无依赖

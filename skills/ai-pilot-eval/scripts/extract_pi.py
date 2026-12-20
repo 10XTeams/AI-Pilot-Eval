@@ -41,7 +41,7 @@ ex = _load('ti_extract', 'extract.py')
 ag = _load('ti_agents', 'agents.py')
 
 ENTRYPOINT = 'pi'
-SELF_MARK = re.compile(r'/(?:think-intensity|ai-pilot-rating)\b|(?:think-intensity|ai-pilot-rating)[/\\]+SKILL\.md|ti-rater|pilot-rater')
+SELF_MARK = re.compile(r'/(?:think-intensity|ai-pilot-rating|ai-pilot-eval)\b|(?:think-intensity|ai-pilot-rating|ai-pilot-eval)[/\\]+SKILL\.md|ti-rater|pilot-rater')
 FILE_BLOCK = re.compile(r'<file name="([^"]*)">.*?</file>', re.S)
 # What an orchestrating agent writes between briefs, e.g. "Parent paused prior writer …".
 ORCH_NOTE = re.compile(r'^(Parent|Orchestrator|Coordinator)\b', re.I)

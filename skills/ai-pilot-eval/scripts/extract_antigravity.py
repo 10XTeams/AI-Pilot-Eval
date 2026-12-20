@@ -49,7 +49,7 @@ ex = _load('ti_extract', 'extract.py')
 ag = _load('ti_agents', 'agents.py')
 
 ENTRYPOINT = 'antigravity'
-SELF_MARK = re.compile(rb'think-intensity|ai-pilot-rating|ti-rater|pilot-rater')
+SELF_MARK = re.compile(rb'think-intensity|ai-pilot-rating|ai-pilot-eval|ti-rater|pilot-rater')
 USER_INPUT, MODEL_RESPONSE = 14, 15
 SUBAGENT_TOOLS = {'invoke_subagent', 'define_subagent', 'swarm_manage'}
 

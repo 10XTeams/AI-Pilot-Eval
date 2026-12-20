@@ -659,7 +659,7 @@ const jump=key=>{const a=el('a','jump');a.dataset.sec=key;return a};
    ...(TK?[[ftk(TK.totals.tokens),L.tk_k_total]]:[]),[String(actions.filter(a=>a.pri!=='keep').length),L.fact_pri]].slice(0,6)
     .forEach(([v,l])=>{const d=el('div');const bb=el('b',null,v);bb.title=v;d.append(bb,el('span',null,l));facts.append(d)});
   const meta=el('div','cv-meta');if(S.assessed_at)meta.append(el('span',null,T('cover_assessed',{t:S.assessed_at})));meta.append(el('span',null,T('cv_scope',{agents})));
-  b.append(el('div','cv-top','AI PILOT RATING · THINK INTENSITY × AI PROFICIENCY'),el('h1','cv-h1',I.meta.title),el('p','cv-head',head),el('p','cv-lead',L.cover_lead),facts,meta)}
+  b.append(el('div','cv-top','AI PILOT EVAL · THINK INTENSITY × AI PROFICIENCY'),el('h1','cv-h1',I.meta.title),el('p','cv-head',head),el('p','cv-lead',L.cover_lead),facts,meta)}
 
 /* index: filled after pagination */
 const idxBody=slide({kick:L.idx_kick,title:T('idx_title',{n:PK.length}),sub:L.idx_sub});

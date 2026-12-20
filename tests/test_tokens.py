@@ -9,7 +9,7 @@ from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
 REPO = Path(__file__).resolve().parent.parent
-SCRIPTS = REPO / 'skills' / 'ai-pilot-rating' / 'scripts'
+SCRIPTS = REPO / 'skills' / 'ai-pilot-eval' / 'scripts'
 
 
 def load_mod(name, filename):
