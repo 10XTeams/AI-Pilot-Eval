@@ -40,8 +40,12 @@ ATT = {'T1': '求真', 'T2': '开放', 'T3': '好奇', 'T4': '独立', 'T5': '�
 # AI Proficiency (Y axis), docs/Y轴-AI熟练度.md section 7
 YD = ['Y1', 'Y2', 'Y3', 'Y4', 'Y5', 'Y6']
 YW = {'Y1': 15, 'Y2': 20, 'Y3': 15, 'Y4': 15, 'Y5': 15, 'Y6': 20}
-Y_RUBRIC_VERSION = 'Y0.9'   # bump with YMIX or the reference points, so old and new Y scores stay distinguishable
-YREFS_DATE = '2026-12'     # must match ymeasure.REFS['date']; older ymeasure.json files carry the old reference points
+Y_RUBRIC_VERSION = 'Y1.2'   # bump with YMIX or the reference points, so old and new Y scores stay distinguishable
+YREFS_DATE = '2026-12-20'     # must match ymeasure.REFS['date']; older ymeasure.json files carry the old reference points
+Y_MIDHIGH = {'Y5'}         # dimensions scored on medium/high-demand problems only (long runs: its measurement is too)
+YMIX3 = 0.5                # Y3 = 0.5 × behaviour + 0.5 × measured tool set-up and use (tool_measure)
+Y3_TRIGGER_FULL = 0.20     # share of medium/high problems that used a skill, MCP or subagent that earns the full trigger part
+Y3_MIN_PROBLEMS = 10       # fewer medium/high problems: the trigger part is left out
 YMIX = 0.3                 # Y4/Y5 = 0.3 × behaviour + 0.7 × measured (measured-first; behaviour only when the logs are too thin)
 Y_MIN_DIMS = 4             # fewer covered dimensions: no Y total
 Y5_MIN_EPISODES = 10
@@ -89,6 +93,8 @@ def perf_low(d):
 
 
 def yval(p, k):
+    if k in Y_MIDHIGH and p['demand']['level'] == '低':
+        return None
     v = ((p.get('y') or {}).get(k) or {}).get('v')
     return (v - 1) / 4 if isinstance(v, int) and not isinstance(v, bool) and 1 <= v <= 5 else None
 
@@ -123,7 +129,7 @@ def merge_measure(ms):
     if not ms:
         return None
     s = lambda k: sum(m.get(k) or 0 for m in ms)
-    am, sm = s('active_minutes'), s('streams_minutes')
+    am, sm, lm = s('active_minutes'), s('streams_minutes'), s('lines_minutes')
     ait, aip = s('ai_hours'), s('ai_hours_present')
     ith = sum((m.get('it') or {}).get('sum_h') or 0 for m in ms)
     big = max(ms, key=lambda m: m.get('active_minutes') or 0)
@@ -133,6 +139,7 @@ def merge_measure(ms):
     return {'sessions': s('sessions'), 'subagent_runs': s('subagent_runs'), 'present_hours': round(s('present_hours'), 1),
             'active_minutes': am, 'fo_obs': round(s('active_sum') / am, 3) if am else None,
             'streams': round(s('streams_sum') / sm, 3) if sm else None,
+            'lines': round(s('lines_sum') / lm, 3) if lm else None,
             'concurrency': big.get('concurrency'), 'idle_share': big.get('idle_share'),
             'ai_hours': round(ait, 1), 'ai_hours_present': round(aip, 1),
             'away_share': round(1 - aip / ait, 3) if ait else None,
@@ -162,7 +169,68 @@ def at_dist(turns, tmap, level):
                         for a, b in zip(lo, hi)]}
 
 
-def y_summary(problems, tmap, ym, wb, x_total):
+def tool_use(manifest_paths):
+    """Per instruction (tid): did it use a skill, an MCP server, a subagent? Read from the project files next to each
+    manifest (the `y.tools`, `skills` and `actions` the extractors keep)."""
+    out = {}
+    for mp in manifest_paths:
+        mp = Path(mp)
+        m = json.loads(mp.read_text())
+        for p in (m.get('projects') or {}).values():
+            f = mp.parent / p['file']
+            if not f.exists():
+                continue
+            for t in json.loads(f.read_text()).get('turns') or []:
+                tools = (t.get('y') or {}).get('tools') or {}
+                acts = t.get('actions') or []
+                out[t['tid']] = (bool(t.get('skills')) or 'Skill' in tools,
+                                 any(k.startswith('mcp:') for k in tools),
+                                 'Agent' in tools or 'Task' in tools or any(str(a).startswith('subagent:') for a in acts))
+    return out
+
+
+def tool_measure(problems, tmap, uses, wb):
+    """Measured part of Y3: half set-up (skills, subagents and MCP servers configured; share of projects with an
+    instruction file such as CLAUDE.md / AGENTS.md), half use (share of medium/high problems where a skill, MCP server
+    or subagent was used; Y3_TRIGGER_FULL or more earns all of it). None when neither can be judged."""
+    setup = None
+    if wb:
+        u, P = wb.get('user') or {}, wb.get('projects') or {}
+        plug = u.get('plugins') or []
+        n_sk = len(u.get('skills') or []) + sum(len(x.get('skills') or []) for x in P.values()) + sum(x.get('skills') or 0 for x in plug)
+        n_ag = len(u.get('agents') or []) + sum(len(x.get('agents') or []) for x in P.values()) + sum(x.get('agents') or 0 for x in plug)
+        n_mcp = len(set(u.get('mcp_servers') or []) | {s for x in P.values() for s in (x.get('mcp_servers') or [])}) + sum(x.get('mcp') or 0 for x in plug)
+        with_rules = sorted(k for k, x in P.items() if x.get('instruction_files'))
+        rules = len(with_rules) / len(P) if P else None
+        parts = [1.0 if n_sk else 0.0, 1.0 if n_ag else 0.0, 1.0 if n_mcp else 0.0] + ([rules] if rules is not None else [])
+        rule_names = sorted({Path(str(f.get('path') if isinstance(f, dict) else f)).name for x in P.values()
+                             for f in (x.get('instruction_files') or [])} - {''})
+        setup = {'skills': n_sk, 'agents': n_ag, 'mcp': n_mcp, 'projects': len(P), 'with_rules': len(with_rules), 'rule_names': rule_names,
+                 'without_rules': sorted(k for k in P if k not in with_rules), 'rules_share': None if rules is None else round(rules, 3),
+                 'score': round(sum(parts) / len(parts), 3)}
+    base = [p for p in problems if p['demand']['level'] in ('中', '高')]
+    by_pid = defaultdict(lambda: [False, False, False])
+    for tid, pids in tmap.items():
+        f = uses.get(tid)
+        if not f:
+            continue
+        for pid in pids:
+            by_pid[pid] = [a or b for a, b in zip(by_pid[pid], f)]
+    trig = None
+    if uses and len(base) >= Y3_MIN_PROBLEMS:
+        hit = [p for p in base if any(by_pid[p['id']])]
+        share = len(hit) / len(base)
+        trig = {'base': len(base), 'used': len(hit), 'share': round(share, 3),
+                'skill': sum(by_pid[p['id']][0] for p in base), 'mcp': sum(by_pid[p['id']][1] for p in base),
+                'agent': sum(by_pid[p['id']][2] for p in base), 'full_at': Y3_TRIGGER_FULL,
+                'score': round(clip(share / Y3_TRIGGER_FULL), 3)}
+    xs = [x['score'] for x in (setup, trig) if x]
+    if not xs:
+        return None
+    return {'setup': setup, 'trigger': trig, 'score': round(sum(xs) / len(xs), 3)}
+
+
+def y_summary(problems, tmap, ym, wb, x_total, uses=None):
     yp = [p for p in problems if p.get('y')]
     if not yp:
         return None
@@ -173,21 +241,26 @@ def y_summary(problems, tmap, ym, wb, x_total):
     level = {p['id']: p['demand']['level'] for p in problems}
     m4 = m5 = p90 = None; n5 = 0
     if ym:
-        if ym.get('fo_obs') and (ym.get('active_minutes') or 0) >= Y4_MIN_MINUTES:
-            m4 = round(clip(log2(max(ym['fo_obs'], 1)) / log2(refs['c_ref'])), 3)
+        # parallel lines: sessions and subagents running at the same time (ymeasure.py); older files have only fo_obs
+        par = ym.get('lines') or ym.get('fo_obs')
+        if par and (ym.get('active_minutes') or 0) >= Y4_MIN_MINUTES:
+            m4 = round(clip(log2(max(par, 1)) / log2(refs['c_ref'])), 3)
         ats = [v[0] for tid, v in (ym.get('turns') or {}).items()
                if not v[1] and any(level.get(pid) in ('中', '高') for pid in tmap.get(tid, []))]
         n5 = len(ats)
         if n5 >= Y5_MIN_EPISODES:
             p90 = pct(ats, .9)
             m5 = round(clip(log(max(p90, 1) / refs['at_lo_s']) / log(refs['at_hi_s'] / refs['at_lo_s'])), 3)
+    tm3 = tool_measure(problems, tmap, uses or {}, wb)
+    m3 = tm3['score'] if tm3 else None
     dims = {}
     for k in YD:
         b, n = d[k]['behavior'], d[k]['n']
-        m = {'Y4': m4, 'Y5': m5}.get(k)
+        m = {'Y3': m3, 'Y4': m4, 'Y5': m5}.get(k)
+        mix = YMIX3 if k == 'Y3' else YMIX
         counted = b is not None and n >= MIN_N
-        sc = (YMIX * b + (1 - YMIX) * m if m is not None else b) if counted else None
-        dims[k] = {'score': None if sc is None else round(sc, 3), 'behavior': b, 'mean': d[k]['mean'], 'n': n,
+        sc = (mix * b + (1 - mix) * m if m is not None else b) if counted else None
+        dims[k] = {'score': None if sc is None else round(sc, 3), 'behavior': b, 'mean': d[k]['mean'], 'n': n, 'mix': mix,
                    'measured': m, 'weight': YW[k], 'counted': counted}
     cov = [k for k in YD if dims[k]['counted']]
     wsum = sum(YW[k] for k in cov)
@@ -230,7 +303,7 @@ def y_summary(problems, tmap, ym, wb, x_total):
         meas = {k: v for k, v in ym.items() if k != 'turns'} | {'y5_p90_s': None if p90 is None else round(p90),
                                                                'y5_episodes': n5, 'y4': m4, 'y5': m5,
                                                                'at_dist': at_dist(ym.get('turns') or {}, tmap, level)}
-    return {'dims': dims, 'total': total, 'total_max': 100, 'level': lv, 'covered': len(cov), 'mix': YMIX,
+    return {'dims': dims, 'total': total, 'total_max': 100, 'level': lv, 'covered': len(cov), 'mix': YMIX, 'tools': tm3,
             'scoring': Y_RUBRIC_VERSION, 'refs_date': refs.get('date'), 'refs_stale': refs_stale,
             'gates': {'y4_min_minutes': Y4_MIN_MINUTES, 'y5_min_episodes': Y5_MIN_EPISODES},
             'min_dims': Y_MIN_DIMS, 'weak': ranked[:2], 'strong': ranked[::-1][:2],
@@ -295,14 +368,19 @@ def token_summary(manifest_paths, tmap, problems):
         agents[r[1]]['tokens'] += tot(r); agents[r[1]]['calls'] += r[9]; agents[r[1]]['models'][r[4]] += tot(r)
     M = sorted(models.values(), key=lambda x: -x['tokens'])
     for x in M:
-        x['share'] = round(x['tokens'] / T['tokens'], 4)
+        x['share'] = round(x['tokens'] / T['tokens'], 6)
         x['agents'] = sorted(x['agents'])
     # every day of the period, zero days included, so the chart shows the gaps
     days = defaultdict(Counter)
     for r in rows:
         days[r[3]][r[4]] += tot(r)
-    # the period's days, zero days included so the chart shows the gaps; never past today (the period ends in UTC)
-    lo = min([d for d in span if d] + list(days))
+    # the period's days, zero days included so the chart shows the gaps; never past today (the period ends in UTC).
+    # A long period (e.g. a year) whose logs only reach back a few weeks starts at the first day with use instead,
+    # so the chart is not mostly empty
+    first = min(days)
+    lo = min([d for d in span if d] + [first])
+    if (datetime.fromisoformat(first) - datetime.fromisoformat(lo)).days > 14:
+        lo = first
     hi = min(max([d for d in span if d] + list(days)), max(datetime.now().date().isoformat(), max(days)))
     D, d = [], datetime.fromisoformat(lo).date()
     while d.isoformat() <= hi:
@@ -343,7 +421,7 @@ def token_summary(manifest_paths, tmap, problems):
         proj[r[2]] += tot(r)
     A = sorted(agents.values(), key=lambda a: -a['tokens'])
     for a in A:
-        a['share'] = round(a['tokens'] / T['tokens'], 4)
+        a['share'] = round(a['tokens'] / T['tokens'], 6)
         a['models'] = [k for k, _ in a['models'].most_common()]
     return {'totals': T, 'models': M, 'days': D, 'agents': A, 'levels': levels, 'top_problems': top,
             'projects': [{'project': k, 'tokens': v, 'share': round(v / T['tokens'], 4)} for k, v in proj.most_common(10)],
@@ -537,12 +615,12 @@ def main():
         summary['agreement'] = agreement(problems, json.loads(Path(a.rerate).read_text())['problems'])
     ym = merge_measure([json.loads(Path(f).read_text()) for f in a.ymeasure])
     wb = json.loads(Path(a.workbench).read_text()) if a.workbench else None
-    ys = y_summary(problems, tmap, ym, wb, total)
+    ys = y_summary(problems, tmap, ym, wb, total, tool_use(a.manifest))
     if ys:
         summary['y'] = ys
         old = sorted(v for v in meta['y_rubric'] if v != Y_RUBRIC_VERSION)
         if old:
-            print(f"  note: results were rated under {'/'.join(old)}; Y4/Y5 are now computed with the {Y_RUBRIC_VERSION} "
+            print(f"  note: results were rated under {'/'.join(old)}; Y4/Y5 are now computed with the {Y_RUBRIC_VERSION} scoring "
                   f"mix ({YMIX} behaviour + {round(1 - YMIX, 1)} measured)")
         if ys['refs_stale']:
             summary['comparable'] = False

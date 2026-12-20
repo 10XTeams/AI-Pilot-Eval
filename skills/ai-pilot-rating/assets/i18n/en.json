@@ -126,6 +126,20 @@
   "理解": "asked why and restated the trade-offs",
   "担当与标准": "captured conclusions in docs or the backlog"
  },
+ "habit_good": {
+  "意图清晰": "Before work starts, you usually state the goal and the key constraints",
+  "独立判断": "On key decisions you often state your own view first, then have AI compare",
+  "验证": "You ask for results to be checked, and at times for an adversarial review",
+  "理解": "You ask why AI made its trade-offs before moving on",
+  "担当与标准": "Before irreversible or outward-facing steps you check first and record the conclusion"
+ },
+ "habit_bad": {
+  "意图清晰": "You often give only the goal, without constraints or acceptance criteria",
+  "独立判断": "On key decisions you often take AI's plan without stating your own leaning",
+  "验证": "AI's results are often committed or used without your check",
+  "理解": "You often move on without asking about the trade-offs AI reports afterwards",
+  "担当与标准": "Before commits or outward-facing steps you often skip checking the scope, and conclusions are not recorded"
+ },
  "feat": {
   "不确定性": [
    "Uncertainty",
@@ -473,15 +487,15 @@
   "ch_y_title": "AI proficiency {t} ({lv}): strongest in {s}, weakest in {w}",
   "ch_y_sub": "This chapter looks at whether the tools were used well and fully. Shortfalls here slow the work, raise its cost and limit what you can take on; the quality of decisions is judged on the other axis. Each problem is first checked for an opportunity to use the skill; without one it is not scored.",
   "y_b1_k": "How it is scored",
-  "y_b1": "Each problem gets 1–5, weighted by difficulty (low 1, medium 2, high 3); parallel work and long runs also take in a part measured from the logs (behaviour 30%, measured 70%: the measurement leads).",
+  "y_b1": "Each problem gets 1–5, weighted by difficulty (low 1, medium 2, high 3); tools, parallel work and long runs also take in a measured part: tools at behaviour 50% and measured 50%, parallel work and long runs at behaviour 30% and measured 70%.",
   "y_b2_k": "Relation to think intensity",
   "y_b2": "The axes are separate: verifying, understanding and gatekeeping count under think intensity and are not scored again here.",
   "y_mean": "{m} (n{n})",
   "y_cov_note": "{c} of 6 dimensions covered; a dimension with no opportunity or fewer than 3 problems is not scored and its weight goes to the others; with fewer than {m} there is no total.",
-  "m_fo": "Sessions working at the same time (mean)",
+  "m_fo": "Parallel lines working at once (mean, concurrent subagents included)",
   "m_fo_ref": "1 → 0%, {c} → 100%",
   "m_few": "not enough data",
-  "m_streams": "Parallel lines incl. subagents (mean)",
+  "m_streams": "Sessions working at once (mean, subagents excluded)",
   "m_at": "AI working on its own after an instruction (P90)",
   "m_at_ref": "{lo} → 0%, {hi} → 100%",
   "m_away": "AI work done while you were away",
@@ -497,7 +511,7 @@
    "Enough data?",
    "Measured score"
   ],
-  "m_note": "Concurrency is sampled per minute while you were at the computer and at least one session was working; run length counts only uncorrected instructions in medium- and high-demand problems.",
+  "m_note": "Parallel work is sampled per minute while you were at the computer and at least one line was working; each session counts the larger of \"main thread working\" and \"subagents running at that moment\", so several subagents running together in one conversation count as several lines. Run length counts only uncorrected instructions in medium- and high-demand problems.",
   "q_x": "Think intensity →",
   "q_y": "AI proficiency →",
   "cross_line": "Of the {n} problems scoring high on parallel work or long runs (4–5), {s} were verified by you or a workflow and {N} were checked by no one; across all medium- and high-demand problems the share is {b}.",
@@ -516,15 +530,15 @@
    ],
    [
     "Behaviour",
-    "1–5 mapped to 0–100%, averaged with difficulty weights (low 1, medium 2, high 3)"
+    "1–5 mapped to 0–100%, averaged with difficulty weights (low 1, medium 2, high 3); long runs count medium- and high-demand problems only"
    ],
    [
     "Measured",
-    "Parallel: sessions working at once, 1 = 0% and 4 = 100% (log); long runs: P90 of uncorrected run length in medium/high problems, 45 s = 0% and 1 h = 100% (log)"
+    "Parallel: parallel lines working at once (sessions and subagents running together in one conversation), 1 = 0% and 4 = 100% (log); long runs: P90 of uncorrected run length in medium/high problems, 45 s = 0% and 1 h = 100% (log)"
    ],
    [
     "Combined",
-    "Parallel and long runs = behaviour 30% + measured 70% (the measurement leads; behaviour only when the logs are too thin); the others are behaviour only"
+    "Tools = behaviour 50% + measured 50% (set-up and use); parallel and long runs = behaviour 30% + measured 70% (the measurement leads); behaviour only when the data is too thin; the others are behaviour only"
    ],
    [
     "Weights",
@@ -549,7 +563,7 @@
    "Mean: original / re-rated"
   ],
   "y_limits": [
-   "The measured reference points (45 s / 1 h / 4 concurrent) come from public data and are not yet calibrated on many users; faster or stronger models shift them.",
+   "The measured reference points (45 s / 1 h / 4 parallel lines) come from public data and are not yet calibrated on many users; faster or stronger models shift them.",
    "The workbench snapshot sees only local AI agent config folders on this machine and the rated projects' folders; whether team configuration is yours is estimated from commit history.",
    "Conversations left out do not count toward concurrency, so rating only some projects can understate it."
   ],
@@ -580,7 +594,7 @@
   "sec_y_detail": "AI proficiency: evidence per dimension",
   "sec_y_detail_sub": "First how each dimension goes step by step from the behaviour mean to points, then the best and worst evidence.",
   "sec_y_meas": "AI proficiency: measured data and the cross-axis check",
-  "sec_y_meas_sub": "The table holds only the two measures that are scored (parallel work and long runs) and how they are converted; the measures marked “For reference (not scored)” below and the cross-axis check are shown only.",
+  "sec_y_meas_sub": "The table holds only the measures that are scored and how they are converted; the measures marked “For reference (not scored)” and the cross-axis check are shown only.",
   "ex_y_cross": "Was the amplified output looked at",
   "sec_refs": "References",
   "refs_x_h": "Think intensity",
@@ -702,9 +716,9 @@
    "③ Mix with measured",
    "④ Dimension score",
    "⑤ × Weight",
-   "⑥ = Points"
+   "⑥ = Points / max"
   ],
-  "yc_legend": "How to read it: ① each problem gets 1–5 on each dimension; the difficulty-weighted average (low 1, medium 2, high 3) is the behaviour mean, n is the number of problems rated. ② Behaviour score = (mean − 1) ÷ 4: 1 is 0%, 5 is 100%, and only 3 is half. ③ Only parallel work and long runs also take in the log measurement: behaviour × {wb} + measured × {wm}; with too little log data, behaviour only (see {sec} for the measurement). ④ For the other dimensions the dimension score is the behaviour score. ⑤ Dimension score times weight ⑥ gives the points; the points add up to the total (out of 100). A dimension with fewer than {min} problems is not scored.",
+  "yc_legend": "How to read it: ① each problem gets 1–5 on each dimension; the difficulty-weighted average (low 1, medium 2, high 3) is the behaviour mean, n is the number of problems rated. ② Behaviour score = (mean − 1) ÷ 4: 1 is 0%, 5 is 100%, and only 3 is half. ③ Tools, parallel work and long runs also take in a measurement: tools at behaviour 50% + measured 50% (set-up and use), parallel work and long runs at behaviour × {wb} + measured × {wm}; with too little data, behaviour only (see {sec} for the measurements). ④ For the other dimensions the dimension score is the behaviour score. ⑤ Dimension score times weight ⑥ gives the points; the points add up to the total (out of 100). A dimension with fewer than {min} problems is not scored.",
   "yc_only_b": "behaviour only",
   "yc_mix": "behaviour {b} × {wb} + measured {m} × {wm}",
   "yc_no_meas": "not enough log data, behaviour only",
@@ -734,7 +748,7 @@
    ],
    [
     "Parallel",
-    "Measured score = log2(mean sessions working at once) ÷ log2({c}), clipped to 0–100%: one at a time → 0%, {c} or more → 100%; again each doubling adds {step4}."
+    "Measured score = log2(mean parallel lines working at once) ÷ log2({c}), clipped to 0–100%: one line at a time → 0%, {c} or more → 100%; again each doubling adds {step4}. Parallel lines include subagents running at the same time within one conversation."
    ],
    [
     "Where the points come from",
@@ -753,13 +767,13 @@
   "m_ex_at_k": "Long runs",
   "m_ex_at": "Your P90 is {p}, {x} times {lo}; log({x}) ÷ log({r}) → measured score {s}.",
   "m_ex_fo_k": "Parallel",
-  "m_ex_fo": "On average {f} sessions were working at once; log2({f}) ÷ log2({c}) → measured score {s}.",
+  "m_ex_fo": "On average {f} parallel lines were working at once (sessions and concurrent subagents); log2({f}) ÷ log2({c}) → measured score {s}.",
   "m_ex_clip": " (out of range, clipped to 0–100%)",
   "m_ex_mix": "Mixed in: behaviour {b} × {wb} + measured {m} × {wm} = dimension score {s}.",
   "m_ex_few": "{why}.",
   "ref_tag": "For reference (not scored)",
   "ex_y_ref": "Other log measures",
-  "m_streams_d": "Mean parallel lines when subagents count as lines too. The AI starts subagents itself and you do not tend them, so they stay out of the parallel score.",
+  "m_streams_d": "The mean when only sessions count (the Y0.9 basis), shown for comparison: the gap to the parallel lines above is the parallel work from subagents running together in one conversation.",
   "m_away_d": "This AI work ran with nobody watching, so verification and gatekeeping have to catch its problems. It indicates risk and is excluded from proficiency.",
   "m_queue_d": "How long finished sessions waited for you. If it grows clearly, you have more lines open than you can tend.",
   "m_present_d": "Time at the computer and total AI working time, to give the other numbers a sense of scale.",
@@ -983,7 +997,7 @@
   "sl_act_title": "{n} items need attention first, starting with \"{w}\"",
   "sl_act_title_none": "Current habits can be kept; the next step is to apply them to more tasks",
   "sl_yc_title": "AI proficiency {t} is a weighted sum of six dimensions; {w} loses the most points ({l})",
-  "sl_yc_sub": "Read left to right: the behaviour mean becomes a behaviour score, parallel work and long runs add the log measurement, and each score is weighted.",
+  "sl_yc_sub": "Read left to right: the behaviour mean becomes a behaviour score, tools, parallel work and long runs add their measurements, and each score is weighted.",
   "sl_yev_title": "{s} has the strongest evidence; {w} has the most room to grow",
   "sl_yev_sub": "Each dimension shows its highest- and lowest-rated problem with the reason, for checking.",
   "sl_wt_title": "{w} problems are the most common ({n}, {p}); sample sizes differ widely by work type",
@@ -1073,7 +1087,53 @@
    "State"
   ],
   "ex_basis": "How each state is decided",
-  "ex_tk_lvlmix": "Model mix by task type"
+  "ex_tk_lvlmix": "Model mix by task type",
+  "sl_exec_title_b": "{b} ({g})",
+  "sl_exec_title_b2": "{b}",
+  "sl_exec_sub_b": "Left: what you do well. Middle: what to change. Each comes with a real problem as evidence; on the right, the advice that follows.",
+  "ex_good_h": "WHAT YOU DO WELL",
+  "ex_bad_h": "WHAT TO CHANGE",
+  "ex_adv_h": "ADVICE, IN PRIORITY ORDER",
+  "adv_note": "Advice for the habits in the middle column, most important first. The left column is what already works; keep doing it.",
+  "adv_where": "Applies to: {w}",
+  "bh_good_n": "Done in {n} of {m} medium- and high-demand problems.",
+  "bh_bad_n": "Missing in {n} of {m} medium- and high-demand problems.",
+  "bh_eg_t": "Example: {t}",
+  "bh_y_good": "{d}: you already have a reusable way of working",
+  "bh_y_bad": "{d}: clear room to improve how you work",
+  "bh_att_good": "{a} is your strongest thinking disposition",
+  "bh_att_bad": "{a} is the disposition to strengthen most",
+  "ov_dist_k": "Distance from the 50-point lines: ",
+  "ov_dist_near": "{a} is closer to its line, so it is the axis to watch to stay in this quadrant.",
+  "ov_others": "THE OTHER THREE QUADRANTS",
+  "sl_ytool_title": "{u} of medium- and high-demand problems used a skill, MCP server or subagent; tool set-up scores {c}",
+  "sl_ytool_title_one": "Tool set-up and actual use make up the measured part of tools and extensions",
+  "sl_ytool_sub": "Half of the measured part is set-up (skills, subagents and MCP servers configured; instruction files by project), half is actual use: medium- and high-demand problems only, with {f} or more earning the full part.",
+  "ex_ytool_setup": "Tool set-up",
+  "ex_ytool_trig": "Actual use (medium- and high-demand problems)",
+  "th_ytool": [
+   "Item",
+   "Count",
+   "Result"
+  ],
+  "ytool_skill": "Skills",
+  "ytool_agent": "Subagents",
+  "ytool_mcp": "MCP servers",
+  "ytool_rules": "Instruction files ({f})",
+  "ytool_any": "Any of them",
+  "ytool_on": "configured",
+  "ytool_off": "not configured",
+  "ytool_rules_v": "{a} of {b} projects",
+  "ytool_setup_sum": "Set-up score (mean of four)",
+  "ytool_setup_note": "Skills, subagents and MCP servers count user-level, project-level and installed-plugin ones; any at all earns the item. Instruction files count the share of projects that have one.",
+  "ytool_missing": "{n} projects without an instruction file: {list}",
+  "ytool_trig_note": "Base: {b} medium- and high-demand problems (low-demand ones excluded); a problem counts when any of its instructions used one. {f} or more earns the full part, less is pro rata. Subagents include those the AI started itself.",
+  "ytool_calc_h": "HOW IT COMBINES",
+  "ytool_calc_m": "Measured",
+  "ytool_calc_m_v": "set-up {c} × 50% + use {t} × 50% = {m}",
+  "ytool_calc_y": "Tools and extensions",
+  "ytool_calc_y_v": "behaviour {b} × 50% + measured {m} × 50% = {s}, {p} points (weight 15%)",
+  "y_of_max": "max {m} · weight {w}"
  },
  "verdict_short": {
   "U": "✓",

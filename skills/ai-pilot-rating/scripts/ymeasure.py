@@ -4,8 +4,12 @@ the user selected. Run after select.py.
 
 Uses the fan-out model of Olsen & Wood (CHI 2004), see docs/Y轴-AI熟练度.md 7.6:
   presence   human actions (any selected session) chained with gaps <= PRESENCE_GAP
-  FO_obs     sessions with AI activity, sampled per minute while present, averaged over the minutes
-             with at least one active session (scored); with subagents as their own streams (shown)
+  lines      parallel lines of AI work, sampled per minute while present (scored): each session counts
+             max(1 if its main thread is working, number of its subagents running at that moment), so
+             several subagents running at once in one conversation are parallel work, while a single
+             foreground subagent the main thread waits on is still one line
+  FO_obs     sessions with AI activity, sampled per minute while present (shown); with every subagent
+             and the main thread as separate streams (shown)
   IT         per human action: t - max(previous human action anywhere, moment this session became
              ready); gaps > IT_CAP are breaks; while the AI is still busy, from the previous action
   FO_pred    (AI work while present + IT) / IT — diagnostic only, too sensitive to thresholds
@@ -25,9 +29,10 @@ from pathlib import Path
 IT_CAP = 600
 PRESENCE_GAP = 900
 # at_lo_s 45 s = population median turn (Anthropic 2026-02); at_hi_s 1 h is set above the published P99.9 (~45 min)
-# to leave headroom as models run longer; c_ref 4 from Jellyfish. 'date' names the reference set (bump it when any value changes).
+# to leave headroom as models run longer; c_ref 4 from Jellyfish, applied to parallel lines (sessions and concurrent
+# subagents) since 2026-12-20. 'date' names the reference set (bump it when any value changes).
 REFS = {'at_lo_s': 45, 'at_hi_s': 3600, 'c_ref': 4, 'source': 'Anthropic, Measuring AI agent autonomy in practice (2026-02); '
-        'Jellyfish, Measuring AI Agent Concurrency', 'date': '2026-12'}
+        'Jellyfish, Measuring AI Agent Concurrency', 'date': '2026-12-20'}
 
 
 def measure(iv, lo, hi):
@@ -115,18 +120,21 @@ def main():
         if any(e['ready'] < t < e['next'] and k != e['k'] for t, k, _ in acts):
             qw.append(e['next'] - e['ready'])
 
-    samples, streams, dist = [], [], defaultdict(int)
+    samples, streams, lines, dist = [], [], [], defaultdict(int)
     for w0, w1 in windows:
         m = w0
         while m <= w1:
             n = sum(1 for r in S.values() if active(r['act'], m))
             s = sum(1 for r in S.values() if active(r['main'], m)) + \
                 sum(1 for r in S.values() for x in r['subs'] if active(x, m))
-            samples.append(n); streams.append(s); dist[min(n, 4)] += 1
+            ln = sum(max(1 if active(r['main'], m) else 0, sum(1 for x in r['subs'] if active(x, m)))
+                     for r in S.values())
+            samples.append(n); streams.append(s); lines.append(ln); dist[min(ln, 4)] += 1
             m += 60
     P = len(samples)
     act_min = [x for x in samples if x > 0]
     str_min = [x for x in streams if x > 0]
+    line_min = [x for x in lines if x > 0]
     at_total = sum(measure(r['act'], -1e18, 1e18) for r in S.values())
     at_present = sum(measure(r['act'], w0, w1) for r in S.values() for w0, w1 in win_iv)
     sum_it = sum(its)
@@ -158,6 +166,8 @@ def main():
         'fo_obs': round(sum(act_min) / len(act_min), 3) if act_min else None,
         'streams': round(sum(str_min) / len(str_min), 3) if str_min else None,
         'streams_minutes': len(str_min), 'streams_sum': sum(str_min),
+        'lines': round(sum(line_min) / len(line_min), 3) if line_min else None,
+        'lines_minutes': len(line_min), 'lines_sum': sum(line_min),
         'idle_share': round(1 - len(act_min) / P, 3) if P else None,
         'concurrency': {('4+' if k == 4 else str(k)): round(v / P, 3) for k, v in sorted(dist.items())} if P else {},
         'ai_hours': round(at_total / 3600, 1), 'ai_hours_present': round(at_present / 3600, 1),

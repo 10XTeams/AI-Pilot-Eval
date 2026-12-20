@@ -209,6 +209,18 @@ def project(cwd, me):
     }
 
 
+def _plugin_parts(entries):
+    """What an installed plugin brings: counts of its skills, subagents and MCP servers (latest install)."""
+    rows = entries if isinstance(entries, list) else [entries]
+    path = next((Path(r['installPath']) for r in reversed(rows) if isinstance(r, dict) and r.get('installPath')), None)
+    if not path or not path.is_dir():
+        return {'skills': 0, 'agents': 0, 'mcp': 0}
+    mcp = (load_json(path / '.mcp.json') or {}).get('mcpServers') or \
+        (load_json(path / '.claude-plugin' / 'plugin.json') or {}).get('mcpServers') or {}
+    return {'skills': len(list(path.glob('skills/*/SKILL.md'))), 'agents': len(list(path.glob('agents/*.md'))),
+            'mcp': len(mcp) if isinstance(mcp, dict) else 0}
+
+
 def _collect_user_workbench(home, claude_dir, active_labels):
     """Collect user-level workbench assets across all active & shared local agent homes."""
     H_claude = Path(claude_dir)
@@ -269,7 +281,8 @@ def _collect_user_workbench(home, claude_dir, active_labels):
     )
     inst = (load_json(H_claude / 'plugins' / 'installed_plugins.json') or {}).get('plugins') or {}
     plugins = [
-        {'name': k.split('@')[0], 'marketplace': k.split('@')[-1], 'local': k.split('@')[-1] in local_mk}
+        {'name': k.split('@')[0], 'marketplace': k.split('@')[-1], 'local': k.split('@')[-1] in local_mk,
+         **_plugin_parts(inst[k])}
         for k in sorted(inst)
     ]
 

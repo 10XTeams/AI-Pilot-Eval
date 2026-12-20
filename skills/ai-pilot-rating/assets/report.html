@@ -12,6 +12,7 @@
   --paper:#ffffff; --bg:#dde2e8; --ink:#111c2a; --sub:#465263; --muted:#808a98;
   --rule:#e1e4e9; --rule-mid:#c9ced6; --ink-rule:#111c2a; --tint:#f5f6f8;
   --navy:#0a2540; --navy-2:#1b4b84; --navy-3:#7c9bc4; --navy-4:#e2e9f3;
+  --xcol:#1b5fae; --ycol:#1e7d55;
   --good:#2b7353; --good-soft:#e5f1eb; --warn:#a86400; --warn-soft:#fbf1df; --bad:#a3352a; --bad-soft:#f7e3e0;
   --f-serif:"Noto Serif SC","Source Han Serif SC","Songti SC","STSong",Georgia,serif;
   --f-sans:"PingFang SC","Hiragino Sans GB","Noto Sans SC","Microsoft YaHei",system-ui,sans-serif;
@@ -118,6 +119,7 @@ td small{font-size:10px;color:var(--muted);margin-left:3px;font-family:var(--f-n
 .lo{color:var(--bad);font-weight:700} .hi{color:var(--good);font-weight:700} .weak{color:var(--muted)}
 .fixed table{table-layout:fixed}
 .compact td{padding:4px 8px}.compact th{padding-bottom:4px}
+.dense td{padding:2px 6px;font-size:11px;line-height:1.45}.dense th{padding-bottom:3px}
 .mixbar{display:flex;height:14px;gap:2px}.mixbar i{display:block;height:100%}
 .mixrows{display:grid;gap:7px}.mixrows>div{display:grid;grid-template-columns:150px minmax(0,1fr);gap:12px;align-items:center;font-size:12px}
 
@@ -135,11 +137,15 @@ td small{font-size:10px;color:var(--muted);margin-left:3px;font-family:var(--f-n
 .st.N{color:var(--bad);background:var(--bad-soft)} .st.NA{color:var(--muted);background:var(--tint)}
 
 /* overview: quadrant */
-.ovq{display:grid;grid-template-columns:420px minmax(0,1fr);gap:36px;align-items:start}
-.quadsvg{width:420px;height:auto;display:block}
+.ovq{display:grid;grid-template-columns:380px minmax(0,1fr);gap:20px 40px;align-items:start}
+.quadsvg{width:380px;height:auto;display:block}
+.ovq .quads{grid-column:1/-1}
 .ov-r{display:grid;gap:12px;align-content:start}
 .sc2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:22px}
 .scb{display:grid;gap:4px;border-top:3px solid var(--navy);padding-top:8px;align-content:start}
+.scb.x{border-top-color:var(--xcol)}.scb.y{border-top-color:var(--ycol)}
+.scb.x .k,.scb.x .big{color:var(--xcol)}.scb.y .k,.scb.y .big{color:var(--ycol)}
+.ovd{font-size:12px;color:var(--sub);border-top:1px solid var(--rule);padding-top:8px}.ovd b.x{color:var(--xcol)}.ovd b.y{color:var(--ycol)}
 .scb .k,.myq .k,.rail .k,.rail .k2{font-size:11px;letter-spacing:.14em;color:var(--navy-2);font-weight:700;font-family:var(--f-num)}
 .scb .big{font-family:var(--f-num);font-size:52px;line-height:1;font-weight:500;color:var(--navy);letter-spacing:-.02em}
 .scb .big small{font-size:14px;color:var(--muted);font-weight:400;letter-spacing:0;margin-left:4px}
@@ -148,7 +154,8 @@ td small{font-size:10px;color:var(--muted);margin-left:3px;font-family:var(--f-n
 .myq{background:var(--navy-4);border-left:3px solid var(--navy);padding:9px 14px;display:grid;gap:2px}
 .myq h3{font-family:var(--f-serif);font-size:19px;color:var(--navy)}
 .myq p{font-size:12.5px}
-.quads{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.quads{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.quads-h{grid-column:1/-1;font-size:11px;letter-spacing:.12em;color:var(--muted);font-weight:700;margin-bottom:-10px}
 .qc{border-top:2px solid var(--rule-mid);padding:6px 10px 8px;display:grid;gap:2px;align-content:start;font-size:11.5px;background:var(--tint)}
 .qc .qh{display:flex;justify-content:space-between;align-items:center;gap:8px}
 .qc b{font-family:var(--f-serif);font-size:14px}
@@ -236,6 +243,7 @@ td small{font-size:10px;color:var(--muted);margin-left:3px;font-family:var(--f-n
 .ycalc .yc-mix{font-size:11.5px;color:var(--sub);font-family:var(--f-num)}
 .ycalc .yc-why{font-size:11.5px;color:var(--warn)}
 .ycalc .yc-pts{font-size:14px;color:var(--navy)}
+.ycalc .yc-pts small.ycmax{display:inline;font-size:11px;color:var(--muted);font-weight:400;margin-left:2px}
 .ycalc tr.yc-out td{color:var(--muted)}
 .ycalc tr.yc-sum td{border-top:1px solid var(--ink-rule);background:var(--tint)}
 .mtab td{vertical-align:middle}.yc-why{color:var(--warn)}
@@ -273,7 +281,7 @@ td small{font-size:10px;color:var(--muted);margin-left:3px;font-family:var(--f-n
 .advs{display:grid;grid-template-columns:repeat(var(--cols,2),minmax(0,1fr));gap:10px}
 .advice{display:grid;gap:3px;padding:9px 13px;background:var(--warn-soft);font-size:12px;align-content:start}
 .advice b{color:var(--warn);font-size:11.5px;letter-spacing:.04em}
-.cases{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;align-items:start}
+.cases{display:grid;grid-template-columns:repeat(var(--cols,3),minmax(0,1fr));gap:16px;align-items:start}
 .case{border-top:3px solid var(--navy);padding:8px 0 0;display:grid;gap:6px;min-width:0;align-content:start}
 .case.bad{border-top-color:var(--bad)}.case.good{border-top-color:var(--good)}
 .case h4{font-size:13.5px;line-height:1.5}
@@ -324,6 +332,22 @@ blockquote{margin:0;padding:2px 9px;border-left:2px solid var(--navy-3);color:va
 .lrow small{font-family:var(--f-num);color:var(--sub);text-align:right}
 .evbox{display:grid;gap:4px;padding:9px 14px;background:var(--tint);border-top:3px solid var(--good);font-size:12px}
 .evbox.bad{border-top-color:var(--bad)}.evbox .lbl{margin:0}.evbox b{font-size:12.5px}.evbox p{color:var(--sub)}
+.bhgrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px;align-items:start}
+.bhcol{display:grid;gap:9px;align-content:start;min-width:0}
+.bhh{font-size:11.5px;letter-spacing:.12em;font-weight:700;padding-bottom:5px;border-bottom:3px solid}
+.bhh.good{color:var(--good);border-color:var(--good)}.bhh.bad{color:var(--bad);border-color:var(--bad)}.bhh.adv{color:var(--navy-2);border-color:var(--navy-2)}
+.bh{display:grid;gap:4px;padding:9px 12px 10px;background:var(--tint);border-left:3px solid var(--good)}
+.bh.bad{border-left-color:var(--bad)}
+.bh h3{font-family:var(--f-serif);font-size:14px;line-height:1.45}
+.bh .cnt{font-size:11.5px;color:var(--sub)}
+.bh .eg{display:grid;gap:2px;font-size:11.5px;color:var(--sub);border-top:1px dashed var(--rule-mid);padding-top:5px;line-height:1.5}
+.bh .eg b{color:var(--ink);font-weight:700}
+.bh .eg blockquote{font-size:11px;padding:1px 7px}
+.advnote{font-size:11.5px;color:var(--sub);line-height:1.55}
+.advl{margin:0;padding-left:20px;display:grid;gap:8px}
+.advl li{display:grid;gap:1px;font-size:11.5px;color:var(--sub);line-height:1.55}
+.advl li::marker{font-family:var(--f-num);font-weight:700;color:var(--navy-2)}
+.advl b{font-size:13px;color:var(--ink)}.advl small{font-size:11px;color:var(--muted)}
 /* token use */
 .tkpis{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));border-top:1px solid var(--rule)}
 .tkpis>div{padding:8px 14px 2px 0;display:grid;gap:1px;align-content:start;min-width:0}
@@ -520,22 +544,29 @@ function ybars(){const w=el('div','ybars');YD.forEach(k=>{const d=Y.dims[k];cons
   const nm=el('div','nm');nm.append(el('b',null,`${k} ${yn(k)}`),el('small',null,d.counted?T('y_n',{n:d.n,m:d.mean==null?'—':d.mean.toFixed(1)}):(d.n?T('y_few',{n:d.n}):L.y_na)));
   const tr=el('div','track');if(d.score!=null){const i=el('i');i.style.width=(d.score*100).toFixed(0)+'%';if(Y.short.includes(k))i.className='short';tr.append(i)}
   if(d.measured!=null&&d.counted){const m=el('i','m');m.style.left=(d.measured*100).toFixed(0)+'%';m.title=L.y_measured_tick;tr.append(m)}
-  const p=el('div','pts2');p.append(txt(d.points==null?'—':f1(d.points)),el('small',null,T('y_of',{w:wp(d.counted?d.weight_adj:d.weight)})));
+  const p=el('div','pts2');p.append(txt(d.points==null?'—':f1(d.points)),el('small',null,T('y_of_max',{m:f1(d.counted?d.weight_adj:d.weight),w:wp(d.counted?d.weight_adj:d.weight)})));
   r.append(nm,tr,p);w.append(r)});return w}
 function quadSvg(){const svg=document.createElementNS(NS,'svg');svg.setAttribute('viewBox','0 0 400 392');svg.setAttribute('class','quadsvg');svg.setAttribute('role','img');
   const mk=(t,a,tx)=>{const e=document.createElementNS(NS,t);for(const k in a)e.setAttribute(k,a[k]);if(tx!=null)e.textContent=tx;svg.append(e);return e};
   const X0=48,Y0=8,Wd=340,Ht=340;
   QORD.forEach(q=>{const [c,r]=QPOS[q];const me=q===myQ;mk('rect',{x:X0+c*Wd/2,y:Y0+r*Ht/2,width:Wd/2,height:Ht/2,fill:me?'#e2e9f3':'#f7f8fa'});
-    mk('text',{x:X0+c*Wd/2+Wd/4,y:Y0+r*Ht/2+(r?Ht/2-14:24),'text-anchor':'middle','font-size':15,'font-weight':700,fill:me?'#0a2540':'#9aa3af'},I.quad[q])});
+    mk('text',{x:X0+c*Wd/2+Wd/4,y:Y0+r*Ht/2+(r?Ht/2-30:24),'text-anchor':'middle','font-size':15,'font-weight':700,fill:me?'#0a2540':'#9aa3af'},I.quad[q])});
   mk('rect',{x:X0,y:Y0,width:Wd,height:Ht,fill:'none',stroke:'#a9b1bc'});
   mk('line',{x1:X0+Wd/2,y1:Y0,x2:X0+Wd/2,y2:Y0+Ht,stroke:'#a9b1bc','stroke-dasharray':'4 3'});mk('line',{x1:X0,y1:Y0+Ht/2,x2:X0+Wd,y2:Y0+Ht/2,stroke:'#a9b1bc','stroke-dasharray':'4 3'});
-  [0,50,100].forEach(v=>{mk('text',{x:X0+Wd*v/100,y:Y0+Ht+15,'text-anchor':'middle','font-size':10.5,fill:'#808a98'},String(v));mk('text',{x:X0-6,y:Y0+Ht*(1-v/100)+4,'text-anchor':'end','font-size':10.5,fill:'#808a98'},String(v))});
-  mk('text',{x:X0+Wd/2,y:Y0+Ht+33,'text-anchor':'middle','font-size':12,'font-weight':700,fill:'#465263'},L.q_x);
-  mk('text',{x:14,y:Y0+Ht/2,'text-anchor':'middle','font-size':12,'font-weight':700,fill:'#465263',transform:`rotate(-90 14 ${Y0+Ht/2})`},L.q_y);
+  const XC='#1b5fae',YC='#1e7d55';
+  mk('line',{x1:X0,y1:Y0+Ht,x2:X0+Wd,y2:Y0+Ht,stroke:XC,'stroke-width':2});mk('line',{x1:X0,y1:Y0,x2:X0,y2:Y0+Ht,stroke:YC,'stroke-width':2});
+  [0,50,100].forEach(v=>{mk('text',{x:X0+Wd*v/100,y:Y0+Ht+15,'text-anchor':'middle','font-size':10.5,fill:XC},String(v));mk('text',{x:X0-6,y:Y0+Ht*(1-v/100)+4,'text-anchor':'end','font-size':10.5,fill:YC},String(v))});
+  mk('text',{x:X0+Wd/2,y:Y0+Ht+33,'text-anchor':'middle','font-size':12,'font-weight':700,fill:XC},L.q_x);
+  mk('text',{x:14,y:Y0+Ht/2,'text-anchor':'middle','font-size':12,'font-weight':700,fill:YC,transform:`rotate(-90 14 ${Y0+Ht/2})`},L.q_y);
   const cx=X0+Wd*Math.min(100,Math.max(0,S.total))/100,cy=Y0+Ht*(1-Math.min(100,Math.max(0,Y.total))/100);
-  mk('line',{x1:cx,y1:cy,x2:cx,y2:Y0+Ht,stroke:'#0a2540','stroke-width':.8,'stroke-dasharray':'2 3'});mk('line',{x1:X0,y1:cy,x2:cx,y2:cy,stroke:'#0a2540','stroke-width':.8,'stroke-dasharray':'2 3'});
+  mk('line',{x1:cx,y1:cy,x2:cx,y2:Y0+Ht,stroke:XC,'stroke-width':1.2,'stroke-dasharray':'3 3'});mk('line',{x1:X0,y1:cy,x2:cx,y2:cy,stroke:YC,'stroke-width':1.2,'stroke-dasharray':'3 3'});
+  /* the two scores sit on their own axes: blue on the x axis, green on the y axis */
+  mk('rect',{x:cx-22,y:Y0+Ht-20,width:44,height:17,rx:3,fill:XC});mk('text',{x:cx,y:Y0+Ht-7.5,'text-anchor':'middle','font-size':11.5,'font-weight':700,fill:'#fff'},f1(S.total));
+  mk('rect',{x:X0+3,y:cy-8.5,width:44,height:17,rx:3,fill:YC});mk('text',{x:X0+25,y:cy+4,'text-anchor':'middle','font-size':11.5,'font-weight':700,fill:'#fff'},f1(Y.total));
   mk('circle',{cx,cy,r:9,fill:'#0a2540',stroke:'#fff','stroke-width':2.5});
-  const right=cx<X0+Wd-110;mk('text',{x:right?cx+14:cx-14,y:cy+4,'text-anchor':right?'start':'end','font-size':13,'font-weight':700,fill:'#0a2540'},`${f1(S.total)} · ${f1(Y.total)}`);
+  const right=cx<X0+Wd-110,lab=mk('text',{x:right?cx+14:cx-14,y:cy-10,'text-anchor':right?'start':'end','font-size':13,'font-weight':700});
+  const t1=document.createElementNS(NS,'tspan');t1.setAttribute('fill',XC);t1.textContent=f1(S.total);const t2=document.createElementNS(NS,'tspan');t2.setAttribute('fill','#808a98');t2.textContent=' · ';
+  const t3=document.createElementNS(NS,'tspan');t3.setAttribute('fill',YC);t3.textContent=f1(Y.total);lab.append(t1,t2,t3);
   svg.setAttribute('aria-label',`${L.x_k} ${f1(S.total)}${I.meta.comma}${L.exec_y_k} ${f1(Y.total)}${I.meta.comma}${I.quad[myQ]}`);return svg}
 function pie(){const W=170,c=85,R=80,r=48,svg=document.createElementNS(NS,'svg');svg.setAttribute('viewBox',`0 0 ${W} ${W}`);svg.setAttribute('class','pie');svg.setAttribute('role','img');
   const tot=groups.reduce((a,g)=>a+g.n,0)||1;let a0=-Math.PI/2;
@@ -637,36 +668,48 @@ const idxBody=slide({kick:L.idx_kick,title:T('idx_title',{n:PK.length}),sub:L.id
 const xStatesLine=()=>groups.map(g=>`${gn(g.group)} ${f1(g.points)}/${f1(g.budget)}`).join(LS);
 if(myQ){const b=slide({part:'ov',sec:'q',secName:L.sec_q,title:T('sl_q_title',{q:I.quad[myQ],h:(I.quad_head||{})[myQ]||''}),sub:T('sl_q_sub',{x:f1(S.total),y:f1(Y.total)})});
   const r=el('div','ov-r'),sc2=el('div','sc2');
-  const blk=(k,v,h3,sm,key)=>{const d=el('div','scb'),big=el('div','big');big.append(txt(v==null?'—':f1(v)),el('small',null,'/ 100'));const h=el('h3',null,h3);if(sm)h.append(el('small',null,sm));d.append(el('div','k',k),big,h,jump(key));return d};
-  sc2.append(blk(L.x_k,S.total,weakest&&strongest&&weakest[0]!==strongest[0]?T('exec_radar_note',{w:dn(weakest[0]),ws:f1(weakest[1]),s:dn(strongest[0]),ss:f1(strongest[1])}):L.x_def,L.x_def,'x'),
-    blk(L.exec_y_k,Y.total,Y.level?`${Y.level} · ${I.y_level[Y.level]}`:L.y_no_total,Y.level?I.y_level_desc[Y.level]:'','y'));
+  const blk=(k,v,h3,sm,key,ax)=>{const d=el('div','scb '+ax),big=el('div','big');big.append(txt(v==null?'—':f1(v)),el('small',null,'/ 100'));const h=el('h3',null,h3);if(sm)h.append(el('small',null,sm));d.append(el('div','k',k),big,h,jump(key));return d};
+  sc2.append(blk(L.x_k,S.total,weakest&&strongest&&weakest[0]!==strongest[0]?T('exec_radar_note',{w:dn(weakest[0]),ws:f1(weakest[1]),s:dn(strongest[0]),ss:f1(strongest[1])}):L.x_def,L.x_def,'x','x'),
+    blk(L.exec_y_k,Y.total,Y.level?`${Y.level} · ${I.y_level[Y.level]}`:L.y_no_total,Y.level?I.y_level_desc[Y.level]:'','y','y'));
   const q=el('div','myq');q.append(el('div','k',L.ov_q_k),el('h3',null,I.quad[myQ]),el('p',null,I.quad_desc[myQ]));
-  const qs=el('div','quads');QORD.filter(x=>x!==myQ).forEach(x=>{const [c,rr]=QPOS[x];const d=el('div','qc');const h=el('div','qh');h.append(el('b',null,I.quad[x]));d.append(h,el('small',null,T('q_cond',{x:c?'≥':'<',y:rr?'<':'≥'})),el('p',null,I.quad_desc[x]));qs.append(d)});
-  r.append(sc2,q,qs,el('p','how',L.y_not_combined+' '+L.q_note));
-  b.append(div('ovq',quadSvg(),r));if(smallN)b.append(el('p','caveat-line',L.small_n))}
+  const dx=S.total-50,dy=Y.total-50,sg=v=>(v>=0?'+':'')+f1(v),dist=el('p','ovd');
+  dist.append(txt(L.ov_dist_k),el('b','x',`${L.x_k} ${sg(dx)}`),txt(LS),el('b','y',`${L.exec_y_k} ${sg(dy)}`),txt(I.meta.semi+T('ov_dist_near',{a:Math.abs(dx)<=Math.abs(dy)?L.x_k:L.exec_y_k})));
+  const qs=el('div','quads');qs.append(el('div','quads-h',L.ov_others));QORD.filter(x=>x!==myQ).forEach(x=>{const [c,rr]=QPOS[x];const d=el('div','qc');const h=el('div','qh');h.append(el('b',null,I.quad[x]));d.append(h,el('small',null,T('q_cond',{x:c?'≥':'<',y:rr?'<':'≥'})),el('p',null,I.quad_desc[x]));qs.append(d)});
+  r.append(sc2,q,dist,el('p','how',L.y_not_combined+' '+L.q_note));
+  b.append(div('ovq',quadSvg(),r,qs));if(smallN)b.append(el('p','caveat-line',L.small_n))}
 
-/* key findings and the actions that follow from them */
-{const wk=worst&&weakList(worst)[0];
-  const title=wk&&RANK[worst.state]>=2?T('sl_exec_title',{g:gn(worst.group),d:dn(wk),s:f1(worst.dims[wk].score)}):L.sl_exec_title_ok;
-  const kf=[];
-  kf.push([best&&worst&&best!==worst?T('kf_x_h',{x:f1(S.total),bg:gn(best.group),bs:D(best.state),wg:gn(worst.group),ws:D(worst.state)}):T('kf_x_h1',{x:f1(S.total),st:best?D(best.state):'—'}),T('kf_x_b',{parts:xStatesLine()})]);
-  if(wk)kf.push([T('kf_dim_h',{g:gn(worst.group),d:dn(wk),s:f1(worst.dims[wk].score)}),T('weak_line',{weak:DWEAK[wk],impact:IMPACT[wk]})]);
-  else if(strongest)kf.push([T('kf_dim_ok_h',{d:dn(strongest[0]),s:f1(strongest[1])}),STRONGTXT[strongest[0]]]);
-  if(Y&&Y.total!=null){const st=Y.strong.filter(k=>Y.dims[k].score!=null),wy=Y.weak.filter(k=>!st.slice(0,1).includes(k));
-    kf.push([T('kf_y_h',{y:f1(Y.total),lv:`${Y.level} ${I.y_level[Y.level]}`,s:st.length?yn(st[0]):'—',w:wy.length?yn(wy[0]):'—'}),T('kf_y_b',{list:wy.slice(0,2).map(k=>`${yn(k)} ${pc(Y.dims[k].score)}`).join(LS),desc:I.y_level_desc[Y.level]})])}
-  if(TK&&tkHot)kf.push([T('kf_tk_h',{g:gn(tkHot.g),tp:pc1(tkHot.share),pp:pc1(tkHot.problem_share)}),T('kf_tk_b',{t:ftk(TK.totals.tokens),c:pc1(TK.totals.cache_share),m:mname(TK.models[0].model),mp:pc1(TK.models[0].share)})]);
-  if(projs.length>1){const pp=projs[0],w=['独立判断','验证','理解','担当与标准'].filter(k=>pp.dims[k].score!=null).sort((a,b)=>pp.dims[a].score-pp.dims[b].score)[0];
-    if(w)kf.push([T('kf_proj_h',{p:short(pp.project),m:f1(pp.mean),d:dn(w),s:f1(pp.dims[w].score)}),T('kf_proj_b',{n:pp.n,a:ADVICE[w]})])}
-  if(hasAtt){const ak=['T1','T2','T3','T4','T5'].filter(k=>ATT[k]);const lo=[...ak].sort((a,b)=>ATT[a].score-ATT[b].score)[0],hi=[...ak].sort((a,b)=>ATT[b].score-ATT[a].score)[0];
-    kf.push([T('kf_att_h',{hi:I.att[hi],his:ATT[hi].score.toFixed(1),lo:I.att[lo],los:ATT[lo].score.toFixed(1)}),(I.att_ai||{})[lo]||''])}
-  const b=slide({part:'ov',sec:'exec',secName:L.sec_exec,title,sub:T('sl_exec_sub',{n:kf.length})});
-  kf.splice(6);
-  const kfs=el('div','kfs');kf.forEach(([h,p],i)=>{const c=el('div','kf');c.append(el('div','n',String(i+1).padStart(2,'0')),el('h3',null,h),el('p',null,p));kfs.append(c)});
-  const ac=el('div');ac.append(el('div','pie-cap',L.exec_act_h));const al=el('div','acts');
-  const merged=[];[...actions.filter(a=>a.pri!=='keep'),...actions.filter(a=>a.pri==='keep')].forEach(a=>{const m=merged.find(x=>x.what===a.what&&x.pri===a.pri);if(m)m.where+=LS+a.where;else merged.push({...a})});
-  merged.slice(0,5).forEach(a=>{const r=el('div');r.append(priTag(a.pri),el('b',null,`${a.what}`),el('small',null,`${a.where}${I.meta.colon}${a.how}`));al.append(r)});
-  ac.append(al,jump('act'));b.append(div('kfgrid',kfs,ac))}
-
+/* key findings as behaviour: what you do well and what to change, each backed by a real problem; then the advice */
+{const MH=items.filter(i=>i.level==='中'||i.level==='高'),HG=I.habit_good||{},HB=I.habit_bad||{};
+  const used=new Set();
+  const ev=(d,v)=>{const s=SN[DIMS.indexOf(d)],scored=MH.filter(i=>['U','F','N'].includes((i.stages[s]||{}).v)),hit=scored.filter(i=>i.stages[s].v===v);
+    const ex=[...hit].filter(i=>!used.has(i.id)).sort((x,y)=>((y.level==='高')-(x.level==='高'))||((y.stages[s].quote?1:0)-(x.stages[s].quote?1:0)))[0];
+    if(ex)used.add(ex.id);return {n:hit.length,m:scored.length,ex,why:ex?ex.stages[s].why:'',quote:ex?ex.stages[s].quote:''}};
+  const card=(good,head,count,e)=>{const c=el('div','bh '+(good?'good':'bad'));c.append(el('h3',null,head));if(count)c.append(el('div','cnt',count));
+    if(e&&e.t){const x=el('div','eg');x.append(el('b',null,T('bh_eg_t',{t:e.t})),el('span',null,e.w||''));if(e.q)x.append(el('blockquote',null,T('you_said',{q:e.q})));c.append(x)}return c};
+  const core=['独立判断','验证','理解','担当与标准'];
+  const goodD=DIMS.filter(d=>S.dims[d].score!=null&&S.dims[d].n>=3&&HG[d]).sort((x,y)=>S.dims[y].score-S.dims[x].score).slice(0,2);
+  const wkD=(worst?weakList(worst):[]).filter(d=>HB[d]);
+  const badD=[...wkD,...core.filter(d=>!wkD.includes(d)&&S.dims[d].score!=null&&S.dims[d].n>=3).sort((x,y)=>S.dims[x].score-S.dims[y].score)].slice(0,2);
+  const goods=goodD.map(d=>{const e=ev(d,'U');return card(true,HG[d],T('bh_good_n',{n:e.n,m:e.m}),e.ex&&{t:e.ex.title,w:e.why,q:e.quote})});
+  const bads=badD.map(d=>{const e=ev(d,'N');return card(false,HB[d],T('bh_bad_n',{n:e.n,m:e.m}),e.ex&&{t:e.ex.title,w:e.why,q:e.quote})});
+  if(Y){const st=Y.strong.filter(k=>Y.dims[k].score!=null),wy=Y.weak.filter(k=>!st.slice(0,1).includes(k));
+    const eb=st.length&&(Y.evidence[st[0]]||{}).best,ew=wy.length&&(Y.evidence[wy[0]]||{}).worst;
+    if(eb)goods.push(card(true,T('bh_y_good',{d:yn(st[0])}),'',{t:eb.title||eb.id,w:eb.why}));
+    if(ew)bads.push(card(false,T('bh_y_bad',{d:yn(wy[0])}),'',{t:ew.title||ew.id,w:ew.why}))}
+  if(hasAtt){const ak=['T1','T2','T3','T4','T5'].filter(k=>ATT[k]),lo=[...ak].sort((x,y)=>ATT[x].score-ATT[y].score)[0],hi=[...ak].sort((x,y)=>ATT[y].score-ATT[x].score)[0];
+    if(goods.length<3)goods.push(card(true,T('bh_att_good',{a:I.att[hi]}),((ATT[hi].reasons||[])[0]||{}).reason||''));
+    if(bads.length<3)bads.push(card(false,T('bh_att_bad',{a:I.att[lo]}),((ATT[lo].reasons||[])[0]||{}).reason||''))}
+  const wk=badD[0];
+  const title=wk&&worst&&RANK[worst.state]>=2&&wkD.includes(wk)?T('sl_exec_title_b',{g:gn(worst.group),b:HB[wk]}):wk?T('sl_exec_title_b2',{b:HB[wk]}):L.sl_exec_title_ok;
+  const b=slide({part:'ov',sec:'exec',secName:L.sec_exec,title,sub:L.sl_exec_sub_b});
+  const colG=el('div','bhcol');colG.append(el('div','bhh good',L.ex_good_h),...goods.slice(0,3));
+  const colB=el('div','bhcol');colB.append(el('div','bhh bad',L.ex_bad_h),...bads.slice(0,3));
+  /* the advice: only what to change, in priority order; what already works is in the left column */
+  const merged=[];actions.filter(x=>x.pri!=='keep').forEach(x=>{const m=merged.find(y=>y.what===x.what);if(m){if(!m.where.includes(x.where))m.where+=LS+x.where}else merged.push({...x})});
+  const colA=el('div','bhcol');colA.append(el('div','bhh adv',L.ex_adv_h),el('p','advnote',L.adv_note));
+  const ol=el('ol','advl');merged.slice(0,4).forEach(x=>{const li=el('li');li.append(el('b',null,x.what),el('small',null,T('adv_where',{w:x.where})),el('span',null,x.how));ol.append(li)});
+  colA.append(ol,jump('act'));
+  b.append(div('bhgrid',colG,colB,colA))}
 /* token use at a glance */
 if(TK){const t=TK.totals,m0=TK.models[0],rec=TK.agents.filter(a=>a.recorded);
   const b=slide({part:'ov',sec:'tkov',secName:L.sec_tkov,title:T('sl_tkov_title',{a:t.active_days,t:ftk(t.tokens),m:mname(m0.model),p:pc1(m0.share)}),sub:T('sl_tkov_sub',{c:pc1(t.cache_share),n:rec.length})});
@@ -759,7 +802,7 @@ groups.filter(g=>g.group!=='低探索性').forEach(g=>{
   b.append(div('grow',div('gcol',gp,bp),div('gcol',radar({...g,group:gn(g.group)}),exhibit(L.ex_vdist,[vl,vd])),c3));
   [['good','sl_cases_good'],['bad','sl_cases_bad']].forEach(([mode,tk])=>{const its=picked(g,mode);if(!its.length)return;
     const bb=slide({part:'det',sec:key,secName:name,title:T(tk,{g:gn(g.group),n:its.length,d:wd.length?dn(wd[0]):''}),sub:L[tk+'_sub']});
-    const cg=el('div','cases split');its.forEach(it=>cg.append(caseCard(it,mode)));bb.append(cg)})});
+    const cg=el('div','cases split');cg.style.setProperty('--cols',its.length>=3?3:2);its.forEach(it=>cg.append(caseCard(it,mode)));bb.append(cg)})});
 if(S.confirm_use_rate>=.1)SL[SL.length-1].el.querySelector('.sb').append(el('p','warn-line',T('confirm_use',{p:Math.round(S.confirm_use_rate*100)})));
 /* attitudes */
 if(hasAtt){const ak=['T1','T2','T3','T4','T5'].filter(k=>ATT[k]);
@@ -793,10 +836,12 @@ if(Y){
     const beh=d.behavior==null?el('span','muted','—'):el('span',null,pc(d.behavior));
     if(!d.counted){const w=el('span');w.append(txt(wp(d.weight)),el('small',null,L.yc_w_out));
       return {cls:'yc-out',cells:[nmc,mean,beh,el('span','yc-why',d.n?T('yc_few',{min:MINN,n:d.n}):L.yc_na),el('span','muted','—'),w,el('span','muted','—')]}}
-    const isM=k==='Y4'||k==='Y5';const mx=!isM?el('span','muted',L.yc_only_b):d.measured==null?el('span','yc-why',L.yc_no_meas):el('span','yc-mix',T('yc_mix',{b:pc(d.behavior),wb:pc(MIX),m:pc(d.measured),wm:pc(1-MIX)}));
+    const isM=k==='Y3'||k==='Y4'||k==='Y5',dm=d.mix??MIX;const mx=!isM?el('span','muted',L.yc_only_b):d.measured==null?el('span','yc-why',L.yc_no_meas):el('span','yc-mix',T('yc_mix',{b:pc(d.behavior),wb:pc(dm),m:pc(d.measured),wm:pc(1-dm)}));
     const w=el('span');w.append(txt(wp(d.weight_adj)));if(Math.abs(d.weight_adj-d.weight)>.05)w.append(el('small',null,T('yc_w_orig',{w:wp(d.weight)})));
-    return [nmc,mean,beh,mx,el('span','b',pc(d.score)),w,el('span','b yc-pts',f1(d.points))]});
-  ycRows.push({cls:'yc-sum',cells:[el('b',null,L.yc_total),'','','','',wp(cov.length?100:0),el('span','b yc-pts',Y.total==null?'—':f1(Y.total))]});
+    const pt=el('span','b yc-pts');pt.append(txt(f1(d.points)),el('small','ycmax',` / ${f1(d.weight_adj)}`));
+    return [nmc,mean,beh,mx,el('span','b',pc(d.score)),w,pt]});
+  const tp=el('span','b yc-pts');tp.append(txt(Y.total==null?'—':f1(Y.total)),el('small','ycmax',' / 100'));
+  ycRows.push({cls:'yc-sum',cells:[el('b',null,L.yc_total),'','','','',wp(cov.length?100:0),tp]});
   const yct=table(L.th_ycalc,ycRows,['','r','r','','r','r','r']);yct.classList.add('ycalc');
   const notes=[];const out=YD.filter(k=>!Y.dims[k].counted);
   if(out.length&&cov.length){const pairs=[...new Set(cov.map(k=>Y.dims[k].weight))].map(w=>`${wp(w)} → ${wp(Math.round(w*1000/wsum)/10)}`).join(LS);notes.push(el('p','caveat-line',T('yc_redist',{dims:out.map(k=>`${k} ${yn(k)}`).join(LS),c:cov.length,s:wsum,pairs})))}
@@ -823,7 +868,8 @@ if(Y){
     const bm=slide({part:'det',sec:'ymeas',secName:L.sec_y_meas,title:both?T('sl_ym_title',{a:yn(hiK),av:pc(M[hiK.toLowerCase()]),b:yn(loK),bv:pc(M[loK.toLowerCase()])}):L.sl_ym_title_few,sub:L.sec_y_meas_sub});
     const gate=(ok,s)=>el('span',ok?null:'yc-why',s);
     const g4=(M.active_minutes||0)>=G.y4_min_minutes,g5=(M.y5_episodes||0)>=G.y5_min_episodes;
-    const mrows=[[el('b',null,L.m_fo),M.fo_obs==null?'—':M.fo_obs.toFixed(2),T('m_fo_ref',{c}),gate(g4,T(g4?'m_gate_fo':'m_gate_fo_few',{v:M.active_minutes||0,min:G.y4_min_minutes})),el('span','b',M.y4==null?L.m_few:pc(M.y4))],
+    const par=M.lines??M.fo_obs;
+    const mrows=[[el('b',null,L.m_fo),par==null?'—':par.toFixed(2),T('m_fo_ref',{c}),gate(g4,T(g4?'m_gate_fo':'m_gate_fo_few',{v:M.active_minutes||0,min:G.y4_min_minutes})),el('span','b',M.y4==null?L.m_few:pc(M.y4))],
       [el('b',null,L.m_at),hm(M.y5_p90_s),T('m_at_ref',{lo:hm(lo),hi:hm(hi)}),gate(g5,T(g5?'m_gate_at':'m_gate_at_few',{v:M.y5_episodes||0,min:G.y5_min_episodes})),el('span','b',M.y5==null?L.m_few:pc(M.y5))]];
     const mt=table(L.th_meas,mrows,['','r','r','','r']);mt.classList.add('mtab');
     const step5=Math.log(2)/Math.log(hi/lo),step4=1/Math.log2(c);
@@ -833,7 +879,7 @@ if(Y){
     const ex=[];
     if(M.y5!=null){const x=M.y5_p90_s/lo,raw=Math.log(x)/Math.log(hi/lo);ex.push([L.m_ex_at_k,T('m_ex_at',{p:hm(M.y5_p90_s),lo:hm(lo),x:x.toFixed(1),r:cv.r,s:pc(M.y5)})+(raw>1||raw<0?L.m_ex_clip:'')+mixLine('Y5',M.y5)])}
     else ex.push([L.m_ex_at_k,T('m_ex_few',{why:T('m_gate_at_few',{v:M.y5_episodes||0,min:G.y5_min_episodes})})]);
-    if(M.y4!=null)ex.push([L.m_ex_fo_k,T('m_ex_fo',{f:M.fo_obs.toFixed(2),c:cv.c,s:pc(M.y4)})+(M.fo_obs>c?L.m_ex_clip:'')+mixLine('Y4',M.y4)]);
+    if(M.y4!=null)ex.push([L.m_ex_fo_k,T('m_ex_fo',{f:par.toFixed(2),c:cv.c,s:pc(M.y4)})+(par>c?L.m_ex_clip:'')+mixLine('Y4',M.y4)]);
     else ex.push([L.m_ex_fo_k,T('m_ex_few',{why:T('m_gate_fo_few',{v:M.active_minutes||0,min:G.y4_min_minutes})})]);
     const conv=el('div','note');conv.append(el('div','lbl',L.m_conv_h),pts(L.m_conv.slice(0,2).map(([k,v])=>[k,fill(v,cv)])));mconvRest=L.m_conv.slice(2).map(([k,v])=>[k,fill(v,cv)]);
     const exb=el('div','note');exb.append(el('div','lbl',L.m_ex_h),pts(ex));
@@ -846,7 +892,7 @@ if(Y){
     const br=slide({part:'det',sec:'ymeas',secName:L.sec_y_meas,title:M.away_share!=null?T('sl_yref_title',{p:pc(M.away_share)}):L.sl_yref_title_none,sub:L.sl_yref_sub});
     const card=(k,v,d)=>{const c=el('div','refcard');c.append(el('div','rk',k),el('div','rv',v),el('p',null,d));return c};
     const cards=el('div','refcards');
-    cards.append(card(L.m_streams,M.streams==null?'—':M.streams.toFixed(2),L.m_streams_d),card(L.m_away,pc(M.away_share),L.m_away_d),
+    cards.append(card(L.m_streams,M.fo_obs==null?'—':M.fo_obs.toFixed(2),L.m_streams_d),card(L.m_away,pc(M.away_share),L.m_away_d),
       card(L.m_queue,`${hm((M.queue_wait||{}).p50_s)} / ${hm((M.queue_wait||{}).p90_s)}`,L.m_queue_d),card(L.m_present,T('m_hours',{p:f1(M.present_hours),a:f1(M.ai_hours)}),L.m_present_d),
       card(L.m_pred,M.fo_pred==null?'—':M.fo_pred.toFixed(2),L.m_pred_d));
     br.append(exhibit(L.ex_y_ref,[cards],true));
@@ -856,7 +902,29 @@ if(Y){
       const bl=b=>b.lo===0?T('at_lt',{b:hb(b.hi)}):b.hi==null?T('at_ge',{a:hb(b.lo)}):`${hb(b.lo)} – ${hb(b.hi)}`;
       const drows=AD.buckets.map(b=>{const c=el('span');c.append(txt(`${b.n} · ${pc(b.n/AD.n)}`));const t=el('span','dbar'),i=el('i');i.style.width=(100*b.n/mxn)+'%';t.append(i);c.append(t);return [el('span','b',bl(b)),c,String(b.n_y5),pc(b.time_share)]});
       lowRow.push(exhibit(L.ex_y_atdist,[table(L.th_atdist,drows,['','r','r','r']),el('p','caveat-line',T('at_note',{n:AD.n,p50:hm(AD.p50_s),p90:hm(AD.p90_s),h:f1(AD.sum_h),n5:AD.n_y5}))],true))}
-    lowRow.forEach(x=>br.append(x))}}
+    lowRow.forEach(x=>br.append(x))}
+  /* Y3 measured: tools set up (skills, subagents, MCP, instruction files by project) and tools used on medium/high problems */
+  const TL=Y.tools;
+  if(TL){const su=TL.setup,tr=TL.trigger,d3=Y.dims.Y3;
+    const bt=slide({part:'det',sec:'ymeas',secName:L.sec_y_meas,title:su&&tr?T('sl_ytool_title',{u:pc(tr.share),c:pc(su.score)}):L.sl_ytool_title_one,sub:T('sl_ytool_sub',{f:pc((tr||{}).full_at??.2)})});
+    const yes=(ok,t)=>el('span',ok?'hi':'lo',t);
+    const left=[];
+    if(su){const rows=[[el('b',null,L.ytool_skill),fint(su.skills),yes(su.skills>0,su.skills>0?L.ytool_on:L.ytool_off)],
+        [el('b',null,L.ytool_agent),fint(su.agents),yes(su.agents>0,su.agents>0?L.ytool_on:L.ytool_off)],
+        [el('b',null,L.ytool_mcp),fint(su.mcp),yes(su.mcp>0,su.mcp>0?L.ytool_on:L.ytool_off)],
+        [el('b',null,T('ytool_rules',{f:(su.rule_names||[]).join(' / ')||'AGENTS.md'})),T('ytool_rules_v',{a:su.with_rules,b:su.projects}),el('span',su.rules_share>=.8?'hi':su.rules_share<.5?'lo':null,pc(su.rules_share))],
+        {cls:'tk-sum',cells:[el('b',null,L.ytool_setup_sum),'',el('b',null,pc(su.score))]}];
+      const t=table(L.th_ytool,rows,['','r','r']);t.classList.add('compact');
+      const miss=(su.without_rules||[]).map(short);
+      left.push(exhibit(L.ex_ytool_setup,[t,el('p','caveat-line',L.ytool_setup_note),...(miss.length?[el('p','caveat-line',T('ytool_missing',{n:miss.length,list:miss.slice(0,8).join(LS)+(miss.length>8?' …':'')}))]:[])]))}
+    const right=[];
+    if(tr){const bars=el('div','tkbars');[[L.ytool_any,tr.used],[L.ytool_skill,tr.skill],[L.ytool_mcp,tr.mcp],[L.ytool_agent,tr.agent]].forEach(([k,v],i)=>{
+        const r=el('div','tkbar');r.append(el('span',null,k),el('b',null,`${v} / ${tr.base} · ${pc(v/tr.base)}`));const trk=el('div','tr'),ii=el('i');ii.style.width=(100*v/tr.base).toFixed(1)+'%';if(i)ii.style.background='#7c9bc4';trk.append(ii);r.append(trk);bars.append(r)});
+      right.push(exhibit(L.ex_ytool_trig,[bars,el('p','caveat-line',T('ytool_trig_note',{f:pc(tr.full_at),b:tr.base}))]))}
+    const calc=el('div','note');calc.append(el('div','lbl',L.ytool_calc_h),pts([
+      [L.ytool_calc_m,T('ytool_calc_m_v',{c:su?pc(su.score):'—',t:tr?pc(tr.score):'—',m:pc(TL.score)})],
+      [L.ytool_calc_y,d3.score==null?'—':T('ytool_calc_y_v',{b:pc(d3.behavior),m:pc(TL.score),s:pc(d3.score),p:f1(d3.points)})]]));
+    bt.append(div('cols c2',div('gcol',...left),div('gcol',...right,calc)))}}
 
 /* ===== part: token use (shown only; never part of either score) ===== */
 if(TK){const t=TK.totals,m0=TK.models[0];
@@ -871,8 +939,9 @@ if(TK){const t=TK.totals,m0=TK.models[0];
   if(TK.models.length>1)mrows.push({cls:'tk-sum',cells:[el('b',null,L.tk_sum),'',fint(t.calls),ftk(t.input),ftk(t.cache_write),ftk(t.cache_read),ftk(t.output),el('span','b',ftk(t.tokens)),'100%']});
   const trows=TK.agents.map(a=>{const sh=el('span');if(a.recorded){sh.append(txt(pc1(a.share)));const bb=el('span','dbar'),i=el('i');i.style.width=(a.share*100).toFixed(1)+'%';bb.append(i);sh.append(bb)}else sh.append(el('span','muted',L.tk_not_rec));
     return [el('span','b',a.name),fint(a.turns),a.recorded?fint(a.calls):'—',a.recorded?el('span','b',ftk(a.tokens)):'—',sh,a.recorded?a.models.map(mname).join(LS):'—']});
-  b2.append(kp,exhibit(L.ex_tk_models,[table(L.th_tk_models,mrows,['','','r','r','r','r','r','r','r']),el('p','caveat-line',T('tk_cache_note',{c:pc1(t.cache_share)}))]),
-    exhibit(L.ex_tk_tools,[table(L.th_tk_tools,trows,['','r','r','r','','']),el('p','caveat-line',L.tk_tool_note)]));
+  const tmm=table(L.th_tk_models,mrows,['','','r','r','r','r','r','r','r']),ttl=table(L.th_tk_tools,trows,['','r','r','r','','']);tmm.classList.add('compact');ttl.classList.add('compact');
+  b2.append(kp,exhibit(L.ex_tk_models,[tmm,el('p','caveat-line',T('tk_cache_note',{c:pc1(t.cache_share)}))]),
+    exhibit(L.ex_tk_tools,[ttl,el('p','caveat-line',L.tk_tool_note)]));
   const hot=tkHot;
   const b3=slide({part:'tk',sec:'tklvl',secName:L.sec_tklvl,title:hot?T('tk_title_lvl',{g:gn(hot.g),tp:pc1(hot.share),pp:pc1(hot.problem_share)}):L.tk_lvl_h,sub:L.tk_lvl_sub});
   const pair=el('div','tkpair');const plg=el('div','tkleg');[[L.tk_lvl_pbar,TKOTHER],[L.tk_lvl_tbar,'#1b4b84']].forEach(([l,c])=>{const s=el('span');s.append(sw(c),txt(l));plg.append(s)});
@@ -937,7 +1006,7 @@ if(Y){const b=slide({part:'apx',sec:'ymeth',secName:L.sec_y_method,title:L.sl_ym
   b3.append(table([L.th_dim,...cols.map(g=>g.total?T('col_total',{n:g.n}):T('col_group',{g:gn(g.group),lv:lvn(g.group),n:g.n}))],rowsT,['',...cols.map(()=>'r')]),div('note',el('p',null,L.exec_how)));
   if(items.length){const nh=items.filter(i=>i.group==='高探索性').length;
     const b4=slide({part:'apx',sec:'data',secName:L.apxB_title,title:T('sl_items_title',{n:items.length,h:nh,p:pc(nh/items.length)}),sub:L.sl_items_sub});
-    b4.append(table(L.th_items,[...items].sort((a,b)=>fsum(b)-fsum(a)).map(i=>[i.title||i.id,short(i.project),...FK.map(k=>String(i.features[k]??'—')),el('span','b',String(fsum(i))),gn(i.group)]),['','','c','c','c','c','c','c',''],true))}}
+    const itT=table(L.th_items,[...items].sort((a,b)=>fsum(b)-fsum(a)).map(i=>[i.title||i.id,short(i.project),...FK.map(k=>String(i.features[k]??'—')),el('span','b',String(fsum(i))),gn(i.group)]),['','','c','c','c','c','c','c',''],true);itT.classList.add('dense');b4.append(itT)}}
 const ag=S.agreement;
 if(ag){const st=Object.entries(ag.stages).sort((a,b)=>a[1].exact-b[1].exact)[0];
   const b=slide({part:'apx',sec:'agree',secName:L.ex_agree,title:T('sl_agree_title',{p:pc(ag.demand_exact),d:st?dn(st[0]):'—',dp:st?pc(st[1].exact):'—'}),sub:L.sl_agree_sub});
@@ -964,6 +1033,7 @@ function paginate(){
       for(const c of ['d1','d2','d3']){s.classList.remove('d1','d2','d3');s.classList.add(c);if(fits(s))break}
       if(!fits(s))s.dataset.overflow='1';continue}
     let n=kids.length;while(n>1&&!fits(s))box.removeChild(kids[--n]);
+    if(n===1&&!fits(s))for(const c of ['d1','d2','d3']){s.classList.remove('d1','d2','d3');s.classList.add(c);if(fits(s))break}
     const k=Math.ceil(kids.length/n),per=Math.ceil(kids.length/k);
     for(let j=per;j<n;j++)box.removeChild(kids[j]);
     const base=P0.title.replace(/\s*[（(][^（()）]*\d+\s*\/\s*\d+[)）]$/,'');
