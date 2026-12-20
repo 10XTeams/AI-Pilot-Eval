@@ -60,14 +60,39 @@ The report also shows **token use** — per day and model, per tool, by task typ
 
 The report is a 16:9 slide deck (one PDF page per slide): a contents page up front, a navigation bar on every page, and a title on each page that states its conclusion in a full sentence.
 
+## Scoring changes
+
+### 2026-12-20 · AI proficiency rubric Y1.0–Y1.2 (plugin 0.4.0)
+
+Only three AI proficiency (Y axis) dimensions change; think intensity (X axis) and the other AI proficiency dimensions are unchanged.
+
+| Dimension | Before (Y0.9) | Now (Y1.2) |
+|---|---|---|
+| Y3 Tools and extensions | Behaviour only | **Behaviour 50% + measured 50%**. Measured = set-up 50% + use 50%. **Set-up**: whether skills, subagents and MCP servers are configured (user-level, project-level and installed-plugin ones all count), 1 or 0 each; instruction files (`CLAUDE.md` / `AGENTS.md` and the like) as the share of **projects** that have one; the mean of the four. **Use**: medium- and high-demand problems only (low-demand ones excluded); a problem counts when any of its instructions used a skill, MCP server or subagent; 20% or more earns all of it, less is pro rata; with fewer than 10 such problems, set-up only |
+| Y4 Parallel work | Measured as sessions working at once; subagents not counted | Measured as **parallel lines**: per session and minute, the larger of "main thread working" and "subagents running at that moment". Several subagents running together in one conversation count as several lines; a main thread waiting on one foreground subagent is still one line |
+| Y5 Long runs | Behaviour included low-demand problems | Behaviour and measurement **count medium- and high-demand problems only**; raters mark low-demand problems NA |
+
+The report follows: Analysis gains a "tool set-up and actual use" page listing the projects without an instruction file, and the AI proficiency calculation table and dimension bars show points against each dimension's maximum.
+
+**Effect on scores**
+- Y3: with everything set up and use at 20% or more of medium/high problems, Y3 can rise by about 3–4 points; with almost nothing set up and little use, it can fall by about 4–5. The lower the behaviour score, the larger the change.
+- Y4: people who often run several subagents together in one conversation rise; one session at a time with subagents in sequence stays about the same.
+- Y5: raters seldom score long runs on low-demand problems, so most people see little change.
+
+**After upgrading**
+- Re-run `ymeasure.py`: an older `ymeasure.json` (reference set before 2026-12-20) has no parallel-line data; `aggregate.py` warns and marks the report not comparable.
+- Re-run `workbench.py` so that skills, subagents and MCP servers from installed plugins are counted.
+- Results rated under Y0.9 or earlier still aggregate, with Y3–Y5 computed the new way; AI proficiency is not directly comparable with older reports.
+
 ## The report
 
-A local **HTML / PDF** file (also exportable from the page), in four parts:
+A local **HTML / PDF** file (also exportable from the page) of 16:9 pages, opening with a contents page, in five parts:
 
-1. **Overview**: the quadrant chart (think intensity across, AI proficiency up, split at 50), both scores, and what each quadrant (Conductor, Doer, Craftsperson, Bystander) means.
-2. **Scores on each axis**: think intensity as a reliance spectrum per task type plus the five-habit radars; AI proficiency as a six-dimension radar with the points per dimension. Each item links to its explanation in Part 3.
-3. **Details**: highlights and gaps per task type (retold step by step, judged in plain words, with a suggestion you could say next time), the attitude table and the action list; for AI proficiency, the evidence per dimension, a split by type of work, the measured data, and whether amplified output was looked at.
-4. **Method and references**: how both axes are scored, per-project and per-problem data, inter-rater agreement, limits and sources.
+1. **Overview**: the quadrant chart (think intensity in blue, AI proficiency in green, split at 50); key findings written as behaviour, "what you do well" and "what to change", each with a real problem as evidence, plus advice in priority order; token use at a glance.
+2. **Two axes**: think intensity as a reliance spectrum per task type plus the five-habit radars; AI proficiency as a six-dimension radar with points against each dimension's maximum.
+3. **Analysis**: strengths, gaps and example conversations per task type, the attitude table and the action list; for AI proficiency, the calculation, the evidence per dimension, the log measurements, and tool set-up and actual use.
+4. **Token use**: by day and model, by tool and by task type, and the problems and projects that used the most.
+5. **Method and appendix**: how both axes are scored, per-project and per-problem data, inter-rater agreement, limits and sources.
 
 ## Usage
 
