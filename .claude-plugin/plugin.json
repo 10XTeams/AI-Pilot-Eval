@@ -1,5 +1,5 @@
 {
   "name": "ai-pilot-rating",
-  "version": "0.3.1",
+  "version": "0.4.0",
   "description": "AI Pilot Rating: rate how you pilot AI on two separate axes, think intensity (the judgment you keep) and AI proficiency (the leverage you get). Reads local session transcripts, segments them into problem-resolution processes, scores five dimensions and five attitudes, plus AI proficiency (models, context, tools, parallel work, long runs, workbench) on a separate axis, with parallel rater agents plus a double-rating check, and renders a local HTML/PDF report."
 }
