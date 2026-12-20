@@ -28,13 +28,13 @@ AI Pilot Rating shows where you stand, based on what you actually did rather tha
 
 Your history is split into **problems** (one goal, from ask to done).
 
-**1. How demanding each problem is.** Five features, 0–2 each: uncertainty, number of key decisions, consequence (reversible → costly to undo → irreversible or outward-facing), novelty and conflicting requirements. The sum sorts every problem into one of three task types, each with its own expectation:
+**1. How demanding each problem is.** Five features, 0–2 each: uncertainty, number of key decisions, consequence (reversible → costly to undo → irreversible or outward-facing), novelty and conflicting requirements. The sum sorts every problem into one of three task types by thinking demand, each with its own expectation:
 
 | Task type | Feature score | What good looks like |
 |---|---|---|
-| Routine tasks | 0–3 | State the goal, then let go; no need to check each one |
-| Tasks that need your review | 4–6 | Check the result before it ships; understand Claude's trade-offs |
-| Tasks you need to lead | 7–10 | Form your own view and set the standard first; check before delivery |
+| Low thinking demand tasks | 0–3 | State the goal, then let go; no need to check each one |
+| Medium thinking demand tasks | 4–6 | Check the result before it ships; understand Claude's trade-offs |
+| High thinking demand tasks | 7–10 | Form your own view and set the standard first; check before delivery |
 
 **2. Who did the thinking.** Each problem is scored on five habits, and each step is marked as done by **you**, by **Claude** (and you accepted it), or by **nobody**. Tasks with several key decisions are judged decision by decision.
 
@@ -46,13 +46,13 @@ Your history is split into **problems** (one goal, from ask to done).
 | Understanding | Do you know which trade-offs Claude made, and why? |
 | Ownership & standards | Did you review before irreversible or outward-facing actions, or capture what you learned? |
 
-**3. The total, out of 100.** Each task type owns a fixed share in proportion to its demand: routine 16.7, review 33.3, lead 50 (1 : 2 : 3). A type earns its share times its average habit score. A type you never ran adds nothing, so leading demanding work yourself is what lifts the score.
+**3. The total, out of 100.** Each task type owns a fixed share in proportion to its demand: low-demand 16.7, medium-demand 33.3, high-demand 50 (1 : 2 : 3). A type earns its share times its average habit score. A type you never ran adds nothing, so leading high-demand work yourself is what lifts the score.
 
-**4. Where you stand.** Each task type lands on a **reliance spectrum**: avoidance · over-control · *augmented* · *sensible delegation* · passive acceptance · surrendered judgement. Handing routine work over completely counts as good; letting Claude's answer quietly become your conclusion on a key decision doesn't.
+**4. Where you stand.** Each task type lands on a **reliance spectrum**: avoidance · over-control · *augmented* · *sensible delegation* · passive acceptance · surrendered judgement. Handing low-demand work over completely counts as good; letting Claude's answer quietly become your conclusion on a key decision doesn't.
 
 **5. Attitudes.** Five attitudes, scored 1–5, are taken from the critical-thinking dispositions in the Delphi consensus and the CCTDI: truth-seeking, open-mindedness, inquisitiveness, confidence in your own reasoning (independence) and maturity of judgement (prudence). They are shown next to the habit each should show up in, as a cross-check, and do not count toward the total.
 
-Parallel rater agents score against a fixed [rubric](skills/ai-pilot-rating/references/rubric.md) (v4.7) with [calibration examples](skills/ai-pilot-rating/references/calibration.md), and an independent rater re-scores a sample to measure agreement.
+Parallel rater agents score against a fixed [rubric](skills/ai-pilot-rating/references/rubric.md) (v4.8) with [calibration examples](skills/ai-pilot-rating/references/calibration.md), and an independent rater re-scores a sample to measure agreement.
 
 On a separate axis, the same raters in the same pass also score **AI proficiency** — models, context, tools, parallel work, long unattended runs and your own workbench — with the parallel and long-run parts partly measured from session timestamps. The report shows both axes side by side and never adds them: better tools don't make up for gaps in judgment. Design and sources: [`docs/Y轴-AI熟练度.md`](docs/Y轴-AI熟练度.md) (Chinese); `--no-y` turns it off.
 

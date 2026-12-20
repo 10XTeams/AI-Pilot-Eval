@@ -24,8 +24,10 @@ from pathlib import Path
 
 IT_CAP = 600
 PRESENCE_GAP = 900
-REFS = {'at_lo_s': 45, 'at_hi_s': 2700, 'c_ref': 4, 'source': 'Anthropic, Measuring AI agent autonomy in practice (2026-02); '
-        'Jellyfish, Measuring AI Agent Concurrency', 'date': '2026-02'}
+# at_lo_s 45 s = population median turn (Anthropic 2026-02); at_hi_s 1 h is set above the published P99.9 (~45 min)
+# to leave headroom as models run longer; c_ref 4 from Jellyfish. 'date' names the reference set (bump it when any value changes).
+REFS = {'at_lo_s': 45, 'at_hi_s': 3600, 'c_ref': 4, 'source': 'Anthropic, Measuring AI agent autonomy in practice (2026-02); '
+        'Jellyfish, Measuring AI Agent Concurrency', 'date': '2026-12'}
 
 
 def measure(iv, lo, hi):

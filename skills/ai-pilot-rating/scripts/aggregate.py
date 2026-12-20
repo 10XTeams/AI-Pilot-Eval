@@ -22,7 +22,7 @@ from collections import Counter, defaultdict
 from math import log, log2
 from pathlib import Path
 
-RUBRIC_VERSION = '4.7'
+RUBRIC_VERSION = '4.8'
 MIN_N = 3  # a dimension needs at least this many problems to count toward the total
 W = {'低': 1, '中': 2, '高': 3}
 # the total is a weighted sum: each group owns a fixed share of 100 in proportion to W
@@ -35,12 +35,12 @@ ATT = {'T1': '求真', 'T2': '开放', 'T3': '好奇', 'T4': '独立', 'T5': '�
 # AI Proficiency (Y axis), docs/Y轴-AI熟练度.md section 7
 YD = ['Y1', 'Y2', 'Y3', 'Y4', 'Y5', 'Y6']
 YW = {'Y1': 15, 'Y2': 20, 'Y3': 15, 'Y4': 15, 'Y5': 15, 'Y6': 20}
-YMIX = 0.6                 # Y4/Y5 = 0.6 × behaviour + 0.4 × measured
+YMIX = 0.3                 # Y4/Y5 = 0.3 × behaviour + 0.7 × measured (measured-first; behaviour only when the logs are too thin)
 Y_MIN_DIMS = 4             # fewer covered dimensions: no Y total
 Y5_MIN_EPISODES = 10
 Y4_MIN_MINUTES = 60
 YLEVELS = [(80, 'L4'), (60, 'L3'), (40, 'L2'), (0, 'L1')]
-AT_EDGES = [45, 120, 300, 900, 2700]   # seconds: buckets of the run-length distribution shown in the report
+AT_EDGES = [45, 120, 300, 900, 3600]   # seconds: buckets of the run-length distribution shown in the report
 WORK = ['开发', '设计', '研究', '日常']
 
 
@@ -160,7 +160,7 @@ def y_summary(problems, tmap, ym, wb, x_total):
     if not yp:
         return None
     d = ydims(yp)
-    refs = ((ym or {}).get('params') or {}).get('refs') or {'at_lo_s': 45, 'at_hi_s': 2700, 'c_ref': 4}
+    refs = ((ym or {}).get('params') or {}).get('refs') or {'at_lo_s': 45, 'at_hi_s': 3600, 'c_ref': 4}
     # measured parts: Y4 from the observed fan-out, Y5 from the P90 of uncorrected instructions in 中/高 problems
     level = {p['id']: p['demand']['level'] for p in problems}
     m4 = m5 = p90 = None; n5 = 0
@@ -222,7 +222,8 @@ def y_summary(problems, tmap, ym, wb, x_total):
         meas = {k: v for k, v in ym.items() if k != 'turns'} | {'y5_p90_s': None if p90 is None else round(p90),
                                                                'y5_episodes': n5, 'y4': m4, 'y5': m5,
                                                                'at_dist': at_dist(ym.get('turns') or {}, tmap, level)}
-    return {'dims': dims, 'total': total, 'total_max': 100, 'level': lv, 'covered': len(cov),
+    return {'dims': dims, 'total': total, 'total_max': 100, 'level': lv, 'covered': len(cov), 'mix': YMIX,
+            'gates': {'y4_min_minutes': Y4_MIN_MINUTES, 'y5_min_episodes': Y5_MIN_EPISODES},
             'min_dims': Y_MIN_DIMS, 'weak': ranked[:2], 'strong': ranked[::-1][:2],
             'short': [k for k in cov if dims[k]['score'] < .25], 'problems': len(yp),
             'work_types': by_wt, 'evidence': evidence, 'measured': meas,

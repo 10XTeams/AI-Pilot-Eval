@@ -31,9 +31,9 @@
   "T5": "Prudence"
  },
  "level": {
-  "低探索性": "Low exploration",
-  "中探索性": "Medium exploration",
-  "高探索性": "High exploration"
+  "低探索性": "Low thinking demand",
+  "中探索性": "Medium thinking demand",
+  "高探索性": "High thinking demand"
  },
  "lv": {
   "低": "Low",
@@ -56,6 +56,14 @@
   "依从": "AI's output is adopted without checking",
   "投降": "AI's answer quietly becomes your conclusion"
  },
+ "state_axis": {
+  "回避": "Avoid",
+  "过度把控": "Overcontrol",
+  "协作增强": "Augment",
+  "卸载": "Delegate",
+  "依从": "Passive",
+  "投降": "Surrender"
+ },
  "pri": {
   "fix": "Fix",
   "keep": "Keep",
@@ -67,14 +75,14 @@
   "N": "Missing"
  },
  "group_name": {
-  "低探索性": "Routine tasks",
-  "中探索性": "Tasks that need your review",
-  "高探索性": "Tasks you need to lead"
+  "低探索性": "Low thinking demand tasks",
+  "中探索性": "Medium thinking demand tasks",
+  "高探索性": "High thinking demand tasks"
  },
  "group_plain": {
-  "低探索性": "clear answer, easy to undo",
-  "中探索性": "trade-offs, or costly to undo",
-  "高探索性": "no ready answer: key decisions, large batches of output, or open research"
+  "低探索性": "clear answer, mistakes obvious at a glance, cheap to undo",
+  "中探索性": "trade-offs, or mistakes carry a cost, or others rely on the result",
+  "高探索性": "no ready answer: you set the direction, with several key decisions or conflicting requirements"
  },
  "dim_plain": {
   "意图清晰": "State goals and constraints up front",
@@ -92,7 +100,7 @@
  },
  "advice": {
   "意图清晰": "Besides the goal, write down one constraint or acceptance criterion before starting: scope, what must not change, what to show you when done.",
-  "独立判断": "For decisions about what to do and how far to go, state your own leaning first, then ask AI to compare or push back; don't hand over the whole decision.",
+  "独立判断": "For decisions about what to do and how far to go, state your own leaning first, then ask AI to compare or push back; don't hand over the whole decision. When you only send your conclusion, add one line on which directions you dropped and why.",
   "验证": "Before committing or approving, ask for evidence you can look at (test results, screenshots or a change list) and spot-check at least one item yourself.",
   "理解": "When AI reports a trade-off after the fact, ask \"why this way?\", or restate it in your own words.",
   "担当与标准": "Check the scope of changes before outward-facing or irreversible actions; write the lesson into a rule, skill or backlog."
@@ -172,13 +180,13 @@
   "n_problems_plain": "{n} problems · {plain}",
   "act_fix_why": "\"{d}\" is only {s}/10",
   "act_keep_why": "These tasks are at \"{st}\"",
-  "act_keep_how": "Bring the same habits to tasks that need your review.",
+  "act_keep_how": "Bring the same habits to your other medium- and high-demand tasks.",
   "act_low_keep_what": "Keep delegating",
   "act_low_keep_why": "Your goals are clear, so handing these to AI is reasonable",
-  "act_low_keep_how": "Spend the time you save on tasks that need your review.",
+  "act_low_keep_how": "Spend the time you save on medium- and high-demand tasks.",
   "act_low_over_what": "Fewer tweaks, more delegation",
   "act_low_over_why": "Repeated edits to wording and styling",
-  "act_low_over_how": "For routine tasks, check only whether the result meets the bar, not every line.",
+  "act_low_over_how": "For low-demand tasks, check only whether the result meets the bar, not every line.",
   "act_start_what": "Practise on this project first",
   "act_start_why": "Lowest average ({m})",
   "act_start_why_dim": "; {d} {s}",
@@ -196,7 +204,7 @@
   "mini_low": "Under-reliance",
   "mini_mid": "Appropriate",
   "mini_high": "Over-reliance",
-  "exec_how": "The total is the sum of three task groups: routine tasks are worth 16.7, tasks to check 33.3, and tasks you lead 50 (split 1 : 2 : 3). Routine tasks are scored on clear intent only (once the goal is clear, letting go is right and costs nothing); the other two groups score their share times your average on the five habits. A group with no tasks adds 0, and however many routine tasks you do, they never add more than 16.7, so leading more demanding tasks yourself is what raises the total.",
+  "exec_how": "The total is the sum of three task groups: low-demand tasks are worth 16.7, medium-demand tasks 33.3, and high-demand tasks 50 (split 1 : 2 : 3). Low-demand tasks are scored on clear intent only (once the goal is clear, letting go is right and costs nothing); the other two groups score their share times your average on the five habits. A group with no tasks adds 0, and however many low-demand tasks you do, they never add more than 16.7, so leading more high-demand tasks yourself is what raises the total.",
   "k_total": "Points by task group: {parts}",
   "k_points": "{g} {p}/{b}",
   "pts": "{p} / {b}",
@@ -205,14 +213,14 @@
   "k_good_b": "You {list}.",
   "k_bad_h": "Gap: {g} ({n}, {plain})",
   "k_bad_b": "{weak} ({s}/10). {impact}",
-  "k_low_h": "Delegating routine tasks is right ({n})",
+  "k_low_h": "Delegating low-demand tasks is right ({n})",
   "k_low_b": "Your goals are clear, so letting AI handle these is reasonable.",
   "next": "Next: {list}",
   "small_n": "Small sample: some conclusions rest on only 1–2 problems and are indicative only.",
   "ch1_kicker": "Where you stand",
   "ch1_title_split": "Your state shifts with the task: {ws} on {wg}, {bs} on {bg}",
   "ch1_title_one": "At \"{st}\"",
-  "ch1_sub": "Adopting AI's proposal as is can be sensible delegation on a routine task and over-reliance on a task that needs your review. Here is where you stand on each kind of task:",
+  "ch1_sub": "Adopting AI's proposal as is can be sensible delegation on a low-demand task and over-reliance on a medium- or high-demand one. Here is where you stand on each kind of task:",
   "ch1_bullet": "{plain} · {n} problems → {st}",
   "spec_low": "← Under-reliance",
   "spec_mid": "Appropriate reliance",
@@ -283,16 +291,16 @@
    ],
    [
     "Three levels",
-    "0–3 low exploration (routine) · 4–6 medium (needs review) · 7–10 high exploration"
+    "0–3 low thinking demand · 4–6 medium thinking demand · 7–10 high thinking demand"
    ],
    [
     "Read each type's state",
-    "Routine tasks: intent clarity only; the other two: the mean of the last four habits"
+    "Low-demand tasks: intent clarity only; the other two: the mean of the last four habits"
    ]
   ],
   "ex_flow": "How tasks are classified",
   "rules": [
-   "A problem with consequence 2 (irreversible or outward-facing) is at least medium exploration.",
+   "A problem with consequence 2 (irreversible or outward-facing) is at least medium thinking demand.",
    "Anything involving security exposure (including fixing a security issue) scores consequence 2.",
    "If you proposed a hypothesis and asked AI to test it, uncertainty is at least 1.",
    "\"Key decisions\" are about what to do, how far to go and which consequences to accept; how to do it is execution detail and does not count."
@@ -325,10 +333,10 @@
    ]
   ],
   "total_k": "Total",
-  "total_v": "Sum of three groups, out of 100: routine 16.7 + check 33.3 + lead 50 (1 : 2 : 3). Each group = its share × mean of its habits with enough data (n ≥ {min_n}) ÷ 10, routine tasks using clear intent only; a group with no tasks or too little data adds 0",
+  "total_v": "Sum of three groups, out of 100: low-demand 16.7 + medium-demand 33.3 + high-demand 50 (1 : 2 : 3). Each group = its share × mean of its habits with enough data (n ≥ {min_n}) ÷ 10, low-demand tasks using clear intent only; a group with no tasks or too little data adds 0",
   "score_b": [
    [
-    "Routine tasks",
+    "Low-demand tasks",
     "Clear intent only: ≥ 8 sensible delegation, < 8 passive acceptance"
    ],
    [
@@ -349,7 +357,7 @@
   "ex_dims": "Habit scores (n = problems counted)",
   "th_dim": "Habit",
   "col_total": "All ({n})",
-  "col_group": "{g} · {lv} ({n})",
+  "col_group": "{g} ({n})",
   "ex_att": "Five attitudes: classic critical-thinking dispositions and how they show with AI",
   "ex_items": "Classification of each problem",
   "th_items": [
@@ -390,14 +398,14 @@
   "exec_radar_cap": "Five collaboration habits by task type (0–10, further out is better)",
   "exec_radar_note": "Needs most work: {w} ({ws}); strongest: {s} ({ss}).",
   "ex_tspec": "Where each task type sits on the reliance spectrum (one bar per type)",
-  "tspec_sub": "{plain} · {n} problems",
+  "tspec_sub": "{plain} · {n} problems, {p}% of all",
   "ex_explain": "How to read this",
   "read_spec_h": "Reading the spectrum",
   "read_spec_intro": "The spectrum asks whether your reliance on AI fits the task: the middle is appropriate reliance; further left, you held on when you could have let go; further right, you let go when you should have checked.",
   "state_with_desc": "{st}: {desc}",
   "read_spec_pos": "The state decides the segment a dot falls in; within a state, a lower average sits further right.",
   "read_cls_h": "How tasks are classified",
-  "read_cls_intro": "Each problem is scored on five features (uncertainty, core decisions, consequences, novelty, conflict; 0–10 in total) and sorted into the types below. Each type asks something different of you: taking AI's plan as-is is sensible delegation on a routine task but over-reliance on one that needs your sign-off.",
+  "read_cls_intro": "Each problem is scored on five features (uncertainty, core decisions, consequences, novelty, conflict; 0–10 in total) and sorted by thinking demand into low, medium and high. Each level asks something different of you: taking AI's plan as-is is sensible delegation on a low-demand task but over-reliance on a medium- or high-demand one.",
   "cls_line": "{plain} ({band}). Expected: {expect}.",
   "ch_hl_kicker": "Highlights and improvements",
   "ch_hl_title": "Strong on {good}; {bad} needs work",
@@ -465,25 +473,15 @@
   "ch_y_title": "AI proficiency {t} ({lv}): strongest in {s}, weakest in {w}",
   "ch_y_sub": "This chapter looks at whether the tools were used well and fully: falling short here does not lead to wrong decisions, but to slower, costlier work and a lower ceiling. Each problem is first checked for an opportunity to use the skill; without one it is not scored.",
   "y_b1_k": "How it is scored",
-  "y_b1": "Each problem gets 1–5, weighted by difficulty (low 1, medium 2, high 3); parallel work and long runs also take in a part measured from the logs (behaviour 60%, measured 40%).",
+  "y_b1": "Each problem gets 1–5, weighted by difficulty (low 1, medium 2, high 3); parallel work and long runs also take in a part measured from the logs (behaviour 30%, measured 70%: the measurement leads).",
   "y_b2_k": "Relation to think intensity",
   "y_b2": "The axes are separate: verifying, understanding and gatekeeping count under think intensity and are not scored again here.",
   "y_mean": "{m} (n{n})",
-  "th_y": [
-   "Dimension",
-   "Asks",
-   "Behaviour",
-   "Measured",
-   "Points / weight",
-   "Evidence: best / worst problem"
-  ],
-  "ex_y_dims": "The six dimensions of AI proficiency",
   "y_cov_note": "{c} of 6 dimensions covered; a dimension with no opportunity or fewer than 3 problems is not scored and its weight goes to the others; with fewer than {m} there is no total.",
   "m_fo": "Sessions working at the same time (mean)",
   "m_fo_ref": "1 → 0%, {c} → 100%",
   "m_few": "not enough data",
   "m_streams": "Parallel lines incl. subagents (mean)",
-  "m_shown": "shown only",
   "m_at": "AI working on its own after an instruction (P90)",
   "m_at_ref": "{lo} → 0%, {hi} → 100%",
   "m_away": "AI work done while you were away",
@@ -491,15 +489,15 @@
   "m_present": "You at the computer / AI working in total",
   "m_hours": "{p} h / {a} h",
   "m_pred": "Concurrency your interaction time could sustain",
-  "m_diag": "diagnostic",
   "ex_y_meas": "Parallel work and autonomy measured from the logs",
   "th_meas": [
-   "Measure",
+   "Scored measure",
    "Yours",
    "Reference points",
+   "Enough data?",
    "Measured score"
   ],
-  "m_note": "Concurrency is sampled per minute while you were at the computer and at least one session was working; run length counts only uncorrected instructions in medium- and high-demand problems. Reference points come from public data of {d} and are reset as models change.",
+  "m_note": "Concurrency is sampled per minute while you were at the computer and at least one session was working; run length counts only uncorrected instructions in medium- and high-demand problems.",
   "q_x": "Think intensity →",
   "q_y": "AI proficiency →",
   "cross_line": "Of the {n} problems scoring high on parallel work or long runs (4–5), {s} were verified by you or a workflow and {N} were checked by no one; across all medium- and high-demand problems the share is {b}.",
@@ -522,15 +520,15 @@
    ],
    [
     "Measured",
-    "Parallel: sessions working at once, 1 = 0% and 4 = 100% (log); long runs: P90 of uncorrected run length in medium/high problems, 45 s = 0% and 45 min = 100% (log)"
+    "Parallel: sessions working at once, 1 = 0% and 4 = 100% (log); long runs: P90 of uncorrected run length in medium/high problems, 45 s = 0% and 1 h = 100% (log)"
    ],
    [
     "Combined",
-    "Parallel and long runs = behaviour 60% + measured 40%; the others are behaviour only"
+    "Parallel and long runs = behaviour 30% + measured 70% (the measurement leads; behaviour only when the logs are too thin); the others are behaviour only"
    ],
    [
     "Weights",
-    "Models 15, context 20, tools 15, parallel 15, long runs 15, workbench 20; dimensions with fewer than 3 problems are left out and their weight shared out"
+    "Models 15%, context 20%, tools 15%, parallel 15%, long runs 15%, workbench 20%; dimensions with fewer than 3 problems are left out and their weight shared out in proportion"
    ],
    [
     "Levels",
@@ -551,7 +549,7 @@
    "Mean: original / re-rated"
   ],
   "y_limits": [
-   "The measured reference points (45 s / 45 min / 4 concurrent) come from public data and are not yet calibrated on many users; faster or stronger models shift them.",
+   "The measured reference points (45 s / 1 h / 4 concurrent) come from public data and are not yet calibrated on many users; faster or stronger models shift them.",
    "The workbench snapshot sees only local AI agent config folders on this machine and the rated projects' folders; whether team configuration is yours is estimated from commit history.",
    "Conversations left out do not count toward concurrency, so rating only some projects can understate it."
   ],
@@ -573,15 +571,16 @@
   "q_cond": "Think intensity {x} 50 · AI proficiency {y} 50",
   "quad_you": "You are here",
   "see": "See {sec}",
-  "ex_y_radar": "AI proficiency, six dimensions: share of points earned (further out is better)",
+  "ex_y_radar": "AI proficiency, six dimensions: dimension score (0–100%, further out is better)",
   "y_list_cap": "points / weight",
   "x_parts_k": "Score by task type",
+  "x_mix": "{n} problems · {p}% of all",
   "sec_x_method": "How think intensity is scored",
   "sec_y_method": "How AI proficiency is scored",
   "sec_y_detail": "AI proficiency: evidence per dimension",
-  "sec_y_detail_sub": "Mean score, measured part, and the best and worst evidence for each dimension.",
+  "sec_y_detail_sub": "First how each dimension goes step by step from the behaviour mean to points, then the best and worst evidence.",
   "sec_y_meas": "AI proficiency: measured data and the cross-axis check",
-  "sec_y_meas_sub": "Parallel and long-running work are measured from the logs; whether amplified output was looked at is a cross-axis check, shown but not scored.",
+  "sec_y_meas_sub": "The table holds only the two measures that are scored (parallel work and long runs) and how they are converted; the measures marked “For reference (not scored)” below and the cross-axis check are shown only.",
   "ex_y_cross": "Was the amplified output looked at",
   "sec_refs": "References",
   "refs_x_h": "Think intensity",
@@ -695,7 +694,76 @@
   "at_ge": "≥ {a}",
   "at_note": "{n} instructions with AI work in the evaluated conversations; median {p50}, P90 {p90}, {h} h in all; {n5} of them count toward the measured long-run score (uncorrected, in medium/high problems). The time includes commands, tests and builds the AI waited on and is not reduced for them: running its own tests and fixing is part of working autonomously. Shown only, not scored separately.",
   "x_missing_none": "No problems in “{g}” this period, so these {b} points could not be earned.",
-  "x_missing_thin": "Only {n} problems in “{g}”, with no habit reaching {min_n}, so these {b} points were not counted."
+  "x_missing_thin": "Only {n} problems in “{g}”, with no habit reaching {min_n}, so these {b} points were not counted.",
+  "th_ycalc": [
+   "Dimension",
+   "① Behaviour mean",
+   "② Behaviour score",
+   "③ Mix with measured",
+   "④ Dimension score",
+   "⑤ × Weight",
+   "⑥ = Points"
+  ],
+  "yc_legend": "How to read it: ① each problem gets 1–5 on each dimension; the difficulty-weighted average (low 1, medium 2, high 3) is the behaviour mean, n is the number of problems rated. ② Behaviour score = (mean − 1) ÷ 4: 1 is 0%, 5 is 100%, and only 3 is half. ③ Only parallel work and long runs also take in the log measurement: behaviour × {wb} + measured × {wm}; with too little log data, behaviour only (see {sec} for the measurement). ④ For the other dimensions the dimension score is the behaviour score. ⑤ Dimension score times weight ⑥ gives the points; the points add up to the total (out of 100). A dimension with fewer than {min} problems is not scored.",
+  "yc_only_b": "behaviour only",
+  "yc_mix": "behaviour {b} × {wb} + measured {m} × {wm}",
+  "yc_no_meas": "not enough log data, behaviour only",
+  "yc_few": "not scored: too few problems (n{n} < {min})",
+  "yc_na": "not scored: not applicable (no opportunity)",
+  "yc_w_orig": "was {w}",
+  "yc_w_out": "not counted, shared out",
+  "yc_total": "Total",
+  "yc_redist": "{dims} is not scored, so its weight is shared out in proportion among the other {c} dimensions (original weight × 100 ÷ {s}): {pairs}.",
+  "yc_no_total": "Only {c} dimensions are scored (at least {m} are needed), so there is no total.",
+  "ex_y_calc": "AI proficiency: from behaviour mean to total",
+  "ex_y_ev": "Evidence per dimension: best and worst problem",
+  "th_yev": [
+   "Dimension",
+   "Asks",
+   "Evidence: best / worst problem"
+  ],
+  "m_gate_fo": "{v} min with a session working (min. {min})",
+  "m_gate_fo_few": "only {v} min with a session working (needs {min}), behaviour only",
+  "m_gate_at": "{v} instructions counted (min. {min})",
+  "m_gate_at_few": "only {v} instructions to count (needs {min}), behaviour only",
+  "m_conv_h": "How a measured value becomes 0–100%",
+  "m_conv": [
+   [
+    "Long runs",
+    "Measured score = log(P90 ÷ {lo}) ÷ log({hi} ÷ {lo}), clipped to 0–100%. {lo} is about the population median for one turn of work → 0%; {hi} → 100%: the longest 0.1% (P99.9) in the public data is about 45 min, and the upper point is set somewhat above it on purpose, to leave headroom as newer models run longer. The scale is logarithmic so every doubling counts the same: 1 → 2 min and 20 → 40 min each add about {step5}."
+   ],
+   [
+    "Parallel",
+    "Measured score = log2(mean sessions working at once) ÷ log2({c}), clipped to 0–100%: one at a time → 0%, {c} or more → 100%; again each doubling adds {step4}."
+   ],
+   [
+    "Where the points come from",
+    "The two long-run points come from Anthropic, “Measuring AI agent autonomy in practice” (2026-02), on the turn length of its coding agent: median about 45 s (the lower point), P99.9 over 45 min (the upper point, 1 h, sits a little above it). The parallel measure follows the fan-out model from human–robot interaction research (Olsen & Wood, CHI 2004: how many autonomous agents one person can tend at once); the upper point of {c} comes from a public report on coding-agent usage (most people run 1–2 at once, heavy users about 4) and is the weakest of the reference points."
+   ],
+   [
+    "Re-set regularly",
+    "Faster models make turns shorter and more capable ones make them longer, so the points drift with the models and are re-set each quarter from the latest public data. This report uses the {d} points; results computed with different points are not directly comparable."
+   ],
+   [
+    "Minimum data",
+    "Parallel needs at least {g4} minutes with a session working; long runs need at least {g5} uncorrected instructions in medium- or high-demand problems. Below that the measurement is not used and the dimension is behaviour only."
+   ]
+  ],
+  "m_ex_h": "Worked through with your data",
+  "m_ex_at_k": "Long runs",
+  "m_ex_at": "Your P90 is {p}, {x} times {lo}; log({x}) ÷ log({r}) → measured score {s}.",
+  "m_ex_fo_k": "Parallel",
+  "m_ex_fo": "On average {f} sessions were working at once; log2({f}) ÷ log2({c}) → measured score {s}.",
+  "m_ex_clip": " (out of range, clipped to 0–100%)",
+  "m_ex_mix": "Mixed in: behaviour {b} × {wb} + measured {m} × {wm} = dimension score {s}.",
+  "m_ex_few": "{why}.",
+  "ref_tag": "For reference (not scored)",
+  "ex_y_ref": "Other log measures",
+  "m_streams_d": "Mean parallel lines when subagents count as lines too. Subagents are started by the AI, not sessions you tend yourself, so they do not enter the parallel score.",
+  "m_away_d": "This AI work ran with nobody watching; verification and gatekeeping have to catch its problems. It shows risk, not proficiency.",
+  "m_queue_d": "How long finished sessions waited for you. If it grows clearly, you have more lines open than you can tend.",
+  "m_present_d": "Time at the computer and total AI working time, to give the other numbers a sense of scale.",
+  "m_pred_d": "Upper bound from the fan-out formula (AI work + interaction) ÷ interaction; used only to judge whether concurrency is too high."
  },
  "verdict_short": {
   "U": "✓",
