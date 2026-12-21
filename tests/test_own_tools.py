@@ -142,7 +142,7 @@ class TestScoring(unittest.TestCase):
 
     def test_versions(self):
         self.assertEqual(agg.RUBRIC_VERSION, '5.0')
-        self.assertEqual(agg.Y_RUBRIC_VERSION, 'Y2.0')
+        self.assertEqual(agg.Y_RUBRIC_VERSION, 'Y2.1')
         rubric = (REPO / 'skills/ai-pilot-eval/references/rubric.md').read_text()
         for s in ('长程命令', '`own`', '"long_runs"'):
             self.assertIn(s, rubric)

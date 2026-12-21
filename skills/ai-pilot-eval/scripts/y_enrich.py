@@ -137,6 +137,8 @@ def enrich_directory(data_dir, want_y=True, home=None):
                         y_obj['bg'] = bg
                     if fix:
                         y_obj['fix'] = 1
+                    if t.get('ctx'):
+                        y_obj['ctx'] = t.pop('ctx')          # peak context, percent of the window (Codex token_count)
                     t['y'] = y_obj
                     changed = True
             if sid not in proj_act and human:

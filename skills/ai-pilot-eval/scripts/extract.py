@@ -16,7 +16,8 @@ Usage:
 Besides what the X rater needs, each turn carries a compact `y` field with AI Proficiency (Y axis)
 evidence: model and effort used, the settings commands typed before it (/model, /clear … — dropped
 from `user` because they are not thinking), tools called, images, background agents, how long the
-AI then worked on its own (`at`, seconds) and whether the next message corrected it (`fix`). Each
+AI then worked on its own (`at`, seconds), whether the next message corrected it (`fix`), the main thread's peak
+context while serving it (`ctx`, percent of the model's window) and automatic compactions during it (`ac`). Each
 session's AI-active intervals go to activity.json for ymeasure.py. --no-y leaves all of that out.
 """
 import argparse
@@ -41,6 +42,19 @@ DROP_SLASH = {'clear', 'compact', 'model', 'exit', 'resume', 'config', 'status',
               'context', 'help', 'fast', 'effort', 'rename', 'reload-plugins', 'reload-skills',
               'permissions', 'plugin', 'doctor', 'statusline', 'login', 'logout', 'theme'}
 COMPACT = re.compile(r'^(This session is being continued|Summary:|<summary>|Analysis:)', re.I)
+# Y2 context load: context window by model id. Claude 5 models (and any '[1m]' model) have 1M tokens; others 200K.
+# A prompt larger than the assumed window proves a bigger one, so the window never falls below what was observed.
+CTX_1M = re.compile(r'\[1m\]|-1m\b|opus-[5-9]|sonnet-[5-9]|fable', re.I)
+
+
+def ctx_window(model, peak=0):
+    w = 1_000_000 if CTX_1M.search(str(model or '')) else 200_000
+    return w if peak <= w else max(1_000_000, peak)
+
+
+def ctx_pct(model, peak):
+    """Context occupancy of the main thread, percent of the model's window (Y2 context load)."""
+    return min(100, round(100 * peak / ctx_window(model, peak))) if peak else None
 FLAG = re.compile(r'需要你|你决定|你定|要不要|是否要|注意|风险|不可逆|无法恢复|没有提交|未提交|没有推送|替代|'
                   r'改成了|删掉|删除了|去掉了|没做|未做|限制|代价|取舍|⚠|decide|risk|warning|note:|'
                   r'irreversible|instead|replaced|removed|skipped|trade-?off', re.I)
@@ -216,6 +230,14 @@ def extract_session(path, since, until, only, skip, want_y=True):
         ts = parse_ts(d['timestamp'])
         if not ts or ts < since or ts >= until:
             continue
+        cm = d.get('compactMetadata') if d.get('type') == 'system' else None
+        if cm and cur:
+            # Y2: an automatic compaction means the context ran full while this instruction was being served;
+            # a manual one is the /compact the user typed (already in `pre` of the next instruction)
+            if cm.get('trigger') == 'auto':
+                cur['_y']['ac'] += 1
+            cur['_y']['ctx'] = max(cur['_y']['ctx'], int(cm.get('preTokens') or 0))
+            continue
         if d.get('type') == 'user':
             c = d.get('message', {}).get('content')
             if isinstance(c, list) and any(isinstance(b, dict) and b.get('type') == 'tool_result' for b in c):
@@ -258,7 +280,8 @@ def extract_session(path, since, until, only, skip, want_y=True):
             raw = d.get('message', {}).get('content')
             img = sum(1 for b in raw if isinstance(b, dict) and b.get('type') == 'image') if isinstance(raw, list) else 0
             cur = {'session': sid, 'ts': d['timestamp'][:16], 'user': c[:3000], '_texts': [], '_t': ts.timestamp(),
-                   '_out': False, '_y': {'pre': pre, 'img': img, 'models': {}, 'eff': {}, 'tools': {}, 'bg': 0, 'am': []}}
+                   '_out': False, '_y': {'pre': pre, 'img': img, 'models': {}, 'eff': {}, 'tools': {}, 'bg': 0, 'am': [],
+                                         'ctx': 0, 'ac': 0}}
             if withdrawn:
                 cur['withdrawn'] = withdrawn
             pre, withdrawn = [], []
@@ -273,6 +296,10 @@ def extract_session(path, since, until, only, skip, want_y=True):
                 y['models'][mdl] = y['models'].get(mdl, 0) + 1
             if d.get('effort'):
                 y['eff'][str(d['effort'])] = y['eff'].get(str(d['effort']), 0) + 1
+            u = d.get('message', {}).get('usage')
+            if isinstance(u, dict):                   # main thread only: subagents have contexts of their own
+                y['ctx'] = max(y['ctx'], sum(int(u.get(k) or 0) for k in
+                                             ('input_tokens', 'cache_read_input_tokens', 'cache_creation_input_tokens')))
             for b in d.get('message', {}).get('content') or []:
                 if not isinstance(b, dict):
                     continue
@@ -330,9 +357,12 @@ def extract_session(path, since, until, only, skip, want_y=True):
             out['m'] = max(y['models'], key=y['models'].get).replace('claude-', '')
         if y['eff']:
             out['eff'] = max(y['eff'], key=y['eff'].get)
-        for k in ('pre', 'img', 'bg', 'am'):
+        for k in ('pre', 'img', 'bg', 'am', 'ac'):
             if y[k]:
                 out[k] = y[k]
+        c = ctx_pct(max(y['models'], key=y['models'].get) if y['models'] else None, y['ctx'])
+        if c:
+            out['ctx'] = c
         if y['tools']:
             out['tools'] = dict(sorted(y['tools'].items(), key=lambda x: -x[1])[:8])
         if act:

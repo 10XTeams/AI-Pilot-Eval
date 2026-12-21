@@ -251,6 +251,10 @@ def extract_session(path, since, until):
                 elif isinstance(last, dict):
                     step = last
                 when = ex.parse_ts(d.get('timestamp') or '')
+                win = info.get('model_context_window')
+                if cur is not None and isinstance(last, dict) and isinstance(win, (int, float)) and win > 0:
+                    # Y2 context load: this call's prompt (input includes cached input) as a share of the window
+                    cur['ctx'] = max(cur.get('ctx') or 0, min(100, round(100 * (last.get('input_tokens') or 0) / win)))
                 if step and cur is not None and when:
                     cr, cw = step.get('cached_input_tokens') or 0, step.get('cache_write_input_tokens') or 0
                     ex.add_usage(cur, when.timestamp(), tc.get('model') or cur.get('model'),

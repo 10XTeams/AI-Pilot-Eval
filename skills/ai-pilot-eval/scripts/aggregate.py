@@ -41,9 +41,16 @@ ATT = {'T1': '求真', 'T2': '开放', 'T3': '好奇', 'T4': '独立', 'T5': '�
 # AI Proficiency (Y axis), docs/Y轴-AI熟练度.md section 7
 YD = ['Y1', 'Y2', 'Y3', 'Y4', 'Y5', 'Y6']
 YW = {'Y1': 10, 'Y2': 20, 'Y3': 10, 'Y4': 15, 'Y5': 25, 'Y6': 20}   # Y2.0: long runs weigh more
-Y_RUBRIC_VERSION = 'Y2.0'   # bump with YMIX or the reference points, so old and new Y scores stay distinguishable
+Y_RUBRIC_VERSION = 'Y2.1'   # bump with YMIX or the reference points, so old and new Y scores stay distinguishable
 YREFS_DATE = '2026-12-20'     # must match ymeasure.REFS['date']; older ymeasure.json files carry the old reference points
 Y_MIDHIGH = {'Y5'}         # dimensions scored on medium/high-demand problems only (long runs: its measurement is too)
+YMIX2 = 0.5                # Y2 = 0.5 × behaviour + 0.5 × measured context load (context_measure), Y2.1
+Y2_HIGH_OK = 0.10          # share of instructions served at >= 60 % of the context window that still earns all of the load part
+Y2_HIGH_BAD = 0.40         # ... at or above this share the load part is 0, and Y2 is capped at Y2_CAP ("often")
+Y2_CAP = 0.5               # = a raw 3: Y2's ceiling when the context often runs above 60 %
+Y2_LOAD_W = 0.7            # measured Y2 = 0.7 × load + 0.3 × handling (share of high-load runs the user ended)
+Y2_MIN_TURNS = 30          # fewer instructions with a context reading: no measured part
+Y2_MIN_EPISODES = 3        # fewer high-load runs that ended one way or the other: handling is left out
 YMIX3 = 0.5                # Y3 = 0.5 × behaviour + 0.5 × measured tool set-up and use (tool_measure)
 Y3_TRIGGER_FULL = 0.20     # share of medium/high problems that used a skill, MCP or subagent that earns the full trigger part
 Y3_MIN_PROBLEMS = 10       # fewer medium/high problems: the trigger part is left out
@@ -144,6 +151,15 @@ def merge_measure(ms):
     turns = {}
     for m in ms:
         turns.update(m.get('turns') or {})
+    cs = [m['context'] for m in ms if m.get('context')]
+    ctx = None
+    if cs:
+        ctx = {k: cs[0][k] for k in ('high_pct', 'very_pct')}
+        for k in ('turns', 'high', 'very', 'auto_compact', 'compact', 'clear'):
+            ctx[k] = sum(x.get(k) or 0 for x in cs)
+        ctx['episodes'] = {k: sum((x.get('episodes') or {}).get(k) or 0 for x in cs) for k in ('handled', 'auto', 'ended', 'other')}
+        big_c = max(cs, key=lambda x: x.get('turns') or 0)
+        ctx['p50'], ctx['p90'] = big_c.get('p50'), big_c.get('p90')
     return {'sessions': s('sessions'), 'subagent_runs': s('subagent_runs'), 'present_hours': round(s('present_hours'), 1),
             'active_minutes': am, 'fo_obs': round(s('active_sum') / am, 3) if am else None,
             'streams': round(s('streams_sum') / sm, 3) if sm else None,
@@ -153,7 +169,7 @@ def merge_measure(ms):
             'ai_hours': round(ait, 1), 'ai_hours_present': round(aip, 1),
             'away_share': round(1 - aip / ait, 3) if ait else None,
             'it': big.get('it'), 'fo_pred': round((aip + ith) / ith, 2) if ith else None,
-            'queue_wait': big.get('queue_wait'), 'params': big.get('params'), 'turns': turns}
+            'queue_wait': big.get('queue_wait'), 'params': big.get('params'), 'turns': turns, 'context': ctx}
 
 
 def at_dist(turns, tmap, level):
@@ -370,6 +386,28 @@ def tool_measure(problems, tmap, uses, wb, stats=None):
     return {'setup': setup, 'trigger': trig, 'score': round(sum(xs) / len(xs), 3)}
 
 
+def context_measure(ym):
+    """Measured part of Y2 (Y2.1): context load = how often instructions were served with the main thread's context at
+    or above 60 % of the window (Y2_HIGH_OK or less → 1, Y2_HIGH_BAD or more → 0, linear between), and handling = of the
+    high-load runs that ended, the share the user ended with /compact or /clear rather than an automatic compaction.
+    None when fewer than Y2_MIN_TURNS instructions carry a context reading."""
+    c = (ym or {}).get('context')
+    if not c or (c.get('turns') or 0) < Y2_MIN_TURNS:
+        return None
+    share = c['high'] / c['turns']
+    load = clip((Y2_HIGH_BAD - share) / (Y2_HIGH_BAD - Y2_HIGH_OK))
+    e = c.get('episodes') or {}
+    closed = (e.get('handled') or 0) + (e.get('auto') or 0)
+    handling = (e.get('handled') or 0) / closed if closed >= Y2_MIN_EPISODES else None
+    score = load if handling is None else Y2_LOAD_W * load + (1 - Y2_LOAD_W) * handling
+    return {'turns': c['turns'], 'high': c['high'], 'high_share': round(share, 3), 'very_share': round(c['very'] / c['turns'], 3),
+            'high_pct': c.get('high_pct', 60), 'p50': c.get('p50'), 'p90': c.get('p90'),
+            'compact': c.get('compact'), 'clear': c.get('clear'), 'auto_compact': c.get('auto_compact'), 'episodes': e,
+            'load': round(load, 3), 'handling': None if handling is None else round(handling, 3),
+            'often': share >= Y2_HIGH_BAD, 'cap': Y2_CAP, 'ok_at': Y2_HIGH_OK, 'bad_at': Y2_HIGH_BAD, 'load_w': Y2_LOAD_W,
+            'score': round(score, 3)}
+
+
 def y_summary(problems, tmap, ym, wb, x_total, uses=None, tt=None, own=None, stats=None):
     yp = [p for p in problems if p.get('y')]
     if not yp:
@@ -396,15 +434,19 @@ def y_summary(problems, tmap, ym, wb, x_total, uses=None, tt=None, own=None, sta
             m5 = round(clip(log(max(p90, 1) / refs['at_lo_s']) / log(refs['at_hi_s'] / refs['at_lo_s'])), 3)
     tm3 = tool_measure(problems, tmap, uses or {}, wb, stats)
     m3 = tm3['score'] if tm3 else None
+    cm2 = context_measure(ym)
+    m2 = cm2['score'] if cm2 else None
     om = own_measure(problems, tmap, tt or {}) if own is not None else None     # only when the user declared (Step 1c)
     m6 = om['score'] if om else None
     dims = {}
     for k in YD:
         b, n = d[k]['behavior'], d[k]['n']
-        m = {'Y3': m3, 'Y4': m4, 'Y5': m5, 'Y6': m6}.get(k)
-        mix = {'Y3': YMIX3, 'Y6': YMIX6}.get(k, YMIX)
+        m = {'Y2': m2, 'Y3': m3, 'Y4': m4, 'Y5': m5, 'Y6': m6}.get(k)
+        mix = {'Y2': YMIX2, 'Y3': YMIX3, 'Y6': YMIX6}.get(k, YMIX)
         counted = b is not None and n >= MIN_N
         sc = (mix * b + (1 - mix) * m if m is not None else b) if counted else None
+        if k == 'Y2' and sc is not None and cm2 and cm2['often']:
+            sc = min(sc, Y2_CAP)                  # the context often runs above 60 %: Y2 at most a raw 3
         dims[k] = {'score': None if sc is None else round(sc, 3), 'behavior': b, 'mean': d[k]['mean'], 'n': n, 'mix': mix,
                    'measured': m, 'weight': YW[k], 'counted': counted}
     cov = [k for k in YD if dims[k]['counted']]
@@ -453,7 +495,7 @@ def y_summary(problems, tmap, ym, wb, x_total, uses=None, tt=None, own=None, sta
         usage['declared'] = (own or {}).get('declared')
         usage['long_runs'] = long_runs(problems, ym)
     return {'dims': dims, 'total': total, 'total_max': 100, 'level': lv, 'covered': len(cov), 'mix': YMIX, 'tools': tm3,
-            'own': om, 'usage': usage,
+            'own': om, 'usage': usage, 'context': cm2,
             'scoring': Y_RUBRIC_VERSION, 'refs_date': refs.get('date'), 'refs_stale': refs_stale,
             'gates': {'y4_min_minutes': Y4_MIN_MINUTES, 'y5_min_episodes': Y5_MIN_EPISODES},
             'min_dims': Y_MIN_DIMS, 'weak': ranked[:2], 'strong': ranked[::-1][:2],

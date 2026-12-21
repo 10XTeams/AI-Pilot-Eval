@@ -18,6 +18,10 @@ Uses the fan-out model of Olsen & Wood (CHI 2004), see docs/Y轴-AI熟练度.md 
 Per instruction (tid): AI work until the next human action in that session (`y.at` from
 extract.py), whether it was corrected, and whether it ran mostly while the user was away.
 Y5 is scored in aggregate.py, because only medium/high-demand problems count.
+Context load (Y2's measured part, scored in aggregate.py): per instruction, the main thread's peak context as a
+percent of the model's window (`y.ctx`). `high` = instructions served at >= CTX_HIGH %; an episode is a run of such
+instructions in one conversation, ended by the user (/compact or /clear before the next instruction), by an automatic
+compaction (`y.ac`), or by the conversation ending (not counted either way).
 
 Usage: ymeasure.py --data DIR --out ymeasure.json
 """
@@ -28,6 +32,10 @@ from datetime import datetime, timezone
 from pathlib import Path
 
 IT_CAP = 600
+CTX_HIGH = 60     # percent of the context window above which an instruction counts as served at high load
+CTX_VERY = 80
+MANAGE = ('/clear', '/compact')
+CLEAR_GAP = 3600  # seconds: a conversation opened with /clear this soon after one that ended at high load handles it
 PRESENCE_GAP = 900
 # at_lo_s 45 s = population median turn (Anthropic 2026-02); at_hi_s 1 h is set above the published P99.9 (~45 min)
 # to leave headroom as models run longer; c_ref 4 from Jellyfish, applied to parallel lines (sessions and concurrent
@@ -51,6 +59,63 @@ def pct(xs, q):
 
 def active(iv, m):
     return any(a <= m < b for a, b in iv)
+
+
+def _ts(s):
+    dt = datetime.fromisoformat(s[:-1] + '+00:00' if s.endswith('Z') else s)
+    return (dt if dt.tzinfo else dt.replace(tzinfo=timezone.utc)).timestamp()
+
+
+def context_load(d, manifest):
+    """Y2 context load over the selected conversations (see the module docstring). Raw counts, so that several
+    machines' files can be merged. A conversation that ends in a high-load run counts as handled when the user's next
+    conversation in the same project, started within CLEAR_GAP of it, opens with /clear (Claude Code starts a new
+    conversation file on /clear)."""
+    c = {'high_pct': CTX_HIGH, 'very_pct': CTX_VERY, 'turns': 0, 'high': 0, 'very': 0,
+         'auto_compact': 0, 'compact': 0, 'clear': 0,
+         'episodes': {'handled': 0, 'auto': 0, 'ended': 0, 'other': 0}}
+    peaks, by_sess = [], defaultdict(list)
+    for name, p in manifest['projects'].items():
+        f = d / p['file']
+        if f.exists():
+            for t in json.loads(f.read_text())['turns']:
+                by_sess[(name, t['session'])].append(t)
+    ends = defaultdict(list)                          # project -> [(first ts, last ts, ended high, opens with /clear)]
+    for (name, _), ts in by_sess.items():
+        ts.sort(key=lambda t: t['ts'])
+        ep = False                                    # a high-load run is open
+        for y in (t.get('y') or {} for t in ts):
+            pre = ' '.join(y.get('pre') or [])
+            c['compact'] += pre.count('/compact')
+            c['clear'] += pre.count('/clear')
+            c['auto_compact'] += y.get('ac') or 0
+            if ep and any(m in pre for m in MANAGE):  # the user ended the run
+                c['episodes']['handled'] += 1
+                ep = False
+            x = y.get('ctx')
+            if x:
+                c['turns'] += 1
+                peaks.append(x)
+                c['high'] += x >= CTX_HIGH
+                c['very'] += x >= CTX_VERY
+            if x and x >= CTX_HIGH:
+                ep = True
+                if y.get('ac'):                       # the context ran full and was compacted automatically
+                    c['episodes']['auto'] += 1
+                    ep = False
+            elif ep:
+                c['episodes']['other'] += 1           # fell below the line with no command the logs show
+                ep = False
+        first_pre = ' '.join((ts[0].get('y') or {}).get('pre') or [])
+        ends[name].append((_ts(ts[0]['ts']), _ts(ts[-1]['ts']), ep, '/clear' in first_pre))
+    for ss in ends.values():
+        for a0, a1, high, _ in ss:
+            if not high:
+                continue
+            nxt = [b0 for b0, _, _, clr in ss if clr and a1 <= b0 <= a1 + CLEAR_GAP]
+            c['episodes']['handled' if nxt else 'ended'] += 1
+    c['p50'], c['p90'] = pct(peaks, .5), pct(peaks, .9)
+    return c
 
 
 def main():
@@ -178,6 +243,7 @@ def main():
                 turns[t['tid']] = [y['at'], y.get('fix', 0), away]
 
     out = {
+        'context': context_load(d, manifest),
         'sessions': len(S), 'projects': len({n for n, _ in S}),
         'subagent_runs': sum(len(r['subs']) for r in S.values()),
         'present_hours': round(P / 60, 1), 'presence_windows': len(windows),

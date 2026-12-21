@@ -836,7 +836,7 @@ if(Y){
     const beh=d.behavior==null?el('span','muted','—'):el('span',null,pc(d.behavior));
     if(!d.counted){const w=el('span');w.append(txt(wp(d.weight)),el('small',null,L.yc_w_out));
       return {cls:'yc-out',cells:[nmc,mean,beh,el('span','yc-why',d.n?T('yc_few',{min:MINN,n:d.n}):L.yc_na),el('span','muted','—'),w,el('span','muted','—')]}}
-    const isM=k==='Y3'||k==='Y4'||k==='Y5'||k==='Y6',dm=d.mix??MIX;const mx=!isM?el('span','muted',L.yc_only_b):d.measured==null?el('span','yc-why',L.yc_no_meas):el('span','yc-mix',T('yc_mix',{b:pc(d.behavior),wb:pc(dm),m:pc(d.measured),wm:pc(1-dm)}));
+    const isM=k==='Y2'||k==='Y3'||k==='Y4'||k==='Y5'||k==='Y6',dm=d.mix??MIX;const mx=!isM?el('span','muted',L.yc_only_b):d.measured==null?el('span','yc-why',L.yc_no_meas):el('span','yc-mix',T('yc_mix',{b:pc(d.behavior),wb:pc(dm),m:pc(d.measured),wm:pc(1-dm)}));
     const w=el('span');w.append(txt(wp(d.weight_adj)));if(Math.abs(d.weight_adj-d.weight)>.05)w.append(el('small',null,T('yc_w_orig',{w:wp(d.weight)})));
     const pt=el('span','b yc-pts');pt.append(txt(f1(d.points)),el('small','ycmax',` / ${f1(d.weight_adj)}`));
     return [nmc,mean,beh,mx,el('span','b',pc(d.score)),w,pt]});
@@ -895,6 +895,7 @@ if(Y){
     cards.append(card(L.m_streams,M.fo_obs==null?'—':M.fo_obs.toFixed(2),L.m_streams_d),card(L.m_away,pc(M.away_share),L.m_away_d),
       card(L.m_queue,`${hm((M.queue_wait||{}).p50_s)} / ${hm((M.queue_wait||{}).p90_s)}`,L.m_queue_d),card(L.m_present,T('m_hours',{p:f1(M.present_hours),a:f1(M.ai_hours)}),L.m_present_d),
       card(L.m_pred,M.fo_pred==null?'—':M.fo_pred.toFixed(2),L.m_pred_d));
+    const CX=Y.context;if(CX){const e=CX.episodes||{};cards.append(card(T('m_ctx',{h:CX.high_pct}),pc(CX.high_share),T(CX.often?'m_ctx_d_often':'m_ctx_d',{n:CX.turns,p90:CX.p90??'—',c:CX.compact||0,l:CX.clear||0,a:CX.auto_compact||0,eh:e.handled||0,ea:e.auto||0,s:pc(CX.score)})))}
     br.append(exhibit(L.ex_y_ref,[cards],true));
     const lowRow=[];
     if(AD&&AD.n){const mxn=Math.max(...AD.buckets.map(b=>b.n),1);

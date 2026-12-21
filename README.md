@@ -80,6 +80,18 @@ The report is a 16:9 slide deck (one PDF page per slide): a contents page up fro
 
 ## Scoring changes
 
+### 2026-12-20 · AI proficiency rubric Y2.1 (plugin 0.7.1)
+
+**Y2 Context now includes measured context load.** The extractor records each instruction's peak main-thread context (percent of the model's window; subagents excluded) and automatic compactions.
+
+| Change | Before | Now |
+|---|---|---|
+| Y2 score | Behaviour only; `/clear` and `/compact` were rater hints, automatic compactions were dropped | **50% behaviour + 50% measured**. Measured = 70% load + 30% handling. Load is the share of instructions served at ≥ 60% context (≤ 10% full marks, ≥ 40% zero). Handling looks at how high-load runs end: `/compact` or `/clear` (including a new conversation opened with `/clear` within an hour) counts as handled, an automatic compaction as not |
+| Often above 60% | No penalty | When ≥ 40% of instructions run above 60%, Y2 is capped at 0.5 (a raw 3) |
+| Raters | Could not see how full the context was | Each turn carries `ctx` and `ac`; a problem mostly above 60% with no compaction or clearing → Y2 at most 2; with an automatic compaction or ≥ 80% → 1 |
+
+**Effect on scores**: Y2 is 20 of the 100 AI proficiency points. People who keep the context lean gain slightly; people who often work above 60% get at most 10 points for Y2, 3–8 fewer than before. One user's 30 days: 3.1% of 1,817 instructions above 60%, 7 of 10 high-load runs handled by the user, measured 0.91.
+
 ### 2026-12-20 · Think intensity rubric v4.9–v5.0, AI proficiency rubric Y2.0 (plugin 0.7.0)
 
 **A new step: declare the tools you wrote.** After choosing projects, the skills, subagents and MCP servers those conversations used are listed (one row per plugin, with its source for reference) and you declare which are yours (`tools.py`). Nothing is pre-ticked or assumed: committing a project's configuration does not mean you wrote the tools it wires in.
