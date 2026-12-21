@@ -317,7 +317,9 @@
    "A problem with consequence 2 (irreversible or outward-facing) is at least medium thinking demand.",
    "Anything involving security exposure (including fixing a security issue) scores consequence 2.",
    "If you proposed a hypothesis and asked AI to test it, uncertainty is at least 1.",
-   "\"Key decisions\" are about what to do, how far to go and which consequences to accept; how to do it is execution detail and does not count."
+   "\"Key decisions\" are about what to do, how far to go and which consequences to accept; how to do it is execution detail and does not count.",
+   "Checks, gates and rules you wrote into your own skills count as your judgment: a check that ran and whose result you looked at counts as your verification; a gate counts as a safeguard you set.",
+   "A /goal or /loop is judged on its own input: when it states the basis, the standard and the scope, the decisions it settles are yours; when it only asks AI for a result, decisions AI makes during the run are not."
   ],
   "ex_feat": "Scoring the five features",
   "th_feat": [
@@ -487,7 +489,7 @@
   "ch_y_title": "AI proficiency {t} ({lv}): strongest in {s}, weakest in {w}",
   "ch_y_sub": "This chapter looks at whether the tools were used well and fully. Shortfalls here slow the work, raise its cost and limit what you can take on; the quality of decisions is judged on the other axis. Each problem is first checked for an opportunity to use the skill; without one it is not scored.",
   "y_b1_k": "How it is scored",
-  "y_b1": "Each problem gets 1–5, weighted by difficulty (low 1, medium 2, high 3); tools, parallel work and long runs also take in a measured part: tools at behaviour 50% and measured 50%, parallel work and long runs at behaviour 30% and measured 70%.",
+  "y_b1": "Each problem gets 1–5, weighted by difficulty (low 1, medium 2, high 3); tools, workbench, parallel work and long runs also take in a measured part: tools and workbench at behaviour 50% and measured 50%, parallel work and long runs at behaviour 30% and measured 70%.",
   "y_b2_k": "Relation to think intensity",
   "y_b2": "The axes are separate: verifying, understanding and gatekeeping count under think intensity and are not scored again here.",
   "y_mean": "{m} (n{n})",
@@ -511,7 +513,7 @@
    "Enough data?",
    "Measured score"
   ],
-  "m_note": "Parallel work is sampled per minute while you were at the computer and at least one line was working; each session counts the larger of \"main thread working\" and \"subagents running at that moment\", so several subagents running together in one conversation count as several lines. Run length counts only uncorrected instructions in medium- and high-demand problems.",
+  "m_note": "Parallel work is sampled in every minute at least one line was working, including while you were away from the computer (keeping several lines running unattended is part of the skill); each session counts the larger of \"main thread working\" and \"subagents running at that moment\", so several subagents running together in one conversation count as several lines. Run length counts only uncorrected instructions in medium- and high-demand problems.",
   "q_x": "Think intensity →",
   "q_y": "AI proficiency →",
   "cross_line": "Of the {n} problems scoring high on parallel work or long runs (4–5), {s} were verified by you or a workflow and {N} were checked by no one; across all medium- and high-demand problems the share is {b}.",
@@ -530,19 +532,19 @@
    ],
    [
     "Behaviour",
-    "1–5 mapped to 0–100%, averaged with difficulty weights (low 1, medium 2, high 3); long runs count medium- and high-demand problems only"
+    "1–5 mapped to 0–100%, averaged with difficulty weights (low 1, medium 2, high 3); long runs count medium- and high-demand problems only; a /goal or /loop that only asks for a result scores at most 2 on long runs"
    ],
    [
     "Measured",
-    "Parallel: parallel lines working at once (sessions and subagents running together in one conversation), 1 = 0% and 4 = 100% (log); long runs: P90 of uncorrected run length in medium/high problems, 45 s = 0% and 1 h = 100% (log)"
+    "Parallel: parallel lines working at once (sessions and subagents running together in one conversation, including while you were away), 1 = 0% and 4 = 100% (log); long runs: P90 of uncorrected run length in medium/high problems, 45 s = 0% and 1 h = 100% (log); long runs leave out /goal and /loop runs that only ask for a result; workbench: how many of your own tools were used (3 earns all) and the share of medium/high problems that used one (20% earns all), half each"
    ],
    [
     "Combined",
-    "Tools = behaviour 50% + measured 50% (set-up and use); parallel and long runs = behaviour 30% + measured 70% (the measurement leads); behaviour only when the data is too thin; the others are behaviour only"
+    "Tools = behaviour 50% + measured 50% (set-up and use); workbench = behaviour 50% + measured 50% (when you declared your own tools); parallel and long runs = behaviour 30% + measured 70% (the measurement leads); behaviour only when the data is too thin; the others are behaviour only"
    ],
    [
     "Weights",
-    "Models 15%, context 20%, tools 15%, parallel 15%, long runs 15%, workbench 20%; dimensions with fewer than 3 problems are left out and their weight shared out in proportion"
+    "Models 10%, context 20%, tools 10%, parallel 15%, long runs 25%, workbench 20%; dimensions with fewer than 3 problems are left out and their weight shared out in proportion"
    ],
    [
     "Levels",
@@ -718,7 +720,7 @@
    "⑤ × Weight",
    "⑥ = Points / max"
   ],
-  "yc_legend": "How to read it: ① each problem gets 1–5 on each dimension; the difficulty-weighted average (low 1, medium 2, high 3) is the behaviour mean, n is the number of problems rated. ② Behaviour score = (mean − 1) ÷ 4: 1 is 0%, 5 is 100%, and only 3 is half. ③ Tools, parallel work and long runs also take in a measurement: tools at behaviour 50% + measured 50% (set-up and use), parallel work and long runs at behaviour × {wb} + measured × {wm}; with too little data, behaviour only (see {sec} for the measurements). ④ For the other dimensions the dimension score is the behaviour score. ⑤ Dimension score times weight ⑥ gives the points; the points add up to the total (out of 100). A dimension with fewer than {min} problems is not scored.",
+  "yc_legend": "How to read it: ① each problem gets 1–5 on each dimension; the difficulty-weighted average (low 1, medium 2, high 3) is the behaviour mean, n is the number of problems rated. ② Behaviour score = (mean − 1) ÷ 4: 1 is 0%, 5 is 100%, and only 3 is half. ③ Tools, workbench, parallel work and long runs also take in a measurement: tools at behaviour 50% + measured 50% (set-up and use), workbench at behaviour 50% + measured 50% (your own tools, built and used), parallel work and long runs at behaviour × {wb} + measured × {wm}; with too little data, behaviour only (see {sec} for the measurements). ④ For the other dimensions the dimension score is the behaviour score. ⑤ Dimension score times weight ⑥ gives the points; the points add up to the total (out of 100). A dimension with fewer than {min} problems is not scored.",
   "yc_only_b": "behaviour only",
   "yc_mix": "behaviour {b} × {wb} + measured {m} × {wm}",
   "yc_no_meas": "not enough log data, behaviour only",
@@ -997,7 +999,7 @@
   "sl_act_title": "{n} items need attention first, starting with \"{w}\"",
   "sl_act_title_none": "Current habits can be kept; the next step is to apply them to more tasks",
   "sl_yc_title": "AI proficiency {t} is a weighted sum of six dimensions; {w} loses the most points ({l})",
-  "sl_yc_sub": "Read left to right: the behaviour mean becomes a behaviour score, tools, parallel work and long runs add their measurements, and each score is weighted.",
+  "sl_yc_sub": "Read left to right: the behaviour mean becomes a behaviour score, tools, workbench, parallel work and long runs add their measurements, and each score is weighted.",
   "sl_yev_title": "{s} has the strongest evidence; {w} has the most room to grow",
   "sl_yev_sub": "Each dimension shows its highest- and lowest-rated problem with the reason, for checking.",
   "sl_wt_title": "{w} problems are the most common ({n}, {p}); sample sizes differ widely by work type",
@@ -1108,7 +1110,7 @@
   "ov_others": "THE OTHER THREE QUADRANTS",
   "sl_ytool_title": "{u} of medium- and high-demand problems used a skill, MCP server or subagent; tool set-up scores {c}",
   "sl_ytool_title_one": "Tool set-up and actual use make up the measured part of tools and extensions",
-  "sl_ytool_sub": "Half of the measured part is set-up (skills, subagents and MCP servers configured; instruction files by project), half is actual use: medium- and high-demand problems only, with {f} or more earning the full part.",
+  "sl_ytool_sub": "Half of the measured part is set-up (skills, subagents and MCP servers configured; instruction files by non-simple project), half is actual use: medium- and high-demand problems only, with {f} or more earning the full part.",
   "ex_ytool_setup": "Tool set-up",
   "ex_ytool_trig": "Actual use (medium- and high-demand problems)",
   "th_ytool": [
@@ -1125,15 +1127,63 @@
   "ytool_off": "not configured",
   "ytool_rules_v": "{a} of {b} projects",
   "ytool_setup_sum": "Set-up score (mean of four)",
-  "ytool_setup_note": "Skills, subagents and MCP servers count user-level, project-level and installed-plugin ones; any at all earns the item. Instruction files count the share of projects that have one.",
+  "ytool_setup_note": "Skills, subagents and MCP servers count user-level, project-level and installed-plugin ones; any at all earns the item. Instruction files count the share of projects that have one; simple projects are left out (below).",
   "ytool_missing": "{n} projects without an instruction file: {list}",
   "ytool_trig_note": "Base: {b} medium- and high-demand problems (low-demand ones excluded); a problem counts when any of its instructions used one. {f} or more earns the full part, less is pro rata. Subagents include those the AI started itself.",
   "ytool_calc_h": "HOW IT COMBINES",
   "ytool_calc_m": "Measured",
   "ytool_calc_m_v": "set-up {c} × 50% + use {t} × 50% = {m}",
   "ytool_calc_y": "Tools and extensions",
-  "ytool_calc_y_v": "behaviour {b} × 50% + measured {m} × 50% = {s}, {p} points (weight 15%)",
-  "y_of_max": "max {m} · weight {w}"
+  "ytool_calc_y_v": "behaviour {b} × 50% + measured {m} × 50% = {s}, {p} points (weight {w})",
+  "y_of_max": "max {m} · weight {w}",
+  "sl_tu_title": "{n} tools used, {o} of them written by you, appearing in {p} of the medium- and high-demand problems",
+  "sl_tu_title_none": "{n} tools used, none confirmed as written by you",
+  "sl_tu_sub": "How many problems used each tool, who triggered it, and the verification and safeguard verdicts on those problems; your own tools count toward the measured part of workbench (Y6).",
+  "ex_tu_table": "Tool use (by number of problems)",
+  "th_tu": [
+   "Tool",
+   "Type",
+   "Yours",
+   "Problems (med/high)",
+   "You / AI triggered",
+   "Verification U·F·N",
+   "Safeguards U·F·N"
+  ],
+  "tu_kind": {
+   "plugin": "Plugin",
+   "skill": "Skill",
+   "agent": "Subagent",
+   "mcp": "MCP"
+  },
+  "tu_note": "\"You\" means your input named the tool (a slash command or its name); the rest were called by AI on its own. Verification and safeguards count medium- and high-demand problems only. A plugin row combines its skills, subagents and MCP servers.",
+  "tu_unused": "Set up but not used in this period: {list}",
+  "ex_tu_own": "Measured part of workbench (Y6)",
+  "tu_calc_built": "Built",
+  "tu_calc_built_v": "{n} of your own tools used in this period ({f} or more earns all) → {s}",
+  "tu_calc_use": "Used",
+  "tu_calc_use_v": "{u} / {b} medium/high problems used one of your tools ({p}; {f} earns all) → {s}",
+  "tu_calc_use_few": "Fewer than 10 medium/high problems: built only",
+  "tu_calc_y6": "Y6",
+  "tu_calc_y6_v": "behaviour {b} × 50% + measured {m} × 50% = {s}, {p} points (weight {w})",
+  "ex_tu_long": "Input of long-running commands (/goal, /loop)",
+  "th_long": [
+   "Input",
+   "Runs",
+   "AI work time",
+   "Long-run measure"
+  ],
+  "long_basis": {
+   "充分": "States basis and standard",
+   "部分": "States one of the two",
+   "简单": "Only asks for a result"
+  },
+  "long_in": "counted",
+  "long_out": "left out",
+  "long_note": "Judged on the command itself: what to follow, when it counts as done, how far it reaches. Runs that only ask AI for a result are left out of the long-run measure and score at most 2 on behaviour; when the input is clear, the decisions it settles are yours.",
+  "tu_own_declared": "declared",
+  "tu_not_declared": "You did not declare which tools you wrote, so workbench is scored on behaviour only; declaring adds the measured part (built and used).",
+  "tu_none_declared": "You declared that none of these tools are yours, so the measured part of workbench is 0.",
+  "ytool_simple": "{n} simple projects need no instruction file (fewer than {t} instructions or {s} conversations in the period, or no medium/high problem): {list}"
  },
  "verdict_short": {
   "U": "✓",

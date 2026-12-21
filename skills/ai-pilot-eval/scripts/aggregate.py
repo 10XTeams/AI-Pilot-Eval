@@ -7,7 +7,8 @@ file is given — inter-rater agreement. Several --results dirs can be merged (e
 per machine).
 
 When the raters also scored AI Proficiency (rubric-y.md), adds `y`: six dimensions weighted like X
-(低1 中2 高3), the measured parts of Y4/Y5 from ymeasure.py, a total out of 100 with its level,
+(低1 中2 高3), the measured parts of Y3–Y6 (Y4/Y5 from ymeasure.py, Y3 from the workbench and tool use, Y6 from the
+user's own tools marked by tools.py), the tool-use table for the report, a total out of 100 with its level,
 weak spots, scores per work type and the cross-axis check (were amplified outputs looked at, X ③).
 The two axes are never added together.
 
@@ -16,7 +17,7 @@ each project's turns (per local day and model, per agent, per task group, top pr
 
 Usage: aggregate.py --results DIR [--results DIR2 …] --out summary.json
                     [--rerate rerate.result.json] [--manifest manifest.json …]
-                    [--ymeasure ymeasure.json …] [--workbench workbench.json]
+                    [--ymeasure ymeasure.json …] [--workbench workbench.json] [--own-tools own_tools.json]
 """
 import argparse
 import importlib.util
@@ -27,7 +28,7 @@ from datetime import datetime, timedelta
 from math import log, log2
 from pathlib import Path
 
-RUBRIC_VERSION = '4.8'
+RUBRIC_VERSION = '5.0'
 MIN_N = 3  # a dimension needs at least this many problems to count toward the total
 W = {'低': 1, '中': 2, '高': 3}
 # the total is a weighted sum: each group owns a fixed share of 100 in proportion to W
@@ -39,14 +40,21 @@ FEATURES = ['不确定性', '主干决定数', '后果', '新颖度', '冲突']
 ATT = {'T1': '求真', 'T2': '开放', 'T3': '好奇', 'T4': '独立', 'T5': '审慎'}
 # AI Proficiency (Y axis), docs/Y轴-AI熟练度.md section 7
 YD = ['Y1', 'Y2', 'Y3', 'Y4', 'Y5', 'Y6']
-YW = {'Y1': 15, 'Y2': 20, 'Y3': 15, 'Y4': 15, 'Y5': 15, 'Y6': 20}
-Y_RUBRIC_VERSION = 'Y1.2'   # bump with YMIX or the reference points, so old and new Y scores stay distinguishable
+YW = {'Y1': 10, 'Y2': 20, 'Y3': 10, 'Y4': 15, 'Y5': 25, 'Y6': 20}   # Y2.0: long runs weigh more
+Y_RUBRIC_VERSION = 'Y2.0'   # bump with YMIX or the reference points, so old and new Y scores stay distinguishable
 YREFS_DATE = '2026-12-20'     # must match ymeasure.REFS['date']; older ymeasure.json files carry the old reference points
 Y_MIDHIGH = {'Y5'}         # dimensions scored on medium/high-demand problems only (long runs: its measurement is too)
 YMIX3 = 0.5                # Y3 = 0.5 × behaviour + 0.5 × measured tool set-up and use (tool_measure)
 Y3_TRIGGER_FULL = 0.20     # share of medium/high problems that used a skill, MCP or subagent that earns the full trigger part
 Y3_MIN_PROBLEMS = 10       # fewer medium/high problems: the trigger part is left out
 YMIX = 0.3                 # Y4/Y5 = 0.3 × behaviour + 0.7 × measured (measured-first; behaviour only when the logs are too thin)
+YMIX6 = 0.5                # Y6 = 0.5 × behaviour + 0.5 × measured own tools (own_measure), when tools.py ran
+Y6_BUILT_FULL = 3          # distinct own tools used in the period that earn all of the "built" half (log scale: 1 -> 0.5)
+Y6_USE_FULL = 0.20         # share of medium/high problems that used an own tool that earns all of the "use" half
+Y6_MIN_PROBLEMS = 10       # fewer medium/high problems: the use half is left out
+LONG_BASIS = ('充分', '部分', '简单')
+SIMPLE_MAX_TURNS = 20      # a project with fewer instructions than this in the period is simple: no rules file expected
+SIMPLE_MIN_SESSIONS = 3    # ... or with fewer conversations (no context to rebuild), or with no medium/high problem   # how well a /goal or /loop input states its basis (rubric.md); 简单 runs leave Y5's measure
 Y_MIN_DIMS = 4             # fewer covered dimensions: no Y total
 Y5_MIN_EPISODES = 10
 Y4_MIN_MINUTES = 60
@@ -139,7 +147,8 @@ def merge_measure(ms):
     return {'sessions': s('sessions'), 'subagent_runs': s('subagent_runs'), 'present_hours': round(s('present_hours'), 1),
             'active_minutes': am, 'fo_obs': round(s('active_sum') / am, 3) if am else None,
             'streams': round(s('streams_sum') / sm, 3) if sm else None,
-            'lines': round(s('lines_sum') / lm, 3) if lm else None,
+            'lines': round(s('lines_sum') / lm, 3) if lm else None, 'lines_minutes': lm,
+            'lines_scope': 'all' if all(m.get('lines_scope') == 'all' for m in ms) else None,
             'concurrency': big.get('concurrency'), 'idle_share': big.get('idle_share'),
             'ai_hours': round(ait, 1), 'ai_hours_present': round(aip, 1),
             'away_share': round(1 - aip / ait, 3) if ait else None,
@@ -189,7 +198,135 @@ def tool_use(manifest_paths):
     return out
 
 
-def tool_measure(problems, tmap, uses, wb):
+def tools_mod():
+    spec = importlib.util.spec_from_file_location('ti_tools_ag', Path(__file__).with_name('tools.py'))
+    m = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(m)
+    return m
+
+
+def turn_tools(manifest_paths):
+    """Per instruction (tid): every tool it used as (kind, name), the user's own tools among them (`own`, set by
+    tools.py) and the start of the user's words (to tell user-triggered from AI-triggered)."""
+    tm, out = tools_mod(), {}
+    for mp in manifest_paths:
+        mp = Path(mp)
+        m = json.loads(mp.read_text())
+        for p in (m.get('projects') or {}).values():
+            f = mp.parent / p['file']
+            if f.exists():
+                for t in json.loads(f.read_text()).get('turns') or []:
+                    out[t['tid']] = {'used': tm.used_in(t), 'own': set(t.get('own') or []), 'user': (t.get('user') or '')[:300]}
+    return out
+
+
+def own_measure(problems, tmap, tt):
+    """Measured part of Y6: half built (distinct own tools used in the rated turns, log scale), half use (share of
+    medium/high problems that used one; Y6_USE_FULL or more earns all of it)."""
+    names = {n for tid in tmap for n in (tt.get(tid) or {}).get('own', ())}
+    built = clip(log2(len(names) + 1) / log2(Y6_BUILT_FULL + 1))
+    base = [p for p in problems if p['demand']['level'] in ('中', '高')]
+    by_pid = defaultdict(bool)
+    for tid, pids in tmap.items():
+        if (tt.get(tid) or {}).get('own'):
+            for pid in pids:
+                by_pid[pid] = True
+    use = None
+    if len(base) >= Y6_MIN_PROBLEMS:
+        hit = sum(by_pid[p['id']] for p in base)
+        use = {'base': len(base), 'used': hit, 'share': round(hit / len(base), 3), 'full_at': Y6_USE_FULL,
+               'score': round(clip(hit / len(base) / Y6_USE_FULL), 3)}
+    xs = [built] + ([use['score']] if use else [])
+    return {'names': sorted(names), 'built': {'n': len(names), 'full_at': Y6_BUILT_FULL, 'score': round(built, 3)},
+            'use': use, 'score': round(sum(xs) / len(xs), 3)}
+
+
+def tool_usage(problems, tmap, tt, own_rows, wb):
+    """The report's tool page: per plugin / skill / subagent / MCP server, how many problems used it, how many of
+    them were medium/high, who triggered it, and the ③ / ⑤ verdicts on those problems; plus tools set up but unused."""
+    tm = tools_mod()
+    lvl = {p['id']: p['demand']['level'] for p in problems}
+    pv = {p['id']: p for p in problems}
+    own_of = {(r['kind'], r['name']): r for r in own_rows or []}
+    rows = {}
+    for tid, pids in tmap.items():
+        t = tt.get(tid)
+        if not t:
+            continue
+        low = t['user'].lower()
+        for kind, name in t['used']:
+            key = tm.row_of(kind, name)
+            r = rows.setdefault(key, {'pids': set(), 'turns': 0, 'by_user': 0, 'own': False, 'items': set()})
+            r['pids'].update(pids); r['turns'] += 1; r['items'].add(name)
+            short = name.split(':')[-1].lower()
+            r['by_user'] += low.startswith('/' + name.lower()) or (len(short) > 3 and short in low)
+            r['own'] = r['own'] or name in t['own']
+    out = []
+    for (kind, name), r in sorted(rows.items(), key=lambda x: -len(x[1]['pids'])):
+        mh = [pid for pid in r['pids'] if lvl.get(pid) in ('中', '高')]
+        v3 = Counter(pv[pid]['stages'].get('③', {}).get('v') for pid in mh)
+        v5 = Counter(pv[pid]['stages'].get('⑤', {}).get('v') for pid in mh)
+        o = own_of.get((kind, name))
+        out.append({'kind': kind, 'name': name, 'items': len(r['items']), 'problems': len(r['pids']), 'mid_high': len(mh),
+                    'turns': r['turns'], 'by_user': r['by_user'], 'by_ai': r['turns'] - r['by_user'],
+                    'own': bool(r['own'] or (o or {}).get('own')), 'source': (o or {}).get('source'),
+                    'v3': {k: v3[k] for k in 'UFN' if v3[k]}, 'v5': {k: v5[k] for k in 'UFN' if v5[k]}})
+    unused = []
+    if wb:
+        u, used = wb.get('user') or {}, {k for k in rows}
+        for pl in u.get('plugins') or []:
+            if ('plugin', pl.get('name')) not in used:
+                unused.append({'kind': 'plugin', 'name': pl.get('name'), 'own': bool(pl.get('local'))})
+        for kind, field in (('skill', 'skills'), ('agent', 'agents'), ('mcp', 'mcp_servers')):
+            for n in sorted(set(u.get(field) or []) | {x for p in (wb.get('projects') or {}).values() for x in (p.get(field) or [])}):
+                if (kind, n) not in used and not str(n).startswith('plugin_'):
+                    unused.append({'kind': kind, 'name': n, 'own': False})
+    return {'rows': out, 'unused': unused}
+
+
+def long_runs(problems, ym):
+    """/goal and /loop runs by how well their input states its basis, with the AI's run time (ymeasure)."""
+    turns = (ym or {}).get('turns') or {}
+    out = {b: {'n': 0, 'secs': 0} for b in LONG_BASIS}
+    for p in problems:
+        for lr in p.get('long_runs') or []:
+            b = lr.get('basis')
+            if b in out:
+                out[b]['n'] += 1
+                out[b]['secs'] += (turns.get(lr.get('tid')) or [0])[0] or 0
+    return out if any(v['n'] for v in out.values()) else None
+
+
+def project_stats(manifest_paths):
+    """Instructions and conversations per project in the period, from the manifests."""
+    out = {}
+    for mp in manifest_paths:
+        for name, p in (json.loads(Path(mp).read_text()).get('projects') or {}).items():
+            out[name] = {'turns': p.get('turns', 0), 'sessions': len(p.get('sessions') or {})}
+    return out
+
+
+def simple_projects(problems, tmap, stats):
+    """Projects that need no rules file: fewer than SIMPLE_MAX_TURNS instructions, fewer than SIMPLE_MIN_SESSIONS
+    conversations, or rated problems that are all low-demand. {name: reason}"""
+    lvl = {p['id']: p['demand']['level'] for p in problems}
+    seen = defaultdict(set)
+    for tid, pids in tmap.items():
+        for pid in pids:
+            if pid in lvl:
+                seen[tid.rsplit('#', 1)[0]].add(lvl[pid])
+    out = {}
+    for name, st in (stats or {}).items():
+        if st['turns'] < SIMPLE_MAX_TURNS:
+            out[name] = 'turns'
+        elif st['sessions'] < SIMPLE_MIN_SESSIONS:
+            out[name] = 'sessions'
+        elif seen.get(name) and not seen[name] & {'中', '高'}:
+            out[name] = 'low_only'
+    return out
+
+
+def tool_measure(problems, tmap, uses, wb, stats=None):
     """Measured part of Y3: half set-up (skills, subagents and MCP servers configured; share of projects with an
     instruction file such as CLAUDE.md / AGENTS.md), half use (share of medium/high problems where a skill, MCP server
     or subagent was used; Y3_TRIGGER_FULL or more earns all of it). None when neither can be judged."""
@@ -200,13 +337,16 @@ def tool_measure(problems, tmap, uses, wb):
         n_sk = len(u.get('skills') or []) + sum(len(x.get('skills') or []) for x in P.values()) + sum(x.get('skills') or 0 for x in plug)
         n_ag = len(u.get('agents') or []) + sum(len(x.get('agents') or []) for x in P.values()) + sum(x.get('agents') or 0 for x in plug)
         n_mcp = len(set(u.get('mcp_servers') or []) | {s for x in P.values() for s in (x.get('mcp_servers') or [])}) + sum(x.get('mcp') or 0 for x in plug)
-        with_rules = sorted(k for k, x in P.items() if x.get('instruction_files'))
-        rules = len(with_rules) / len(P) if P else None
+        simple = simple_projects(problems, tmap, stats)
+        PN = {k: x for k, x in P.items() if k not in simple}      # rules files are expected on non-simple projects only
+        with_rules = sorted(k for k, x in PN.items() if x.get('instruction_files'))
+        rules = len(with_rules) / len(PN) if PN else None
         parts = [1.0 if n_sk else 0.0, 1.0 if n_ag else 0.0, 1.0 if n_mcp else 0.0] + ([rules] if rules is not None else [])
         rule_names = sorted({Path(str(f.get('path') if isinstance(f, dict) else f)).name for x in P.values()
                              for f in (x.get('instruction_files') or [])} - {''})
-        setup = {'skills': n_sk, 'agents': n_ag, 'mcp': n_mcp, 'projects': len(P), 'with_rules': len(with_rules), 'rule_names': rule_names,
-                 'without_rules': sorted(k for k in P if k not in with_rules), 'rules_share': None if rules is None else round(rules, 3),
+        setup = {'skills': n_sk, 'agents': n_ag, 'mcp': n_mcp, 'projects': len(PN), 'with_rules': len(with_rules), 'rule_names': rule_names,
+                 'without_rules': sorted(k for k in PN if k not in with_rules), 'rules_share': None if rules is None else round(rules, 3),
+                 'simple': {k: v for k, v in sorted(simple.items()) if k in P}, 'simple_rule': [SIMPLE_MAX_TURNS, SIMPLE_MIN_SESSIONS],
                  'score': round(sum(parts) / len(parts), 3)}
     base = [p for p in problems if p['demand']['level'] in ('中', '高')]
     by_pid = defaultdict(lambda: [False, False, False])
@@ -230,34 +370,39 @@ def tool_measure(problems, tmap, uses, wb):
     return {'setup': setup, 'trigger': trig, 'score': round(sum(xs) / len(xs), 3)}
 
 
-def y_summary(problems, tmap, ym, wb, x_total, uses=None):
+def y_summary(problems, tmap, ym, wb, x_total, uses=None, tt=None, own=None, stats=None):
     yp = [p for p in problems if p.get('y')]
     if not yp:
         return None
     d = ydims(yp)
     refs = ((ym or {}).get('params') or {}).get('refs') or {'at_lo_s': 45, 'at_hi_s': 3600, 'c_ref': 4, 'date': YREFS_DATE}
-    refs_stale = bool(ym) and refs.get('date') != YREFS_DATE
+    # Y2.0 counts parallel lines over all AI work (present or away); older ymeasure.json files counted only present minutes
+    refs_stale = bool(ym) and (refs.get('date') != YREFS_DATE or ym.get('lines_scope') != 'all')
     # measured parts: Y4 from the observed fan-out, Y5 from the P90 of uncorrected instructions in 中/高 problems
     level = {p['id']: p['demand']['level'] for p in problems}
     m4 = m5 = p90 = None; n5 = 0
     if ym:
         # parallel lines: sessions and subagents running at the same time (ymeasure.py); older files have only fo_obs
         par = ym.get('lines') or ym.get('fo_obs')
-        if par and (ym.get('active_minutes') or 0) >= Y4_MIN_MINUTES:
+        if par and (ym.get('lines_minutes') or ym.get('active_minutes') or 0) >= Y4_MIN_MINUTES:
             m4 = round(clip(log2(max(par, 1)) / log2(refs['c_ref'])), 3)
+        # Y2.0: a /goal or /loop whose input only asks for a result (basis 简单) does not count toward the run length
+        bare = {lr.get('tid') for p in problems for lr in p.get('long_runs') or [] if lr.get('basis') == '简单'}
         ats = [v[0] for tid, v in (ym.get('turns') or {}).items()
-               if not v[1] and any(level.get(pid) in ('中', '高') for pid in tmap.get(tid, []))]
+               if not v[1] and tid not in bare and any(level.get(pid) in ('中', '高') for pid in tmap.get(tid, []))]
         n5 = len(ats)
         if n5 >= Y5_MIN_EPISODES:
             p90 = pct(ats, .9)
             m5 = round(clip(log(max(p90, 1) / refs['at_lo_s']) / log(refs['at_hi_s'] / refs['at_lo_s'])), 3)
-    tm3 = tool_measure(problems, tmap, uses or {}, wb)
+    tm3 = tool_measure(problems, tmap, uses or {}, wb, stats)
     m3 = tm3['score'] if tm3 else None
+    om = own_measure(problems, tmap, tt or {}) if own is not None else None     # only when the user declared (Step 1c)
+    m6 = om['score'] if om else None
     dims = {}
     for k in YD:
         b, n = d[k]['behavior'], d[k]['n']
-        m = {'Y3': m3, 'Y4': m4, 'Y5': m5}.get(k)
-        mix = YMIX3 if k == 'Y3' else YMIX
+        m = {'Y3': m3, 'Y4': m4, 'Y5': m5, 'Y6': m6}.get(k)
+        mix = {'Y3': YMIX3, 'Y6': YMIX6}.get(k, YMIX)
         counted = b is not None and n >= MIN_N
         sc = (mix * b + (1 - mix) * m if m is not None else b) if counted else None
         dims[k] = {'score': None if sc is None else round(sc, 3), 'behavior': b, 'mean': d[k]['mean'], 'n': n, 'mix': mix,
@@ -303,7 +448,12 @@ def y_summary(problems, tmap, ym, wb, x_total, uses=None):
         meas = {k: v for k, v in ym.items() if k != 'turns'} | {'y5_p90_s': None if p90 is None else round(p90),
                                                                'y5_episodes': n5, 'y4': m4, 'y5': m5,
                                                                'at_dist': at_dist(ym.get('turns') or {}, tmap, level)}
+    usage = tool_usage(problems, tmap, tt, (own or {}).get('rows'), wb) if tt else None
+    if usage:
+        usage['declared'] = (own or {}).get('declared')
+        usage['long_runs'] = long_runs(problems, ym)
     return {'dims': dims, 'total': total, 'total_max': 100, 'level': lv, 'covered': len(cov), 'mix': YMIX, 'tools': tm3,
+            'own': om, 'usage': usage,
             'scoring': Y_RUBRIC_VERSION, 'refs_date': refs.get('date'), 'refs_stale': refs_stale,
             'gates': {'y4_min_minutes': Y4_MIN_MINUTES, 'y5_min_episodes': Y5_MIN_EPISODES},
             'min_dims': Y_MIN_DIMS, 'weak': ranked[:2], 'strong': ranked[::-1][:2],
@@ -527,6 +677,7 @@ def main():
     ap.add_argument('--manifest', action='append', default=[])
     ap.add_argument('--ymeasure', action='append', default=[], help='ymeasure.json (one per machine)')
     ap.add_argument('--workbench', help='workbench.json')
+    ap.add_argument('--own-tools', help="own_tools.json from tools.py (Step 1c): enables Y6's measured part")
     a = ap.parse_args()
 
     problems, att, tmap = [], defaultdict(list), defaultdict(list)
@@ -615,7 +766,9 @@ def main():
         summary['agreement'] = agreement(problems, json.loads(Path(a.rerate).read_text())['problems'])
     ym = merge_measure([json.loads(Path(f).read_text()) for f in a.ymeasure])
     wb = json.loads(Path(a.workbench).read_text()) if a.workbench else None
-    ys = y_summary(problems, tmap, ym, wb, total, tool_use(a.manifest))
+    own = json.loads(Path(a.own_tools).read_text()) if a.own_tools else None
+    ys = y_summary(problems, tmap, ym, wb, total, tool_use(a.manifest), turn_tools(a.manifest) if a.manifest else None, own,
+                   project_stats(a.manifest))
     if ys:
         summary['y'] = ys
         old = sorted(v for v in meta['y_rubric'] if v != Y_RUBRIC_VERSION)
@@ -624,8 +777,8 @@ def main():
                   f"mix ({YMIX} behaviour + {round(1 - YMIX, 1)} measured)")
         if ys['refs_stale']:
             summary['comparable'] = False
-            print(f"  WARNING: ymeasure.json uses reference points dated {ys['refs_date'] or 'unknown'}, "
-                  f"current set is {YREFS_DATE}; re-run ymeasure.py, then aggregate.py")
+            print(f"  WARNING: ymeasure.json uses reference points dated {ys['refs_date'] or 'unknown'} or counts parallel lines "
+                  f"only while present; current set is {YREFS_DATE}, all AI work; re-run ymeasure.py, then aggregate.py")
     Path(a.out).write_text(json.dumps(summary, ensure_ascii=False, indent=1))
     print(f'{len(problems)} problems · total {total}/100 · text lang {"/".join(sorted(meta["lang"]))}')
     for g in G:

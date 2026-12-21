@@ -836,7 +836,7 @@ if(Y){
     const beh=d.behavior==null?el('span','muted','—'):el('span',null,pc(d.behavior));
     if(!d.counted){const w=el('span');w.append(txt(wp(d.weight)),el('small',null,L.yc_w_out));
       return {cls:'yc-out',cells:[nmc,mean,beh,el('span','yc-why',d.n?T('yc_few',{min:MINN,n:d.n}):L.yc_na),el('span','muted','—'),w,el('span','muted','—')]}}
-    const isM=k==='Y3'||k==='Y4'||k==='Y5',dm=d.mix??MIX;const mx=!isM?el('span','muted',L.yc_only_b):d.measured==null?el('span','yc-why',L.yc_no_meas):el('span','yc-mix',T('yc_mix',{b:pc(d.behavior),wb:pc(dm),m:pc(d.measured),wm:pc(1-dm)}));
+    const isM=k==='Y3'||k==='Y4'||k==='Y5'||k==='Y6',dm=d.mix??MIX;const mx=!isM?el('span','muted',L.yc_only_b):d.measured==null?el('span','yc-why',L.yc_no_meas):el('span','yc-mix',T('yc_mix',{b:pc(d.behavior),wb:pc(dm),m:pc(d.measured),wm:pc(1-dm)}));
     const w=el('span');w.append(txt(wp(d.weight_adj)));if(Math.abs(d.weight_adj-d.weight)>.05)w.append(el('small',null,T('yc_w_orig',{w:wp(d.weight)})));
     const pt=el('span','b yc-pts');pt.append(txt(f1(d.points)),el('small','ycmax',` / ${f1(d.weight_adj)}`));
     return [nmc,mean,beh,mx,el('span','b',pc(d.score)),w,pt]});
@@ -867,9 +867,9 @@ if(Y){
     const both=M.y4!=null&&M.y5!=null,hiK=both&&M.y5>=M.y4?'Y5':'Y4',loK=hiK==='Y5'?'Y4':'Y5';
     const bm=slide({part:'det',sec:'ymeas',secName:L.sec_y_meas,title:both?T('sl_ym_title',{a:yn(hiK),av:pc(M[hiK.toLowerCase()]),b:yn(loK),bv:pc(M[loK.toLowerCase()])}):L.sl_ym_title_few,sub:L.sec_y_meas_sub});
     const gate=(ok,s)=>el('span',ok?null:'yc-why',s);
-    const g4=(M.active_minutes||0)>=G.y4_min_minutes,g5=(M.y5_episodes||0)>=G.y5_min_episodes;
+    const am4=M.lines_minutes??M.active_minutes??0,g4=am4>=G.y4_min_minutes,g5=(M.y5_episodes||0)>=G.y5_min_episodes;
     const par=M.lines??M.fo_obs;
-    const mrows=[[el('b',null,L.m_fo),par==null?'—':par.toFixed(2),T('m_fo_ref',{c}),gate(g4,T(g4?'m_gate_fo':'m_gate_fo_few',{v:M.active_minutes||0,min:G.y4_min_minutes})),el('span','b',M.y4==null?L.m_few:pc(M.y4))],
+    const mrows=[[el('b',null,L.m_fo),par==null?'—':par.toFixed(2),T('m_fo_ref',{c}),gate(g4,T(g4?'m_gate_fo':'m_gate_fo_few',{v:am4,min:G.y4_min_minutes})),el('span','b',M.y4==null?L.m_few:pc(M.y4))],
       [el('b',null,L.m_at),hm(M.y5_p90_s),T('m_at_ref',{lo:hm(lo),hi:hm(hi)}),gate(g5,T(g5?'m_gate_at':'m_gate_at_few',{v:M.y5_episodes||0,min:G.y5_min_episodes})),el('span','b',M.y5==null?L.m_few:pc(M.y5))]];
     const mt=table(L.th_meas,mrows,['','r','r','','r']);mt.classList.add('mtab');
     const step5=Math.log(2)/Math.log(hi/lo),step4=1/Math.log2(c);
@@ -880,7 +880,7 @@ if(Y){
     if(M.y5!=null){const x=M.y5_p90_s/lo,raw=Math.log(x)/Math.log(hi/lo);ex.push([L.m_ex_at_k,T('m_ex_at',{p:hm(M.y5_p90_s),lo:hm(lo),x:x.toFixed(1),r:cv.r,s:pc(M.y5)})+(raw>1||raw<0?L.m_ex_clip:'')+mixLine('Y5',M.y5)])}
     else ex.push([L.m_ex_at_k,T('m_ex_few',{why:T('m_gate_at_few',{v:M.y5_episodes||0,min:G.y5_min_episodes})})]);
     if(M.y4!=null)ex.push([L.m_ex_fo_k,T('m_ex_fo',{f:par.toFixed(2),c:cv.c,s:pc(M.y4)})+(par>c?L.m_ex_clip:'')+mixLine('Y4',M.y4)]);
-    else ex.push([L.m_ex_fo_k,T('m_ex_few',{why:T('m_gate_fo_few',{v:M.active_minutes||0,min:G.y4_min_minutes})})]);
+    else ex.push([L.m_ex_fo_k,T('m_ex_few',{why:T('m_gate_fo_few',{v:am4,min:G.y4_min_minutes})})]);
     const conv=el('div','note');conv.append(el('div','lbl',L.m_conv_h),pts(L.m_conv.slice(0,2).map(([k,v])=>[k,fill(v,cv)])));mconvRest=L.m_conv.slice(2).map(([k,v])=>[k,fill(v,cv)]);
     const exb=el('div','note');exb.append(el('div','lbl',L.m_ex_h),pts(ex));
     const cr0=Y.cross||{},am0=cr0.amplified||{},bs0=cr0.baseline||{},cx=[];
@@ -916,15 +916,39 @@ if(Y){
         {cls:'tk-sum',cells:[el('b',null,L.ytool_setup_sum),'',el('b',null,pc(su.score))]}];
       const t=table(L.th_ytool,rows,['','r','r']);t.classList.add('compact');
       const miss=(su.without_rules||[]).map(short);
-      left.push(exhibit(L.ex_ytool_setup,[t,el('p','caveat-line',L.ytool_setup_note),...(miss.length?[el('p','caveat-line',T('ytool_missing',{n:miss.length,list:miss.slice(0,8).join(LS)+(miss.length>8?' …':'')}))]:[])]))}
+      left.push(exhibit(L.ex_ytool_setup,[t,el('p','caveat-line',L.ytool_setup_note),...(miss.length?[el('p','caveat-line',T('ytool_missing',{n:miss.length,list:miss.slice(0,8).join(LS)+(miss.length>8?' …':'')}))]:[]),
+        ...(Object.keys(su.simple||{}).length?[el('p','caveat-line',T('ytool_simple',{n:Object.keys(su.simple).length,t:(su.simple_rule||[20,3])[0],s:(su.simple_rule||[20,3])[1],list:Object.keys(su.simple).map(short).slice(0,8).join(LS)+(Object.keys(su.simple).length>8?' …':'')}))]:[])]))}
     const right=[];
     if(tr){const bars=el('div','tkbars');[[L.ytool_any,tr.used],[L.ytool_skill,tr.skill],[L.ytool_mcp,tr.mcp],[L.ytool_agent,tr.agent]].forEach(([k,v],i)=>{
         const r=el('div','tkbar');r.append(el('span',null,k),el('b',null,`${v} / ${tr.base} · ${pc(v/tr.base)}`));const trk=el('div','tr'),ii=el('i');ii.style.width=(100*v/tr.base).toFixed(1)+'%';if(i)ii.style.background='#7c9bc4';trk.append(ii);r.append(trk);bars.append(r)});
       right.push(exhibit(L.ex_ytool_trig,[bars,el('p','caveat-line',T('ytool_trig_note',{f:pc(tr.full_at),b:tr.base}))]))}
     const calc=el('div','note');calc.append(el('div','lbl',L.ytool_calc_h),pts([
       [L.ytool_calc_m,T('ytool_calc_m_v',{c:su?pc(su.score):'—',t:tr?pc(tr.score):'—',m:pc(TL.score)})],
-      [L.ytool_calc_y,d3.score==null?'—':T('ytool_calc_y_v',{b:pc(d3.behavior),m:pc(TL.score),s:pc(d3.score),p:f1(d3.points)})]]));
-    bt.append(div('cols c2',div('gcol',...left),div('gcol',...right,calc)))}}
+      [L.ytool_calc_y,d3.score==null?'—':T('ytool_calc_y_v',{b:pc(d3.behavior),m:pc(TL.score),s:pc(d3.score),p:f1(d3.points),w:wp(d3.weight_adj)})]]));
+    bt.append(div('cols c2',div('gcol',...left),div('gcol',...right,calc)))}
+  /* tools used: per plugin / skill / subagent / MCP server — who triggered it and the ③ / ⑤ verdicts; your own tools (Y6) and long runs */
+  const U=Y.usage;
+  if(U&&U.rows&&U.rows.length){const OW=Y.own,own=U.rows.filter(r=>r.own);
+    const bu=slide({part:'det',sec:'ymeas',secName:L.sec_y_meas,sub:L.sl_tu_sub,
+      title:own.length?T('sl_tu_title',{n:U.rows.length,o:own.length,p:OW&&OW.use?pc(OW.use.share):'—'}):T('sl_tu_title_none',{n:U.rows.length})});
+    const vf=v=>['U','F','N'].map(k=>(v||{})[k]||0).join(' · ');
+    const trows=U.rows.map(r=>[el('b',null,r.name+(r.kind==='plugin'&&r.items>1?` (${r.items})`:'')),(L.tu_kind||{})[r.kind]||r.kind,
+      r.own?el('span','hi',L.tu_own_declared):el('span','muted','—'),
+      `${r.problems} (${r.mid_high})`,`${r.by_user} / ${r.by_ai}`,r.mid_high?vf(r.v3):'—',r.mid_high?vf(r.v5):'—']);
+    const tt=table(L.th_tu,trows,['','','','r','r','r','r']);tt.classList.add('compact');
+    const un=U.unused||[];
+    bu.append(exhibit(L.ex_tu_table,[tt,el('p','caveat-line',L.tu_note),...(un.length?[el('p','caveat-line',T('tu_unused',{list:un.slice(0,10).map(x=>x.name).join(LS)+(un.length>10?' …':'')}))]:[])]));
+    const ca=[],cb=[];
+    if(OW){const d6=Y.dims.Y6,c=el('div','note');c.append(el('div','lbl',L.ex_tu_own),pts([
+        [L.tu_calc_built,T('tu_calc_built_v',{n:OW.built.n,f:OW.built.full_at,s:pc(OW.built.score)})],
+        [L.tu_calc_use,OW.use?T('tu_calc_use_v',{u:OW.use.used,b:OW.use.base,p:pc(OW.use.share),f:pc(OW.use.full_at),s:pc(OW.use.score)}):L.tu_calc_use_few],
+        [L.tu_calc_y6,d6&&d6.score!=null?T('tu_calc_y6_v',{b:pc(d6.behavior),m:pc(OW.score),s:pc(d6.score),p:f1(d6.points),w:wp(d6.weight_adj)}):'—']]));
+      ca.push(c)}
+    if(!U.declared)ca.push(el('p','caveat-line',L.tu_not_declared));else if(!own.length)ca.push(el('p','caveat-line',L.tu_none_declared));
+    const LR=U.long_runs;
+    if(LR){const lr=['充分','部分','简单'].filter(b=>LR[b]&&LR[b].n).map(b=>[el('b',null,(L.long_basis||{})[b]||b),String(LR[b].n),hm(LR[b].secs),el('span',b==='简单'?'lo':null,b==='简单'?L.long_out:L.long_in)]);
+      const lt=table(L.th_long,lr,['','r','r','']);lt.classList.add('compact');cb.push(exhibit(L.ex_tu_long,[lt,el('p','caveat-line',L.long_note)]))}
+    if(ca.length||cb.length)bu.append(div('cols c2',div('gcol',...ca),div('gcol',...cb)))}}
 
 /* ===== part: token use (shown only; never part of either score) ===== */
 if(TK){const t=TK.totals,m0=TK.models[0];

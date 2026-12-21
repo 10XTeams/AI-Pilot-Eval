@@ -5,6 +5,8 @@ Usage: verify.py --batch bNN.json --result bNN.result.json [--rerate]
   --rerate: the result re-rates given problems (sample mode); turn_map is not required.
 When the batch's turns carry `y` fields (extracted without --no-y), every problem must also have
 the AI Proficiency fields of rubric-y.md: work_type and Y1–Y6.
+Every /goal or /loop turn must be listed once in some problem's `long_runs`, with the basis its input states
+(充分 / 部分 / 简单, rubric.md "长程命令") and a reason.
 """
 import argparse
 import json
@@ -16,6 +18,8 @@ STAGES = ['①', '②', '③', '④', '⑤']
 FEATS = ['不确定性', '主干决定数', '后果', '新颖度', '冲突']
 YDIMS = ['Y1', 'Y2', 'Y3', 'Y4', 'Y5', 'Y6']
 WORK = {'开发', '设计', '研究', '日常'}
+LONG_CMDS = ('/goal', '/loop')          # long-running commands whose input basis is rated (rubric.md)
+LONG_BASIS = {'充分', '部分', '简单'}
 
 
 def main():
@@ -117,6 +121,24 @@ def main():
                 errs.append(f'{pid}: per_trunk has {len(pt)} entries but trunk_decisions has {len(trunk)}')
             elif any(x.get(s) not in ('U', 'F', 'N') for x in pt for s in ('②', '④')):
                 errs.append(f'{pid}: every per_trunk entry needs ② and ④ as U/F/N')
+    tagged = {}
+    for p in res.get('problems', []):
+        for lr in p.get('long_runs') or []:
+            tid = lr.get('tid')
+            if tid not in turns:
+                errs.append(f"{p.get('id')}: long_runs tid {tid} not in batch")
+            elif not turns[tid].get('user', '').startswith(LONG_CMDS):
+                errs.append(f"{p.get('id')}: long_runs tid {tid} is not a {'/'.join(LONG_CMDS)} turn")
+            elif tid in tagged:
+                errs.append(f"{p.get('id')}: long_runs tid {tid} already listed in {tagged[tid]}")
+            if lr.get('basis') not in LONG_BASIS:
+                errs.append(f"{p.get('id')}: long_runs basis must be 充分/部分/简单, got {lr.get('basis')}")
+            if not str(lr.get('why') or '').strip():
+                errs.append(f"{p.get('id')}: long_runs {tid} needs a why")
+            tagged.setdefault(tid, p.get('id'))
+    untagged = [t for t, v in turns.items() if v.get('user', '').startswith(LONG_CMDS) and t not in tagged]
+    if untagged:
+        errs.append(f'{len(untagged)} /goal or /loop turns are missing from long_runs, e.g. {untagged[:3]}')
     if not a.rerate:
         tm = res.get('turn_map', {})
         missing = [t for t in turns if t not in tm]

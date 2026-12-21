@@ -289,6 +289,7 @@ def extract_session(path, since, until, only, skip, want_y=True):
                         y['bg'] += bool(i.get('run_in_background'))
                         if i.get('model'):
                             y['am'].append(str(i['model'])[:20])
+                        cur.setdefault('subagents', []).append(str(i.get('subagent_type') or 'general-purpose')[:60])
                     if n == 'Skill':
                         cur.setdefault('skills', []).append(i.get('skill'))
                     elif n == 'AskUserQuestion':

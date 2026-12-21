@@ -41,6 +41,7 @@ ag = load('ti_agents', 'agents.py')
 det = load('ti_detect', 'detect.py')
 ex = load('ti_extract', 'extract.py')
 ye = load('ti_y_enrich', 'y_enrich.py')
+sc = load('ti_skill_choices', 'skill_choices.py')
 
 
 def resolve_agents(agents_arg, all_agents=False, current_agent=None, since=None, env=None):
@@ -177,6 +178,10 @@ def main():
         (out / 'activity.json').write_text(json.dumps(merged_activity, separators=(',', ':')), encoding='utf-8')
     for x in agents_meta:
         print(f"[{x['label']}] {x['name']}: {x['turns']} turns in {x['projects']} projects")
+    # choices the user made on a skill's own page (Opera Stage decisions): counts only, on the turn they came back
+    merged['skill_choices'] = sc.attach(out, merged)
+    if merged['skill_choices']:
+        print(f"skill pages: {merged['skill_choices']} decision submissions attached")
     ex.write_manifest(out, merged)
 
 

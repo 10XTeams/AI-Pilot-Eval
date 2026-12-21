@@ -75,6 +75,7 @@ python3 -I "$SK/scripts/extract_all.py" --out "$RUN/data" --all-agents --days 30
 ```
 - Secrets (tokens, API keys, passwords, JWTs, connection strings, high-entropy credentials) are masked as `[REDACTED:<kind>]` before writing to disk (`redacted` count is printed).
 - Unless `--no-y`, `extract_all.py` ensures every agent's turns carry unified `y` evidence (model, active duration `at`, tools/skills/MCP/subagents, image attachments, revision flag) and builds a merged `$RUN/data/activity.json` for `ymeasure.py`.
+- Choices the user submitted on a skill's own page (Opera Stage: `docs/decision/*.decisions.json` in each project) are counted by who decided them — user, delegated to the AI, unattended, default — and put on the turn where the user came back (`skill_choices`). Only the counts are kept, never what was chosen; mention how many submissions were attached when presenting Step 1b.
 - Custom transcript folders can be passed with repeatable `--source <label>=PATH`. Mention per-agent counts, `turns_by_entrypoint`, `excluded_sessions`, and `redacted` when presenting Step 1b.
 
 ## Step 1b — The user picks the conversations (always, before any rating)
@@ -98,6 +99,17 @@ python3 -I "$SK/scripts/ymeasure.py" --data "$RUN/data" --out "$RUN/ymeasure.jso
 python3 -I "$SK/scripts/workbench.py" --data "$RUN/data" --out "$RUN/workbench.json"
 ```
 `workbench.py` scans the user's multi-agent workbench (`~/.claude`, `~/.codex`, `~/.gemini`, `~/.agents`, `~/.t3`, `~/.hermes`, `~/.pi`, `~/.copilot` plus the selected project folders for `AGENTS.md`, `CLAUDE.md`, `GEMINI.md`, skills, hooks, MCP names, and scheduled/workflow assets — names and counts only, never secrets). Rerun both if selection changes.
+
+## Step 1c — The user declares the tools they wrote (after the measurements, before batching)
+List the skills, subagents and MCP servers the selected conversations used (one row per plugin, with its source for reference — nothing is pre-selected; only what the user declares counts):
+```bash
+python3 -I "$SK/scripts/tools.py" --data "$RUN/data" --workbench "$RUN/workbench.json"
+```
+Paste the table and ask which rows the user wrote themselves (`1,3,5-8`, or none). Then record it — this marks each turn's own tools (`own`) for the raters and writes `$RUN/own_tools.json`:
+```bash
+python3 -I "$SK/scripts/tools.py" --data "$RUN/data" --workbench "$RUN/workbench.json" --own <nums>
+```
+Use `--own none` when the user says they wrote none of them. If the user does not answer, do not run `--own` and leave `--own-tools` out of Step 5: Y6 is then behaviour only and the report says nothing was declared. Never mark tools as the user's on their behalf. With `--no-y`, still ask: think intensity also reads `own` (checks, gates and rules in the user's own skills count as the user's judgment). Rerun after any change of selection.
 
 **Report language**: `select.py` prints `lang` (`primary` and `shares`). Use the user's named language if given, or confirm the detected primary language (`zh` 简体中文, `zh-Hant` 繁體中文, `en`, `ja`, …).
 
@@ -132,7 +144,7 @@ Dispatch one fresh independent rater with `mode: rerate`, `lang: $LANG`, `data: 
 
 ## Step 5 — Aggregate, retell the examples, render
 ```bash
-python3 -I "$SK/scripts/aggregate.py" --results "$RUN/results" --manifest "$RUN/data/manifest.json" [--rerate "$RUN/rerate.result.json"] [--ymeasure "$RUN/ymeasure.json" --workbench "$RUN/workbench.json"] --out "$RUN/summary.json"
+python3 -I "$SK/scripts/aggregate.py" --results "$RUN/results" --manifest "$RUN/data/manifest.json" [--rerate "$RUN/rerate.result.json"] [--ymeasure "$RUN/ymeasure.json" --workbench "$RUN/workbench.json" --own-tools "$RUN/own_tools.json"] --out "$RUN/summary.json"
 python3 -I "$SK/scripts/cases.py" --summary "$RUN/summary.json" --batches "$RUN/batches" --results "$RUN/results" --out "$RUN/cases.todo.json"
 ```
 Dispatch one rater with `mode: cases`, `lang: $LANG`, `data: $RUN/cases.todo.json`, `out: $RUN/cases.json`, `verify: $SK/scripts/cases.py` until `cases.py --check` exits 0. Then render:
@@ -149,4 +161,5 @@ Summarize concisely in the user's language:
 - **Think Intensity (X)**: total `/100`, split across 低/中/高探索性 (`points` / `budget`: 16.7 / 33.3 / 50.0; the 低 group is scored on ① clear intent only; name any group in `groups_missing`, which adds 0), task-group reliance states, weakest dimension, lowest attitude, and reliability agreement (flag exact agreement `< 80%` as medium confidence).
 - **Token use** (shown only, never scored; summarised by `aggregate.py` from the `usage` the extractors keep beside each project's turns, so `--manifest` is required): total, most-used model and its share, split across tools (name any tool whose logs keep no token counts), and which task group used the most relative to its share of problems.
 - **AI Proficiency (Y)** (separate axis — never add to X): total `/100`, level (`L1–L4`), strongest and weakest dimensions, two-axis quadrant, and verified share of amplified work (`high Y4/Y5`).
+- **Tools and long runs**: how many of the tools used the user declared as their own and the share of medium/high problems that used one (Y6 measured); how many `/goal` / `/loop` runs stated their basis (充分 / 部分) and how many only asked for a result (简单, left out of the long-run measure).
 - Report file path(s), which local agent(s) were included, and any telemetry caveats for non-Claude agents.

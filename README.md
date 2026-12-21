@@ -54,15 +54,54 @@ Your history is split into **problems** (one goal, from ask to done).
 
 **5. Attitudes.** Five attitudes, scored 1–5, are taken from the critical-thinking dispositions in the Delphi consensus and the CCTDI: truth-seeking, open-mindedness, inquisitiveness, confidence in your own reasoning (independence) and maturity of judgement (prudence). They are shown next to the habit each should show up in, as a cross-check, and do not count toward the total.
 
-Parallel rater agents score against a fixed [rubric](skills/ai-pilot-eval/references/rubric.md) (v4.8) with [calibration examples](skills/ai-pilot-eval/references/calibration.md), and an independent rater re-scores a sample to measure agreement.
+Parallel rater agents score against a fixed [rubric](skills/ai-pilot-eval/references/rubric.md) (v5.0) with [calibration examples](skills/ai-pilot-eval/references/calibration.md), and an independent rater re-scores a sample to measure agreement.
 
-On a separate axis, the same raters in the same pass also score **AI proficiency** — models, context, tools, parallel work, long unattended runs and your own workbench — with three parts partly measured: tools from what is set up (skills, subagents, MCP servers, instruction files per project) and how often medium- and high-demand problems use them; parallel work from parallel lines in the session timestamps, subagents running together in one conversation included; long runs from uncorrected run length on medium- and high-demand problems. The report shows both axes side by side and never adds them: better tools don't make up for gaps in judgment. Design and sources: [`docs/Y轴-AI熟练度.md`](docs/Y轴-AI熟练度.md) (Chinese); `--no-y` turns it off.
+On a separate axis, the same raters in the same pass also score **AI proficiency** — models, context, tools, parallel work, long unattended runs and your own workbench — with four parts partly measured: tools from what is set up (skills, subagents, MCP servers, instruction files per project) and how often medium- and high-demand problems use them; workbench from how many of your own skills, subagents and MCP servers were used and how often (you declare which are yours before rating); parallel work from parallel lines in the session timestamps, subagents running together in one conversation included; long runs from uncorrected run length on medium- and high-demand problems, leaving out `/goal` and `/loop` runs that only ask AI for a result. The report shows both axes side by side and never adds them: better tools don't make up for gaps in judgment. Design and sources: [`docs/Y轴-AI熟练度.md`](docs/Y轴-AI熟练度.md) (Chinese); `--no-y` turns it off.
 
 The report also shows **token use** — per day and model, per tool, by task type, and the problems and projects that used the most — in a short overview in part 1 and its own part after the details. It covers exactly the rated conversations, is read from local logs (Claude Code, Codex and GitHub Copilot CLI record tokens; tools that don't, such as Copilot in VS Code, are listed as not recorded) and is never part of either score.
 
 The report is a 16:9 slide deck (one PDF page per slide): a contents page up front, a navigation bar on every page, and a title on each page that states its conclusion in a full sentence.
 
 ## Scoring changes
+
+### 2026-12-20 · Think intensity rubric v5.0, AI proficiency rubric Y2.0 (plugin 0.7.0)
+
+**A new step: declare which tools you wrote.** After choosing projects, the skills, subagents and MCP servers those conversations used are listed (one row per plugin, with its source for reference) and you declare which are yours (`tools.py`). Nothing is pre-ticked or assumed: committing a project's configuration does not mean you wrote the tools it wires in. Without a declaration, workbench is scored on behaviour only.
+
+| Change | Before | Now |
+|---|---|---|
+| AI proficiency weights | models 15, context 20, tools 15, parallel 15, long runs 15, workbench 20 | models **10**, context 20, tools **10**, parallel 15, long runs **25**, workbench 20 |
+| Y6 workbench | Behaviour only | **Behaviour 50% + measured 50%**. Measured = built 50% (own tools used, log scale, 3 earns all) + used 50% (share of medium/high problems that used one, 20% or more earns all) |
+| Y4 parallel work | Parallel lines counted only in minutes you were at the computer | Counted over **all AI work**, including while you were away: keeping several lines running unattended is part of the skill |
+| Y3 instruction-file coverage | Over all projects | Non-simple projects only: a project with fewer than 20 instructions or 3 conversations in the period, or no medium/high problem, needs no `CLAUDE.md` / `AGENTS.md` |
+| Instruction files counted more than once | Having one earned points in Y2, Y3 and Y6 | Counted once, in Y3's set-up coverage; Y2 and Y6 no longer score for having or updating one, and Y6 only for newly writing a practice into one |
+| Long-running commands `/goal`, `/loop` | Not distinguished | Judged on **the command's own input**: states basis and standard (充分), only one of them (部分), only asks for a result (简单). A 简单 run scores at most 2 on long-run behaviour and is left out of the run-length measure |
+| Think intensity: your own tools | Treated like anyone's; done by the workflow = F | A check of yours that ran **and whose result you looked at** → verification U; your gates and records → ownership U; decisions made by your own rules → independent judgment F, U inside a long-running command with a clear input |
+| Think intensity: long-running commands | Key decisions covered by `/goal … no questions` = N | Clear input: decisions it settles → independent judgment U; decisions AI makes on its own during the run that the command did not cover stay N. Input that only asks for a result: intent clarity at most F |
+
+The report's analysis part gets a "tool use" page: how many problems used each plugin, skill, subagent and MCP server, whether you named it or AI called it, the verification and safeguard verdicts on those problems; how the workbench measure is computed; and the long-running commands by input level with their run time.
+
+**How scores move** (estimated on one user's real data)
+- AI proficiency: strong long runs with average models and tools gain, the reverse loses; the weights alone usually move it within ±4. Periods with heavy use of your own tools raise workbench clearly, light use lowers it slightly. Running several lines unattended raises parallel work clearly. One period of that user's data: parallel work 13 → 38, total 50.3 → 53.0.
+- Think intensity: problems using your own checks and gates gain; long-running commands that only say "finish this iteration, no questions" lose; the net change on that user's data was at most about +1 (a check of yours counts as verification only when you looked at its result, so in practice less).
+
+**After upgrading**: re-run `ymeasure.py` (older files count parallel lines only while present; `aggregate.py` warns and marks the report not comparable); run `tools.py` before rating to declare your own tools, then batch and rate; aggregate with `aggregate.py --own-tools`. Results from v4.9 / Y1.2 or earlier are not comparable.
+
+### 2026-12-20 · Think intensity rubric v4.9 (plugin 0.6.0)
+
+Only ② independent judgment and ④ understanding in think intensity (X axis) change: **a choice the user makes on a skill's own page counts as the user's own judgment; what was chosen does not need to be known.**
+
+When a user ruled on the Opera Stage decision page, the transcript kept only "answered, go on". Raters could not see the choices, mostly scored F, and disagreed with each other. Extraction now reads the project's `docs/decision/*.decisions.json` and counts, per submission, how many items the user picked, handed to the AI (`delegated`), left to the AI in an unattended run (`unattended`) or left at the default (`default`). The counts go on the turn where the user came back (`skill_choices`); what was chosen is never read.
+
+| Items on the page | ② Independent judgment | ④ Understanding |
+|---|---|---|
+| Picked by the user | U | F; U when later instructions use, question or correct these decisions |
+| Handed to the AI (`delegated`) or decided by it unattended (`unattended`) | N (delegation) | N |
+| Left at the default (`default`) | F | F |
+
+**How scores move**: users who rule on the page themselves gain on ② and ④; rulings that were handed to the AI, which raters could not tell apart before, now score as delegation and can lower them. Users who never use such pages are unaffected.
+
+**After upgrading**: re-run `extract_all.py` to get `skill_choices`. An older run folder can be filled in with `python3 -I skill_choices.py --data <run>/data` (add `--cwd PROJECT=PATH` when its manifest has no project paths), then batch and rate again. Results from v4.8 or earlier are not comparable with v4.9.
 
 ### 2026-12-20 · AI proficiency rubric Y1.0–Y1.2 (plugin 0.4.0)
 
@@ -92,7 +131,7 @@ A local **HTML / PDF** file (also exportable from the page) of 16:9 pages, openi
 
 1. **Overview**: the quadrant chart (think intensity in blue, AI proficiency in green, split at 50); key findings written as behaviour, "what you do well" and "what to change", each with a real problem as evidence, plus advice in priority order; token use at a glance.
 2. **Two axes**: think intensity as a reliance spectrum per task type plus the five-habit radars; AI proficiency as a six-dimension radar with points against each dimension's maximum.
-3. **Analysis**: strengths, gaps and example conversations per task type, the attitude table and the action list; for AI proficiency, the calculation, the evidence per dimension, the log measurements, and tool set-up and actual use.
+3. **Analysis**: strengths, gaps and example conversations per task type, the attitude table and the action list; for AI proficiency, the calculation, the evidence per dimension, the log measurements, tool set-up and actual use, and how each skill, subagent and MCP server was triggered, with the input of long-running commands.
 4. **Token use**: by day and model, by tool and by task type, and the problems and projects that used the most.
 5. **Method and appendix**: how both axes are scored, per-project and per-problem data, inter-rater agreement, limits and sources.
 

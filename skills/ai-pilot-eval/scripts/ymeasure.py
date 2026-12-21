@@ -4,10 +4,11 @@ the user selected. Run after select.py.
 
 Uses the fan-out model of Olsen & Wood (CHI 2004), see docs/Y轴-AI熟练度.md 7.6:
   presence   human actions (any selected session) chained with gaps <= PRESENCE_GAP
-  lines      parallel lines of AI work, sampled per minute while present (scored): each session counts
-             max(1 if its main thread is working, number of its subagents running at that moment), so
-             several subagents running at once in one conversation are parallel work, while a single
-             foreground subagent the main thread waits on is still one line
+  lines      parallel lines of AI work, sampled per minute over all AI work, present or away (scored, Y2.0): each
+             session counts max(1 if its main thread is working, number of its subagents running at that moment),
+             so several subagents running at once in one conversation are parallel work, while a single foreground
+             subagent the main thread waits on is still one line. Running several lines while away is part of the
+             skill. `lines_present` keeps the earlier while-present figure (shown only)
   FO_obs     sessions with AI activity, sampled per minute while present (shown); with every subagent
              and the main thread as separate streams (shown)
   IT         per human action: t - max(previous human action anywhere, moment this session became
@@ -120,6 +121,9 @@ def main():
         if any(e['ready'] < t < e['next'] and k != e['k'] for t, k, _ in acts):
             qw.append(e['next'] - e['ready'])
 
+    def lines_at(m):
+        return sum(max(1 if active(r['main'], m) else 0, sum(1 for x in r['subs'] if active(x, m))) for r in S.values())
+
     samples, streams, lines, dist = [], [], [], defaultdict(int)
     for w0, w1 in windows:
         m = w0
@@ -127,9 +131,24 @@ def main():
             n = sum(1 for r in S.values() if active(r['act'], m))
             s = sum(1 for r in S.values() if active(r['main'], m)) + \
                 sum(1 for r in S.values() for x in r['subs'] if active(x, m))
-            ln = sum(max(1 if active(r['main'], m) else 0, sum(1 for x in r['subs'] if active(x, m)))
-                     for r in S.values())
+            ln = lines_at(m)
             samples.append(n); streams.append(s); lines.append(ln); dist[min(ln, 4)] += 1
+            m += 60
+    # scored: every minute with AI work, whether or not the user was there (merged main and subagent intervals)
+    spans = sorted([x0, x1] for r in S.values() for iv in [r['main'], *r['subs']] for x0, x1 in iv if x1 > x0)
+    merged = []
+    for x0, x1 in spans:
+        if merged and x0 <= merged[-1][1]:
+            merged[-1][1] = max(merged[-1][1], x1)
+        else:
+            merged.append([x0, x1])
+    all_lines = []
+    for x0, x1 in merged:
+        m = x0 - x0 % 60
+        while m < x1:
+            ln = lines_at(m)
+            if ln:
+                all_lines.append(ln)
             m += 60
     P = len(samples)
     act_min = [x for x in samples if x > 0]
@@ -166,8 +185,9 @@ def main():
         'fo_obs': round(sum(act_min) / len(act_min), 3) if act_min else None,
         'streams': round(sum(str_min) / len(str_min), 3) if str_min else None,
         'streams_minutes': len(str_min), 'streams_sum': sum(str_min),
-        'lines': round(sum(line_min) / len(line_min), 3) if line_min else None,
-        'lines_minutes': len(line_min), 'lines_sum': sum(line_min),
+        'lines': round(sum(all_lines) / len(all_lines), 3) if all_lines else None,
+        'lines_minutes': len(all_lines), 'lines_sum': sum(all_lines), 'lines_scope': 'all',
+        'lines_present': round(sum(line_min) / len(line_min), 3) if line_min else None,
         'idle_share': round(1 - len(act_min) / P, 3) if P else None,
         'concurrency': {('4+' if k == 4 else str(k)): round(v / P, 3) for k, v in sorted(dist.items())} if P else {},
         'ai_hours': round(at_total / 3600, 1), 'ai_hours_present': round(at_present / 3600, 1),
