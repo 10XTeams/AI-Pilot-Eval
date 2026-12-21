@@ -5,7 +5,8 @@ For extractors that do not emit Claude-native `turn['y']` or `activity.json`
 (Codex, Antigravity, T3 Code, Copilot, Copilot CLI, Hermes, Pi), derives the
 unified Y evidence and session activity intervals from standard extracted turn fields:
   - model (`m`), effort (`eff` when present), AI-active duration (`at`)
-  - non-basic tools (`tools`: Skill, Agent, WebSearch, Browser, mcp:<name>)
+  - non-basic tools (`tools`: Skill, Agent, WebSearch, Browser, mcp:<name>, plus any `tools` the extractor named)
+  - settings and context commands typed before the turn (`pre`), peak context share (`ctx`) when logged
   - multimodal image attachments (`img`), background/subagent spawns (`bg`)
   - next-turn revision signal (`fix`)
   - best-effort local workspace `cwd` lookup so workbench.py can inspect project rules/skills.
@@ -119,6 +120,8 @@ def enrich_directory(data_dir, want_y=True, home=None):
                             tools['Browser'] += 1
                     for _ in (t.get('skills') or []):
                         tools['Skill'] += 1
+                    for k, v in (t.pop('tools', None) or {}).items():   # tools the extractor named itself
+                        tools[str(k)] += int(v or 1)
                     imgs = len(IMG_RE.findall(t.get('user') or ''))
                     nxt = sturns[idx + 1] if idx + 1 < len(sturns) else None
                     fix = 1 if (nxt and nxt.get('revises_prev')) else 0
@@ -138,7 +141,11 @@ def enrich_directory(data_dir, want_y=True, home=None):
                     if fix:
                         y_obj['fix'] = 1
                     if t.get('ctx'):
-                        y_obj['ctx'] = t.pop('ctx')          # peak context, percent of the window (Codex token_count)
+                        y_obj['ctx'] = t.pop('ctx')
+                    if t.get('pre'):
+                        y_obj['pre'] = t.pop('pre')       # settings / context commands typed before this turn
+                    if t.pop('auto_model', None):
+                        y_obj['auto'] = 1                 # the model was picked by the tool's auto mode (Y1)          # peak context, percent of the window (Codex token_count)
                     t['y'] = y_obj
                     changed = True
             if sid not in proj_act and human:

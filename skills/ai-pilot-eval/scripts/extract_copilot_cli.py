@@ -113,11 +113,22 @@ def user_text(raw):
     return c
 
 
+WEB_TOOLS = {'web_fetch', 'web_search', 'fetch', 'fetch_webpage'}
+
+
+def slash_of(raw):
+    """`/compact`, `/clear`, `/model x` … typed by the user: Y evidence (`pre`), like extract.py."""
+    m = re.match(r'^\s*/([\w-]+)(.*)$', raw or '', re.S)
+    return f"/{m.group(1)} {m.group(2).strip()[:40]}".strip() if m else None
+
+
 def from_events(path, sid, since, until):
     """Turns from events.jsonl. Returns (turns, langs, cwd)."""
     turns, langs, cur, cwd, cur_model = [], {}, None, None, None
     mode_auto = perm_all = False                     # Autopilot mode / allow-all-tools, as last set
     asks = {}                                         # ask_user toolCallId -> question JSON
+    pre = []                                          # settings / context commands since the last instruction
+    auto_sel = False                                  # the user chose "auto": Copilot picks the model per turn
     with open(path, encoding='utf-8', errors='ignore') as fh:
         for line in fh:
             try:
@@ -136,6 +147,12 @@ def from_events(path, sid, since, until):
                 continue
             if t == 'session.model_change' and da.get('newModel'):
                 cur_model = str(da['newModel'])
+                auto_sel = cur_model == 'auto'
+                continue
+            if t == 'session.auto_mode_resolved' and da.get('chosenModel'):
+                cur_model = str(da['chosenModel'])       # what "auto" actually picked
+                if cur is not None and cur.get('model') in (None, 'auto'):
+                    cur['model'] = cur_model
                 continue
             when = parse_ts(d.get('timestamp'))
             if t == 'session.usage_record':
@@ -157,6 +174,9 @@ def from_events(path, sid, since, until):
                     continue
                 text = user_text(da.get('content'))
                 if text is None:
+                    sl = slash_of(da.get('content'))
+                    if sl:
+                        pre.append(sl)
                     continue
                 atts = [a.get('displayName') or a.get('path') or a.get('type') for a in da.get('attachments') or []
                         if isinstance(a, dict)]
@@ -169,6 +189,10 @@ def from_events(path, sid, since, until):
                 if marks:
                     text += '\n' + ' '.join(marks)
                 cur = new_turn(sid, when, text, mode_auto or perm_all or da.get('agentMode') == 'autopilot', cur_model)
+                if pre:
+                    cur['pre'], pre = pre, []
+                if auto_sel:
+                    cur['auto_model'] = True
                 turns.append(cur)
                 lg = ex.turn_lang(da.get('content') or '')
                 if lg:
@@ -193,6 +217,13 @@ def from_events(path, sid, since, until):
                 elif name in SUBAGENT_TOOLS:
                     desc = args.get('description') or args.get('prompt') or '' if isinstance(args, dict) else ''
                     cur.setdefault('actions', []).append('subagent: ' + str(desc)[:60])
+                elif da.get('mcpServerName') or da.get('serverName'):
+                    srv = str(da.get('mcpServerName') or da.get('serverName'))[:24]
+                    cur.setdefault('tools', {})
+                    cur['tools']['mcp:' + srv] = cur['tools'].get('mcp:' + srv, 0) + 1
+                elif name in WEB_TOOLS:
+                    cur.setdefault('tools', {})
+                    cur['tools']['WebSearch'] = cur['tools'].get('WebSearch', 0) + 1
                 elif name == 'ask_user' and isinstance(args, dict):
                     q = [{'q': args.get('question'), 'options': args.get('choices') or []}]
                     asks[da.get('toolCallId')] = cur

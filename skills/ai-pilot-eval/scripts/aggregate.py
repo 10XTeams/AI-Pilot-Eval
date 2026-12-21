@@ -408,6 +408,32 @@ def context_measure(ym):
             'score': round(score, 3)}
 
 
+def context_coverage(manifest_paths, tmap):
+    """Per agent: rated instructions, and how many carry a context reading (`y.ctx`). Agents whose logs keep no
+    context window cannot be measured on Y2's context load, so the report says their Y2 is behaviour only."""
+    names = agent_names()
+    out = {}
+    for mp in manifest_paths:
+        mp = Path(mp)
+        m = json.loads(mp.read_text())
+        labels = {a['label']: a for a in m.get('agents') or []}
+        for pname, p in (m.get('projects') or {}).items():
+            lab = pname.split(':', 1)[0] if ':' in pname and pname.split(':', 1)[0] in labels else None
+            key = lab or m.get('agent') or '?'
+            f = mp.parent / p['file']
+            if not f.exists():
+                continue
+            a = out.setdefault(key, {'agent': key, 'name': (labels.get(lab) or {}).get('name') or names.get(key, key),
+                                     'turns': 0, 'with_ctx': 0})
+            for t in json.loads(f.read_text()).get('turns') or []:
+                if tmap and t.get('tid') not in tmap:
+                    continue
+                a['turns'] += 1
+                a['with_ctx'] += bool((t.get('y') or {}).get('ctx'))
+    rows = [a | {'share': round(a['with_ctx'] / a['turns'], 3)} for a in out.values() if a['turns']]
+    return sorted(rows, key=lambda a: -a['turns'])
+
+
 def y_summary(problems, tmap, ym, wb, x_total, uses=None, tt=None, own=None, stats=None):
     yp = [p for p in problems if p.get('y')]
     if not yp:
@@ -813,6 +839,10 @@ def main():
                    project_stats(a.manifest))
     if ys:
         summary['y'] = ys
+        if a.manifest:
+            cc = context_coverage(a.manifest, tmap)
+            ys['context_coverage'] = cc
+            ys['context_unmeasured'] = [x['name'] for x in cc if x['share'] < 0.5]
         old = sorted(v for v in meta['y_rubric'] if v != Y_RUBRIC_VERSION)
         if old:
             print(f"  note: results were rated under {'/'.join(old)}; Y4/Y5 are now computed with the {Y_RUBRIC_VERSION} scoring "

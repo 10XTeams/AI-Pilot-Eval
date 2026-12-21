@@ -65,6 +65,23 @@ INBOX_WRAPPER = re.compile(
     re.S,
 )
 SUBAGENT = re.compile(r'spawn|subagent|delegate', re.I)
+# Y3 tools Codex logs as items or extensions (AI proficiency evidence; y_enrich.py moves `tools` into `y`)
+EXT_TOOL = {'web.search': 'WebSearch', 'image_gen.generation': 'ImageGen'}
+ASK_TOOLS = {'request_user_input', 'ask_user', 'ask_user_question'}
+
+
+def add_tool(cur, name):
+    if cur is not None and name:
+        cur.setdefault('tools', {})
+        cur['tools'][name] = cur['tools'].get(name, 0) + 1
+
+
+def ask_of(args):
+    """The questions of a request_user_input call, in the `asked` format of extract.py."""
+    qs = args.get('questions') if isinstance(args.get('questions'), list) else [args]
+    return [{'q': q.get('question') or q.get('header') or q.get('prompt'),
+             'options': [o.get('label') if isinstance(o, dict) else o for o in (q.get('options') or q.get('choices') or [])]}
+            for q in qs if isinstance(q, dict)]
 
 
 def clean_user_text(text):
@@ -222,6 +239,14 @@ def extract_session(path, since, until):
                         cur['_texts'].append(t)
                 elif it_t == 'CommandExecution':
                     add_cmd(command_of(it))
+                elif it_t == 'Extension':
+                    kind = str(it.get('kind') or '')
+                    add_tool(cur, EXT_TOOL.get(kind) or (kind and 'ext:' + kind.split('.')[0][:24]))
+                elif it_t in ('McpToolCall', 'MCPToolCall', 'McpCall'):
+                    srv = it.get('server') or it.get('server_name') or (it.get('invocation') or {}).get('server') or '?'
+                    add_tool(cur, 'mcp:' + str(srv)[:24])
+                elif it_t in ('WebSearch', 'WebSearchCall'):
+                    add_tool(cur, 'WebSearch')
                 elif it_t and it_t != 'AgentMessage' and SUBAGENT.search(f"{it_t} {it.get('tool', '')}") and cur is not None:
                     cur.setdefault('actions', []).append('subagent: ' + str(it.get('tool') or it_t)[:60])
             elif et == 'user_message' and not has_items:
@@ -271,8 +296,28 @@ def extract_session(path, since, until):
                     if end_dt:
                         cur['_end_ts'] = end_dt.timestamp()
                     cur['_texts'].append(text)
+            elif pt in ('function_call', 'custom_tool_call') and has_items:
+                # newer rollouts: commands come as items above; questions and subagents only show up here
+                name = p.get('name') or ''
+                if name in ASK_TOOLS and cur is not None:
+                    try:
+                        args = json.loads(p.get('arguments') or '{}')
+                    except ValueError:
+                        args = {}
+                    cur.setdefault('asked', []).append(json.dumps(ask_of(args), ensure_ascii=False)[:1500])
+                elif SUBAGENT.search(name) and cur is not None:
+                    cur.setdefault('actions', []).append('subagent: ' + name[:60])
+            elif pt == 'web_search_call' and not has_items:
+                add_tool(cur, 'WebSearch')
             elif pt in ('function_call', 'custom_tool_call', 'local_shell_call') and not has_items:
                 name = p.get('name') or pt
+                if name in ASK_TOOLS and cur is not None:
+                    try:
+                        args = json.loads(p.get('arguments') or '{}')
+                    except ValueError:
+                        args = {}
+                    cur.setdefault('asked', []).append(json.dumps(ask_of(args), ensure_ascii=False)[:1500])
+                    continue
                 if pt == 'local_shell_call':
                     add_cmd(command_of(p.get('action') or {}))
                 elif name in ('exec_command', 'shell'):

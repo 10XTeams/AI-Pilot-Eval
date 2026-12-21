@@ -778,6 +778,7 @@
   "m_ctx": "Instructions at ≥ {h}% context",
   "m_ctx_d": "Share of {n} instructions (peak P90 {p90}%). You ran /compact {c}×, /clear {l}×; automatic compactions {a}×. Of the high-load runs you handled {eh}, {ea} were compacted automatically. Y2 measured {s}.",
   "m_ctx_d_often": "Share of {n} instructions (peak P90 {p90}%): often above 60%, so Y2 counts at most a 3. You ran /compact {c}×, /clear {l}×; automatic compactions {a}×. Of the high-load runs you handled {eh}, {ea} were compacted automatically. Y2 measured {s}.",
+  "yc_ctx_unmeasured": "{a} log no context window, so Y2 for those conversations is behaviour only and never loses points for context load: don't compare it directly with Y2 from other tools.",
   "m_streams_d": "The mean when only sessions count (the Y0.9 basis), shown for comparison: the gap to the parallel lines above is the parallel work from subagents running together in one conversation.",
   "m_away_d": "This AI work ran with nobody watching, so verification and gatekeeping have to catch its problems. It indicates risk and is excluded from proficiency.",
   "m_queue_d": "How long finished sessions waited for you. If it grows clearly, you have more lines open than you can tend.",

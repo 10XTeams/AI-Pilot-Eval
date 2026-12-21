@@ -846,6 +846,7 @@ if(Y){
   const notes=[];const out=YD.filter(k=>!Y.dims[k].counted);
   if(out.length&&cov.length){const pairs=[...new Set(cov.map(k=>Y.dims[k].weight))].map(w=>`${wp(w)} → ${wp(Math.round(w*1000/wsum)/10)}`).join(LS);notes.push(el('p','caveat-line',T('yc_redist',{dims:out.map(k=>`${k} ${yn(k)}`).join(LS),c:cov.length,s:wsum,pairs})))}
   if(Y.total==null)notes.push(el('p','warn-line',T('yc_no_total',{c:Y.covered,m:Y.min_dims})));
+  if((Y.context_unmeasured||[]).length)notes.push(el('p','warn-line',T('yc_ctx_unmeasured',{a:Y.context_unmeasured.join(LS)})));
   const legP=el('p');later.push(()=>legP.textContent=T('yc_legend',{wb:pc(MIX),wm:pc(1-MIX),min:MINN,sec:secNo.ymeas||'—'}));b.append(yct,...notes,div('note',legP));
   /* evidence per dimension */
   const st=Y.strong.filter(k=>Y.dims[k].score!=null),wk=Y.weak.filter(k=>!st.slice(0,1).includes(k));

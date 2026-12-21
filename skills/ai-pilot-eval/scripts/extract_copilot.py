@@ -207,6 +207,22 @@ def tool_action(p):
     return None
 
 
+WEB_TOOL_IDS = re.compile(r'fetch_?web|fetchWebPage|web_?search|vscode-websearch', re.I)
+
+
+def tool_name(p):
+    """Y3 evidence: an MCP server (`mcp:<server>`) or web search/fetch behind a tool call."""
+    src = p.get('source') if isinstance(p.get('source'), dict) else {}
+    if src.get('type') == 'mcp':
+        return 'mcp:' + str(src.get('label') or src.get('serverLabel') or '?')[:24]
+    tid = str(p.get('toolId') or '')
+    if tid.startswith('mcp_'):
+        return 'mcp:' + tid[4:].split('_')[0][:24]
+    if WEB_TOOL_IDS.search(tid):
+        return 'WebSearch'
+    return None
+
+
 def skill_used(p):
     """A skill shows up as the agent reading its SKILL.md."""
     msg = text_value(p.get('invocationMessage')) + ' ' + json.dumps(p.get('resultDetails') or '', ensure_ascii=False)
@@ -246,6 +262,11 @@ def extract_session(path, since, until):
         mdl = req.get('modelId') or (req.get('result') or {}).get('details')
         if isinstance(req.get('modelId'), str) and req['modelId']:
             t['model'] = req['modelId']
+        det = (req.get('result') or {}).get('details')
+        if (t.get('model') or '').endswith('/auto'):
+            t['auto_model'] = True                    # Copilot picked the model, not the user
+        if isinstance(det, str) and (t.get('model') or '').endswith('/auto'):
+            t['model'] = det.split(' • ')[0].strip() or t['model']   # the model "auto" picked, e.g. "Claude Haiku 4.5"
         timings = (req.get('result') or {}).get('timings') or {}
         if isinstance(timings.get('totalElapsed'), (int, float)) and timings['totalElapsed'] >= 0:
             t['_end_ts'] = when.timestamp() + timings['totalElapsed'] / 1000.0
@@ -259,6 +280,13 @@ def extract_session(path, since, until):
             sk = skill_used(p)
             if sk and sk not in skills:
                 skills.append(sk)
+        named = {}
+        for p in tools:
+            k = tool_name(p)
+            if k:
+                named[k] = named.get(k, 0) + 1
+        if named:
+            t['tools'] = named
         if acts:
             t['actions'] = acts
         if skills:

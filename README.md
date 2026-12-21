@@ -90,6 +90,8 @@ The report is a 16:9 slide deck (one PDF page per slide): a contents page up fro
 | Often above 60% | No penalty | When ≥ 40% of instructions run above 60%, Y2 is capped at 0.5 (a raw 3) |
 | Raters | Could not see how full the context was | Each turn carries `ctx` and `ac`; a problem mostly above 60% with no compaction or clearing → Y2 at most 2; with an automatic compaction or ≥ 80% → 1 |
 
+**Codex and GitHub Copilot evidence**: Codex web searches, image generation and MCP calls now count as tool use (Y3), and its questions to the user and subagents in newer logs are recognised. Copilot CLI's `/compact`, `/clear` and `/model` go to the next instruction's `pre`, "auto" is recorded as the model it picked, and MCP and web fetches count as tools. Copilot in VS Code records the model "auto" picked and MCP tools. When Copilot runs on auto, each turn is marked `auto`: model changes auto made are not the user adjusting settings, so Y1 does not earn a 4 from them. Copilot logs no context window, so Y2's measured part is not observable there and Y2 uses behaviour only; the report says those conversations' Y2 is not directly comparable with other tools.
+
 **Effect on scores**: Y2 is 20 of the 100 AI proficiency points. People who keep the context lean gain slightly; people who often work above 60% get at most 10 points for Y2, 3–8 fewer than before. One user's 30 days: 3.1% of 1,817 instructions above 60%, 7 of 10 high-load runs handled by the user, measured 0.91.
 
 ### 2026-12-20 · Think intensity rubric v4.9–v5.0, AI proficiency rubric Y2.0 (plugin 0.7.0)
