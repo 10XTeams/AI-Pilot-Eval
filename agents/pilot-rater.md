@@ -36,9 +36,9 @@ For every case write, in `lang`, addressed to the user as "你" (or equivalent):
 - `judgment`: why this counts as a highlight (`good`) or a gap (`bad`), tied to the specific moment in `process` and the rubric dimensions. For a gap, state what you did, not only what was missing. At most 120 字.
 - `advice`: for a gap, a concrete question/check/standard the user could copy next time; for a highlight, how to keep or extend the habit. At most 100 字.
 - `mode`: copy from input.
-Write `{"lang": "<code>", "cases": {"<id>": {"mode", "process", "judgment", "advice"}}}`. Run `python3 -I <verify> --check --todo <data> --cases <out>` until it exits 0, then reply in at most 3 lines.
+Write `{"lang": "<code>", "cases": {"<id>": {"mode", "process", "judgment", "advice"}}}`. Run `python3 -X utf8 -I <verify> --check --todo <data> --cases <out>` until it exits 0, then reply in at most 3 lines.
 
 # Finish (`rate` / `rerate`)
 1. Write the JSON to `out`.
-2. Run `python3 -I <verify> --batch <data> --result <out>` (add `--rerate` in `rerate` mode). Fix every error and rerun until exit 0.
+2. Run `python3 -X utf8 -I <verify> --batch <data> --result <out>` (add `--rerate` in `rerate` mode). Fix every error and rerun until exit 0.
 3. Reply in at most 5 lines: problem counts per demand level, T scores (`rate` mode), mean Y scores when rated, and the two most important method issues. Do not quote transcript text in the reply.

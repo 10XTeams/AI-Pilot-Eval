@@ -124,7 +124,7 @@ The report is a 16:9 slide deck (one PDF page per slide): a contents page up fro
 - Think intensity: problems where you rule on a skill's page yourself or use your own checks and gates gain; page rulings handed to the AI and long-running commands that only say "finish this iteration, no questions" lose. For that user the two roughly cancel out, an estimated change within ±1.
 
 **After upgrading**
-- Re-run `extract_all.py` to get page choices (`skill_choices`) and subagent types. An older run folder can get page choices with `python3 -I skill_choices.py --data <run>/data` (add `--cwd PROJECT=PATH` when its manifest has no project paths).
+- Re-run `extract_all.py` to get page choices (`skill_choices`) and subagent types. An older run folder can get page choices with `python3 -X utf8 -I skill_choices.py --data <run>/data` (add `--cwd PROJECT=PATH` when its manifest has no project paths).
 - Re-run `ymeasure.py`: older files count parallel lines only while present; `aggregate.py` warns and marks the report not comparable.
 - Run `tools.py` before rating to declare your own tools, then batch and rate; aggregate with `aggregate.py --own-tools`.
 - Results from v4.8 / Y1.2 or earlier are not comparable with new reports.
