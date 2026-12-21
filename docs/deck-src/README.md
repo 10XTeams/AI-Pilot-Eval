@@ -5,6 +5,7 @@
 | 文件 | 作用 |
 |---|---|
 | `build.js` | 生成 19 页的方法论 PPT（pptxgenjs）。页面内容都写在脚本里 |
+| `build-hant.js` | 繁体中文（台湾用语）版：把 `build.js` 的文字经 OpenCC 转换、引号改为「」、字体改为微软正黑体后生成，写到 `docs/評估方法論（繁體）.pptx` |
 | `simulate.py` | 让模拟人物跑一遍真实的 `aggregate.py`，得出第 17、18 页的点和范围 |
 
 ## 重新生成 PPT
@@ -12,10 +13,13 @@
 ```bash
 node docs/deck-src/build.js            # 默认写到 docs/评估方法论.pptx
 node docs/deck-src/build.js out.pptx   # 或写到别处
+node docs/deck-src/build-hant.js       # 繁体版，默认写到 docs/評估方法論（繁體）.pptx
 ```
 
+繁体版只改 `build.js`，不要单独维护：两个版本每次一起重新生成。
+
 依赖：
-- Node.js 和 `pptxgenjs`（`npm i pptxgenjs`）。
+- Node.js 和 `pptxgenjs`（`npm i pptxgenjs`）；繁体版另需 `opencc-js`（`npm i opencc-js`）。
 - 版式引擎 `.claude/skills/BACH-PPT/lib/bach-template.js`。它是本机的项目 skill，没有提交进仓库；换一台机器要先把 BACH-PPT skill 放到这个位置。
 
 检查版面：`soffice --headless --convert-to pdf out.pptx`，再逐页看。
