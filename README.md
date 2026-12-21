@@ -48,6 +48,11 @@ Your history is split into **problems** (one goal, from ask to done).
 | Understanding | Do you know which trade-offs Claude made, and why? |
 | Ownership & standards | Did you review before irreversible or outward-facing actions, or capture what you learned? |
 
+A few cases, and how they count:
+- **Choices made on a skill's own page** (such as the Opera Stage decision page) are your judgment, without anyone needing to know what you chose; items you handed to the AI, or that it decided during an unattended run, count as delegation.
+- **Skills you wrote yourself**: a check of yours that ran and whose result you looked at counts as your verification; its gates and records count as standards you set in advance; decisions made by its written rules count as a principle you settled beforehand.
+- **Long-running commands** (`/goal`, `/loop`) are judged on the command itself: does it state the basis, the standard for done and the scope? If so, the decisions it settles are yours; if it only asks AI to "get it done", decisions AI makes during the run are not.
+
 **3. The total, out of 100.** Each task type owns a fixed share in proportion to its demand: low-demand 16.7, medium-demand 33.3, high-demand 50 (1 : 2 : 3). A type earns its share times its average habit score. A type you never ran adds nothing, so leading high-demand work yourself is what lifts the score.
 
 **4. Where you stand.** Each task type lands on a **reliance spectrum**: avoidance · over-control · *augmented* · *sensible delegation* · passive acceptance · surrendered judgement. Handing low-demand work over completely counts as good; letting Claude's answer quietly become your conclusion on a key decision doesn't.
@@ -56,7 +61,18 @@ Your history is split into **problems** (one goal, from ask to done).
 
 Parallel rater agents score against a fixed [rubric](skills/ai-pilot-eval/references/rubric.md) (v5.0) with [calibration examples](skills/ai-pilot-eval/references/calibration.md), and an independent rater re-scores a sample to measure agreement.
 
-On a separate axis, the same raters in the same pass also score **AI proficiency** — models, context, tools, parallel work, long unattended runs and your own workbench — with four parts partly measured: tools from what is set up (skills, subagents, MCP servers, instruction files per project) and how often medium- and high-demand problems use them; workbench from how many of your own skills, subagents and MCP servers were used and how often (you declare which are yours before rating); parallel work from parallel lines in the session timestamps, subagents running together in one conversation included; long runs from uncorrected run length on medium- and high-demand problems, leaving out `/goal` and `/loop` runs that only ask AI for a result. The report shows both axes side by side and never adds them: better tools don't make up for gaps in judgment. Design and sources: [`docs/Y轴-AI熟练度.md`](docs/Y轴-AI熟练度.md) (Chinese); `--no-y` turns it off.
+**AI proficiency.** On a separate axis, the same raters in the same pass score how well you work AI tools. Each of six dimensions gets 1–5 on behaviour, and four of them also take in a measurement from the logs or your workbench:
+
+| Dimension | Weight | Looks at | Measured part |
+|---|---|---|---|
+| Models and limits | 10 | Matching model and reasoning effort to difficulty; switching to search or scripts beyond the model's reach | — |
+| Context | 20 | Giving the material up front; managing context when the topic changes | — |
+| Tools and extensions | 10 | Using the right skills, MCP servers, search, browser, screenshots | 50%: set-up (skills, subagents, MCP servers, and instruction-file coverage of non-simple projects) + actual use on medium/high problems |
+| Parallel work | 15 | Splitting independent parts into parallel lines | 70%: parallel lines working at once, subagents running together in one conversation included, also while you are away |
+| Long runs | 25 | Giving a checkable standard for done and letting AI get it right on its own for a long stretch | 70%: P90 run length of uncorrected instructions on medium/high problems; `/goal` and `/loop` runs that only ask for a result are left out |
+| Workbench | 20 | Turning repeated workflows into skills, commands, subagents, hooks | 50%: how many of the tools you declared as yours were used, and on how many medium/high problems |
+
+The total maps to levels L1–L4, split at 40, 60 and 80. Before rating you declare which tools you wrote; without a declaration, workbench is scored on behaviour only. Instruction files (`CLAUDE.md` / `AGENTS.md`) count once, as coverage under tools, and only for non-simple projects: a project with fewer than 20 instructions or 3 conversations in the period, or no medium/high problem, needs none. The report shows both axes side by side and never adds them: better tools don't make up for gaps in judgment. Design and sources: [`docs/Y轴-AI熟练度.md`](docs/Y轴-AI熟练度.md) (Chinese); `--no-y` turns it off.
 
 The report also shows **token use** — per day and model, per tool, by task type, and the problems and projects that used the most — in a short overview in part 1 and its own part after the details. It covers exactly the rated conversations, is read from local logs (Claude Code, Codex and GitHub Copilot CLI record tokens; tools that don't, such as Copilot in VS Code, are listed as not recorded) and is never part of either score.
 
@@ -64,44 +80,40 @@ The report is a 16:9 slide deck (one PDF page per slide): a contents page up fro
 
 ## Scoring changes
 
-### 2026-12-20 · Think intensity rubric v5.0, AI proficiency rubric Y2.0 (plugin 0.7.0)
+### 2026-12-20 · Think intensity rubric v4.9–v5.0, AI proficiency rubric Y2.0 (plugin 0.7.0)
 
-**A new step: declare which tools you wrote.** After choosing projects, the skills, subagents and MCP servers those conversations used are listed (one row per plugin, with its source for reference) and you declare which are yours (`tools.py`). Nothing is pre-ticked or assumed: committing a project's configuration does not mean you wrote the tools it wires in. Without a declaration, workbench is scored on behaviour only.
+**A new step: declare the tools you wrote.** After choosing projects, the skills, subagents and MCP servers those conversations used are listed (one row per plugin, with its source for reference) and you declare which are yours (`tools.py`). Nothing is pre-ticked or assumed: committing a project's configuration does not mean you wrote the tools it wires in.
+
+**Think intensity (v4.8 → v5.0)**
 
 | Change | Before | Now |
 |---|---|---|
-| AI proficiency weights | models 15, context 20, tools 15, parallel 15, long runs 15, workbench 20 | models **10**, context 20, tools **10**, parallel 15, long runs **25**, workbench 20 |
-| Y6 workbench | Behaviour only | **Behaviour 50% + measured 50%**. Measured = built 50% (own tools used, log scale, 3 earns all) + used 50% (share of medium/high problems that used one, 20% or more earns all) |
+| Choices on a skill's page | Rulings made on a skill's own page, such as the Opera Stage decision page, left only "answered" in the transcript; raters could not see them, mostly scored F and disagreed | Extraction reads the decision records the page leaves (`docs/decision/*.decisions.json`) and counts who decided how many items, never what was chosen. Picked by you: independent judgment U, understanding F; handed to the AI or decided by it unattended: delegation, N; left at the default: F |
+| Your own tools | Treated like anyone's; done by the workflow = F | A check of yours that ran **and whose result you looked at** → verification U; your gates and records → ownership U; decisions made by your own rules → independent judgment F, U inside a long-running command with a clear input |
+| Long-running commands `/goal`, `/loop` | Key decisions covered by `/goal … no questions` = N | Judged on **the command's own input**: states basis and standard (充分), only one of them (部分), only asks for a result (简单). Clear input: decisions it settles → independent judgment U; decisions AI makes on its own during the run that the command did not cover stay N. Only a result: intent clarity at most F |
+
+**AI proficiency (Y1.2 → Y2.0)**
+
+| Change | Before | Now |
+|---|---|---|
+| Weights | models 15, context 20, tools 15, parallel 15, long runs 15, workbench 20 | models **10**, context 20, tools **10**, parallel 15, long runs **25**, workbench 20 |
+| Y6 workbench | Behaviour only | **Behaviour 50% + measured 50%**. Measured = built 50% (own tools used, log scale, 3 earns all) + used 50% (share of medium/high problems that used one, 20% or more earns all). Only tools you declared count; without a declaration, behaviour only |
+| Y5 long runs | Every long run counted the same | A run that only asks for a result (简单) scores at most 2 on behaviour and is left out of the run-length measure |
 | Y4 parallel work | Parallel lines counted only in minutes you were at the computer | Counted over **all AI work**, including while you were away: keeping several lines running unattended is part of the skill |
 | Y3 instruction-file coverage | Over all projects | Non-simple projects only: a project with fewer than 20 instructions or 3 conversations in the period, or no medium/high problem, needs no `CLAUDE.md` / `AGENTS.md` |
-| Instruction files counted more than once | Having one earned points in Y2, Y3 and Y6 | Counted once, in Y3's set-up coverage; Y2 and Y6 no longer score for having or updating one, and Y6 only for newly writing a practice into one |
-| Long-running commands `/goal`, `/loop` | Not distinguished | Judged on **the command's own input**: states basis and standard (充分), only one of them (部分), only asks for a result (简单). A 简单 run scores at most 2 on long-run behaviour and is left out of the run-length measure |
-| Think intensity: your own tools | Treated like anyone's; done by the workflow = F | A check of yours that ran **and whose result you looked at** → verification U; your gates and records → ownership U; decisions made by your own rules → independent judgment F, U inside a long-running command with a clear input |
-| Think intensity: long-running commands | Key decisions covered by `/goal … no questions` = N | Clear input: decisions it settles → independent judgment U; decisions AI makes on its own during the run that the command did not cover stay N. Input that only asks for a result: intent clarity at most F |
+| Instruction files counted once | Having one earned points in Y2, Y3 and Y6 | Counted once, in Y3's set-up coverage; Y2 and Y6 no longer score for having or updating one, and Y6 only for newly writing a practice into one |
 
-The report's analysis part gets a "tool use" page: how many problems used each plugin, skill, subagent and MCP server, whether you named it or AI called it, the verification and safeguard verdicts on those problems; how the workbench measure is computed; and the long-running commands by input level with their run time.
+**Report**: the analysis part gets a "tool use" page — how many problems used each plugin, skill, subagent and MCP server, whether you named it or AI called it, the verification and safeguard verdicts on those problems, how the workbench measure is computed, and the long-running commands by input level with their run time. The set-up page also lists the simple projects that need no instruction file.
 
 **How scores move** (estimated on one user's real data)
-- AI proficiency: strong long runs with average models and tools gain, the reverse loses; the weights alone usually move it within ±4. Periods with heavy use of your own tools raise workbench clearly, light use lowers it slightly. Running several lines unattended raises parallel work clearly. One period of that user's data: parallel work 13 → 38, total 50.3 → 53.0.
-- Think intensity: problems using your own checks and gates gain; long-running commands that only say "finish this iteration, no questions" lose; the net change on that user's data was at most about +1 (a check of yours counts as verification only when you looked at its result, so in practice less).
+- AI proficiency: strong long runs with average models and tools gain, the reverse loses; the weights alone usually move it within ±4. Frequent use of your own tools and running several lines unattended raise it clearly. One period of that user's data: parallel work 13 → 38, total 50.3 → 53.0.
+- Think intensity: problems where you rule on a skill's page yourself or use your own checks and gates gain; page rulings handed to the AI and long-running commands that only say "finish this iteration, no questions" lose. For that user the two roughly cancel out, an estimated change within ±1.
 
-**After upgrading**: re-run `ymeasure.py` (older files count parallel lines only while present; `aggregate.py` warns and marks the report not comparable); run `tools.py` before rating to declare your own tools, then batch and rate; aggregate with `aggregate.py --own-tools`. Results from v4.9 / Y1.2 or earlier are not comparable.
-
-### 2026-12-20 · Think intensity rubric v4.9 (plugin 0.6.0)
-
-Only ② independent judgment and ④ understanding in think intensity (X axis) change: **a choice the user makes on a skill's own page counts as the user's own judgment; what was chosen does not need to be known.**
-
-When a user ruled on the Opera Stage decision page, the transcript kept only "answered, go on". Raters could not see the choices, mostly scored F, and disagreed with each other. Extraction now reads the project's `docs/decision/*.decisions.json` and counts, per submission, how many items the user picked, handed to the AI (`delegated`), left to the AI in an unattended run (`unattended`) or left at the default (`default`). The counts go on the turn where the user came back (`skill_choices`); what was chosen is never read.
-
-| Items on the page | ② Independent judgment | ④ Understanding |
-|---|---|---|
-| Picked by the user | U | F; U when later instructions use, question or correct these decisions |
-| Handed to the AI (`delegated`) or decided by it unattended (`unattended`) | N (delegation) | N |
-| Left at the default (`default`) | F | F |
-
-**How scores move**: users who rule on the page themselves gain on ② and ④; rulings that were handed to the AI, which raters could not tell apart before, now score as delegation and can lower them. Users who never use such pages are unaffected.
-
-**After upgrading**: re-run `extract_all.py` to get `skill_choices`. An older run folder can be filled in with `python3 -I skill_choices.py --data <run>/data` (add `--cwd PROJECT=PATH` when its manifest has no project paths), then batch and rate again. Results from v4.8 or earlier are not comparable with v4.9.
+**After upgrading**
+- Re-run `extract_all.py` to get page choices (`skill_choices`) and subagent types. An older run folder can get page choices with `python3 -I skill_choices.py --data <run>/data` (add `--cwd PROJECT=PATH` when its manifest has no project paths).
+- Re-run `ymeasure.py`: older files count parallel lines only while present; `aggregate.py` warns and marks the report not comparable.
+- Run `tools.py` before rating to declare your own tools, then batch and rate; aggregate with `aggregate.py --own-tools`.
+- Results from v4.8 / Y1.2 or earlier are not comparable with new reports.
 
 ### 2026-12-20 · AI proficiency rubric Y1.0–Y1.2 (plugin 0.4.0)
 
@@ -144,7 +156,7 @@ Make a PDF
 Merge the results from this machine and my laptop
 ```
 
-You choose which projects and conversations are included, see an estimated token cost, and confirm before anything is scored.
+You choose which projects and conversations are included, see an estimated token cost, and confirm before anything is scored. Before rating, the skills, subagents and MCP servers those conversations used are listed and you declare which ones you wrote (you can skip it; workbench is then scored on behaviour only).
 
 <details>
 <summary><b>Report language</b></summary>
@@ -201,17 +213,20 @@ A 16-item self-assessment scorecard (Chinese) that maps to these instruments is 
 
 - It only sees the local transcripts listed under Scope. Claude's replies are partly truncated, and screenshots aren't visible.
 - The rubric is **not externally validated**. Use it to track your own change over time, not to compare yourself with others.
+- Which tools are yours is your declaration and cannot be checked. The simple-project thresholds (20 instructions, 3 conversations) assume the default 30 days; for very different periods treat them as a guide.
+- Choices on a skill's page are read only from Opera Stage decision records for now; for other skills' pages, only what the transcript shows (you say you answered, AI confirms it read your choices) counts.
 
 ## Layout
 
 ```
 agents/pilot-rater.md       rater and case writer (fixed model)
 skills/ai-pilot-eval/
-  SKILL.md                  extract → select → batch → rate → re-rate → aggregate → retell cases → report
+  SKILL.md                  extract → select → declare own tools → batch → rate → re-rate → aggregate → retell cases → report
   references/               rubric.md, rubric-y.md (AI proficiency), calibration.md
   scripts/                  Python 3, no dependencies
   assets/                   report.html, i18n/
-docs/                       self-assessment scorecard, AI proficiency design
+docs/                       self-assessment scorecard, AI proficiency design, methodology deck
+  deck-src/                 generator and simulation for the methodology deck
 ```
 
 ## License
