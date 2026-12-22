@@ -2,10 +2,13 @@
 """Render summary.json into a self-contained HTML report, optionally a PDF.
 
 Usage: render.py --summary summary.json --out report.html [--pdf report.pdf]
-                 [--lang zh|en|<code>] [--i18n pack.json]
+                 [--lang zh|en|<code>] [--i18n pack.json] [--cover-line N]
 The report language is --lang, else summary.json's "lang", else zh. Packs live in
 assets/i18n/<code>.json; for another language pass a translated copy of en.json with
 --i18n (keys and {placeholders} unchanged). Missing keys fall back to English.
+The cover shows one of the pack's cover_lines over a generated sky. Both are picked from a hash
+of the summary, so reports differ but re-rendering one keeps its cover; --cover-line N (from 1)
+chooses the line.
 The PDF uses a local Chrome/Chromium/Edge in headless mode; if none is found the
 HTML is still written and the script says so.
 """
@@ -14,6 +17,7 @@ import sys
 # select.py next to this script shadows the standard 'select' module that subprocess needs
 sys.path[:] = [p for p in sys.path if p and Path(p).resolve() != Path(__file__).resolve().parent]
 import argparse
+import hashlib
 import json
 import re
 import sys
@@ -87,8 +91,11 @@ def main():
     ap.add_argument('--lang', help='report language code [summary lang, else zh]')
     ap.add_argument('--i18n', help='language pack to use instead of assets/i18n/<lang>.json')
     ap.add_argument('--cases', help='cases.json written in cases mode: retold example problems for 亮点与提升点')
+    ap.add_argument('--cover-line', type=int, help='cover line to use, from 1 [picked from the summary]')
     a = ap.parse_args()
-    data = json.loads(Path(a.summary).read_text())
+    raw = Path(a.summary).read_bytes()
+    data = json.loads(raw)
+    data['cover_seed'] = int.from_bytes(hashlib.sha256(raw).digest()[:4], 'big')
     lang = a.lang or data.get('lang') or 'zh'
     if not data.get('assessed_at'):  # when the summary was made, so re-rendering keeps the same time
         from datetime import datetime
@@ -99,6 +106,11 @@ def main():
     elif not isinstance(data.get('cases'), list):
         data.pop('cases', None)        # aggregate.py's own picks: the report then uses the raters' reasons
     pack = load_pack(lang, a.i18n)
+    if a.cover_line is not None:
+        n = len(pack['s']['cover_lines'])
+        if not 1 <= a.cover_line <= n:
+            ap.error(f'--cover-line must be 1 to {n}')
+        data['cover_line'] = a.cover_line - 1
     esc = lambda o: json.dumps(o, ensure_ascii=False).replace('<', '\\u003c')
     html = (TEMPLATE.read_text().replace('__HTML_LANG__', pack['meta']['html_lang'])
             .replace('__TITLE__', pack['meta']['title'].replace('<', '&lt;'))

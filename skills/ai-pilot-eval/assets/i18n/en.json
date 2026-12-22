@@ -206,13 +206,6 @@
   "act_start_why_dim": "; {d} {s}",
   "act_start_how": "In the next iteration, run this check before every commit.",
   "cover_private": "For your eyes only",
-  "cover_assessed": "Assessed {t}",
-  "cover_h1": "AI Pilot Eval: Think Intensity × AI Proficiency",
-  "cover_lead": "Whether you put judgement into your work with AI (think intensity) and used the tools well (AI proficiency); your quadrant, what you do well and where to improve.",
-  "fact_total": "Think intensity (out of 100)",
-  "fact_n": "Problems assessed",
-  "fact_period": "Period",
-  "fact_pri": "Priority fixes",
   "not_comparable": "Note: results mix different rubric versions or rater models, or the measured reference points are out of date (re-run ymeasure.py), and cannot be compared directly with other reports.",
   "exec_label": "Executive summary",
   "mini_low": "Under-reliance",
@@ -470,7 +463,6 @@
   "lbl_keep": "KEEP DOING",
   "lbl_advice": "NEXT TIME, TRY",
   "good_none_group": "No habit reached 8 in this task type.",
-  "fact_y": "AI proficiency",
   "exec_y_k": "AI proficiency",
   "y_no_total": "Too few dimensions covered for a total",
   "y_cov": "Only {c} dimensions have enough problems (at least {m} needed)",
@@ -951,9 +943,6 @@
   "idx_pages": "pages {a}–{b}",
   "page_of": "{p} / {n}",
   "cont": " ({i}/{n})",
-  "cv_scope": "Source: local {agents} transcripts",
-  "sl_cover_head": "Think intensity {x} and AI proficiency {y} place you in the {q} quadrant: {h}.",
-  "sl_cover_head_x": "Think intensity is {x}; overall state: {st}.",
   "sec_q": "Position on the two axes",
   "sl_q_title": "You are in the {q} quadrant: {h}",
   "sl_q_sub": "Think intensity {x}, AI proficiency {y}; each axis splits at 50 and the two are scored separately, never added.",
@@ -1187,7 +1176,79 @@
   "tu_own_declared": "declared",
   "tu_not_declared": "You did not declare which tools you wrote, so workbench is scored on behaviour only; declaring adds the measured part (built and used).",
   "tu_none_declared": "You declared that none of these tools are yours, so the measured part of workbench is 0.",
-  "ytool_simple": "{n} simple projects need no instruction file (fewer than {t} instructions or {s} conversations in the period, or no medium/high problem): {list}"
+  "ytool_simple": "{n} simple projects need no instruction file (fewer than {t} instructions or {s} conversations in the period, or no medium/high problem): {list}",
+  "cover_lines": [
+   "AI is your copilot now.\nAre you a better pilot?",
+   "When AI becomes the copilot,\nhow do you become\na better pilot?",
+   "The frontier belongs not to those\nwho use AI most, but to those\nwho pilot it best",
+   "AI did the work.\nDid it do the judging too?",
+   "Hand AI the work.\nKeep the judgement.",
+   "Conductor or doer:\nhow do you pilot AI?",
+   "AI has the right-hand seat.\nAre you a better captain?"
+  ],
+  "cover_when": "Assessed",
+  "cover_source": "Data source",
+  "cover_source_v": "Local {agents} transcripts",
+  "cover_disc": "Disclaimer",
+  "cover_disc_v": "Scored automatically by AI from transcripts and may contain errors. For your own improvement only, not for performance reviews, hiring or comparing people.",
+  "cover_vx": "X: Think intensity {v}",
+  "cover_vy": "Y: AI proficiency {v}",
+  "cover_latest": "Get the latest version at",
+  "jr_start": "Start",
+  "jr_enter": "Enter the report",
+  "jr_skip": "Skip",
+  "jr_replay": "Replay",
+  "jr_name": "AI Journey",
+  "jr_head": "{n} key decisions.\nDid you make them, or did AI?",
+  "jr_close": "The assessment that follows starts from these numbers.",
+  "jr_and": ", ",
+  "jr_days": [
+   "days",
+   "working with AI",
+   "{a} tools, {p} projects"
+  ],
+  "jr_span": [
+   "days",
+   "in the review period",
+   "{a} tools, {p} projects"
+  ],
+  "jr_turns": [
+   "",
+   "instructions you gave",
+   "{s} conversations"
+  ],
+  "jr_ai_h": "{h} h of AI work",
+  "jr_tokens": [
+   "",
+   "tokens used",
+   "{o} written by AI; not scored"
+  ],
+  "jr_agents": [
+   "",
+   "agents sent out",
+   "{c} skill runs, {k} skills"
+  ],
+  "jr_skills": [
+   "",
+   "skill runs",
+   "{k} different skills"
+  ],
+  "jr_long": [
+   "h",
+   "longest AI work on one instruction",
+   "{h} h in all, {p}% while you were away"
+  ],
+  "jr_min": "min",
+  "jr_probs": [
+   "",
+   "problems worked on",
+   "Thinking demand: {h} high, {m} medium, {l} low"
+  ],
+  "jr_dec": [
+   "",
+   "key decisions",
+   "Who made them? Read on"
+  ]
  },
  "verdict_short": {
   "U": "✓",

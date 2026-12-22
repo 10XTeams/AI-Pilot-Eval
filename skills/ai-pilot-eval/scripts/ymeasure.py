@@ -26,10 +26,17 @@ compaction (`y.ac`), or by the conversation ending (not counted either way).
 Usage: ymeasure.py --data DIR --out ymeasure.json
 """
 import argparse
+import importlib.util
 import json
-from collections import defaultdict
+import re
+from collections import Counter, defaultdict
 from datetime import datetime, timezone
 from pathlib import Path
+
+_spec = importlib.util.spec_from_file_location('ti_tools', Path(__file__).resolve().parent / 'tools.py')
+_tools = importlib.util.module_from_spec(_spec)
+_spec.loader.exec_module(_tools)
+BUILTIN_CMDS = _tools.BUILTIN_CMDS
 
 IT_CAP = 600
 CTX_HIGH = 60     # percent of the context window above which an instruction counts as served at high load
@@ -64,6 +71,19 @@ def active(iv, m):
 def _ts(s):
     dt = datetime.fromisoformat(s[:-1] + '+00:00' if s.endswith('Z') else s)
     return (dt if dt.tzinfo else dt.replace(tzinfo=timezone.utc)).timestamp()
+
+
+def skill_uses(turn, builtin):
+    """Names of the skills an instruction ran, one entry per run: the ones the AI called, plus one the user typed as a
+    slash command unless the AI's own call for it is already there."""
+    out = [str(s) for s in turn.get('skills') or [] if s]
+    u = turn.get('user') or ''
+    if u.startswith('/') and len(u) > 1 and not u[1].isspace():
+        tok = u.split()[0][1:]
+        if re.match(r'^[A-Za-z0-9][\w.:-]*$', tok) and tok.lower() not in builtin \
+                and not any(s == tok or s.split(':')[-1] == tok.split(':')[-1] for s in out):
+            out.append(tok)
+    return out
 
 
 def context_load(d, manifest):
@@ -224,13 +244,16 @@ def main():
     sum_it = sum(its)
 
     # per instruction, keyed by tid: [seconds of AI work, corrected 0/1, mostly while away 0/1]
-    turns = {}
+    turns, skills, days = {}, Counter(), set()
     for name, p in manifest['projects'].items():
         f = d / p['file']
         if not f.exists():
             continue
         for t in json.loads(f.read_text())['turns']:
             y = t.get('y') or {}
+            skills.update(skill_uses(t, BUILTIN_CMDS))
+            if t.get('ts'):
+                days.add(datetime.fromtimestamp(_ts(t['ts'])).strftime('%Y-%m-%d'))
             if y.get('at'):
                 k = (name, t['session'])
                 away = 0
@@ -262,12 +285,15 @@ def main():
         'fo_pred': round((at_present + sum_it) / sum_it, 2) if sum_it else None,
         'queue_wait': {'n': len(qw), 'p50_s': pct(qw, .5), 'p90_s': pct(qw, .9)},
         'params': {'it_cap_s': IT_CAP, 'presence_gap_s': PRESENCE_GAP, 'refs': REFS},
+        # headline numbers for the report's journey page; shown only, never scored
+        'journey': {'skills': dict(skills), 'days': sorted(days),
+                    'longest_s': round(max((v[0] for v in turns.values()), default=0))},
         'turns': turns,
     }
     for k in ('it', 'queue_wait'):
         out[k] = {x: (round(v) if isinstance(v, float) else v) for x, v in out[k].items()}
     Path(a.out).write_text(json.dumps(out, ensure_ascii=False, indent=1))
-    show = {k: v for k, v in out.items() if k not in ('turns', 'params')}
+    show = {k: v for k, v in out.items() if k not in ('turns', 'params', 'journey')}
     print(json.dumps(show, ensure_ascii=False))
     print(f'{len(turns)} instructions with AI work -> {a.out}')
 

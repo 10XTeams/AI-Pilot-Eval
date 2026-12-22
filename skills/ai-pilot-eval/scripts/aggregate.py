@@ -160,7 +160,14 @@ def merge_measure(ms):
         ctx['episodes'] = {k: sum((x.get('episodes') or {}).get(k) or 0 for x in cs) for k in ('handled', 'auto', 'ended', 'other')}
         big_c = max(cs, key=lambda x: x.get('turns') or 0)
         ctx['p50'], ctx['p90'] = big_c.get('p50'), big_c.get('p90')
-    return {'sessions': s('sessions'), 'subagent_runs': s('subagent_runs'), 'present_hours': round(s('present_hours'), 1),
+    js, journey = [m['journey'] for m in ms if m.get('journey')], None
+    if len(js) == len(ms):          # a machine measured without it would make the totals too low
+        sk = Counter()
+        for j in js:
+            sk.update(j.get('skills') or {})
+        journey = {'skill_runs': sum(sk.values()), 'skill_kinds': len(sk), 'longest_s': max(j.get('longest_s') or 0 for j in js),
+                   'active_days': len({x for j in js for x in j.get('days') or []})}
+    return {'journey': journey, 'sessions': s('sessions'), 'subagent_runs': s('subagent_runs'), 'present_hours': round(s('present_hours'), 1),
             'active_minutes': am, 'fo_obs': round(s('active_sum') / am, 3) if am else None,
             'streams': round(s('streams_sum') / sm, 3) if sm else None,
             'lines': round(s('lines_sum') / lm, 3) if lm else None, 'lines_minutes': lm,

@@ -76,7 +76,7 @@ The total maps to levels L1–L4, split at 40, 60 and 80. Before rating you decl
 
 The report also shows **token use** — per day and model, per tool, by task type, and the problems and projects that used the most — in a short overview in part 1 and its own part after the details. It covers exactly the rated conversations, is read from local logs (Claude Code, Codex and GitHub Copilot CLI record tokens; tools that don't, such as Copilot in VS Code, are listed as not recorded) and is never part of either score.
 
-The report is a 16:9 slide deck (one PDF page per slide): a contents page up front, a navigation bar on every page, and a title on each page that states its conclusion in a full sentence.
+The report is a 16:9 slide deck (one PDF page per slide): a contents page up front, a navigation bar on every page, and a title on each page that states its conclusion in a full sentence. The cover carries one line, picked per report, with the assessment time, data source, disclaimer, rubric versions and a QR code to this repository; re-rendering the same summary keeps the same cover, and `render.py --cover-line N` chooses the line. Its **Start** button plays the next page, *AI Journey*: a flight from night to sunrise past the plain counts behind both axes (days, instructions, tokens, agent and skill runs, longest AI work on one instruction, problems, key decisions). These are shown only, never scored; a count the logs do not hold is left out, and the PDF shows the final frame.
 
 ## Scoring changes
 

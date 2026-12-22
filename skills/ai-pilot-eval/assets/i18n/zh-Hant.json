@@ -206,13 +206,6 @@
   "act_start_why_dim": "，{d} {s}",
   "act_start_how": "下一次迭代裡，每次提交前按上面的做法檢查一次。",
   "cover_private": "僅供本人閱讀",
-  "cover_assessed": "評測時間 {t}",
-  "cover_h1": "AI 駕馭力評估：思考強度 × AI 熟練度",
-  "cover_lead": "你與 AI 協作時，判斷有沒有投入（思考強度），工具有沒有用好（AI 熟練度）；你在哪個象限，哪裡做得好，哪裡要改進。",
-  "fact_total": "思考強度（滿分 100）",
-  "fact_n": "評估的問題數",
-  "fact_period": "對話期間",
-  "fact_pri": "優先改進項",
   "not_comparable": "注意：結果混合了不同細則版本或評分模型，或實測參考點已過期（需重跑 ymeasure.py），不可直接與其他報告比較。",
   "exec_label": "執行摘要",
   "mini_low": "依賴不足",
@@ -470,7 +463,6 @@
   "lbl_keep": "繼續這樣做",
   "lbl_advice": "下次可以這樣做",
   "good_none_group": "這類任務沒有 8 分以上的習慣。",
-  "fact_y": "AI 熟練度",
   "exec_y_k": "AI 熟練度",
   "y_no_total": "涵蓋的維度不足，不給總分",
   "y_cov": "只有 {c} 個維度有足夠的問題（至少要 {m} 個）",
@@ -951,9 +943,6 @@
   "idx_pages": "第 {a}–{b} 頁",
   "page_of": "{p} / {n}",
   "cont": "（{i}/{n}）",
-  "cv_scope": "資料來源：{agents} 本機對話紀錄",
-  "sl_cover_head": "思考強度 {x} 分、AI 熟練度 {y} 分，你處在「{q}」象限：{h}。",
-  "sl_cover_head_x": "思考強度 {x} 分，整體處在「{st}」狀態。",
   "sec_q": "兩軸定位",
   "sl_q_title": "你處在「{q}」象限：{h}",
   "sl_q_sub": "思考強度 {x} 分，AI 熟練度 {y} 分；兩軸各以 50 分為界，分別計分，互不相加。",
@@ -1187,7 +1176,79 @@
   "tu_own_declared": "你聲明",
   "tu_not_declared": "你沒有聲明哪些工具是自己寫的，工作台建設只看行為分；聲明後會加入實測部分（建與用）。",
   "tu_none_declared": "你聲明這些工具都不是自己寫的，工作台建設的實測部分為 0。",
-  "ytool_simple": "不要求規則檔案的 {n} 個簡單專案（本期指令少於 {t} 條、對話少於 {s} 段，或沒有中、高要求問題）：{list}"
+  "ytool_simple": "不要求規則檔案的 {n} 個簡單專案（本期指令少於 {t} 條、對話少於 {s} 段，或沒有中、高要求問題）：{list}",
+  "cover_lines": [
+   "當 AI 成為 Copilot，\n你是更好的 Pilot 嗎？",
+   "當 AI 成為 Copilot，\n你如何成為更好的 Pilot？",
+   "AI 轉型的 Frontier，\n不是用得最多的人，\n而是駕馭得最好的人",
+   "AI 替你做了事，\n有沒有也替你做了判斷？",
+   "把工作交給 AI，\n把判斷留給自己",
+   "指揮者，還是執行者：\n你在怎樣駕馭 AI？",
+   "當 AI 坐上副駕，\n你是更好的機長嗎？"
+  ],
+  "cover_when": "評估時間",
+  "cover_source": "資料來源",
+  "cover_source_v": "{agents} 本機對話紀錄",
+  "cover_disc": "免責聲明",
+  "cover_disc_v": "由 AI 根據對話紀錄自動評分，可能有誤差。僅供本人自我改進參考，不用於績效考核、招聘或人員比較。",
+  "cover_vx": "X 軸 思考強度 {v}",
+  "cover_vy": "Y 軸 AI 熟練度 {v}",
+  "cover_latest": "取得最新評估版本，請造訪",
+  "jr_start": "Start",
+  "jr_enter": "進入報告",
+  "jr_skip": "跳過",
+  "jr_replay": "重播",
+  "jr_name": "AI Journey",
+  "jr_head": "{n} 個關鍵決定，\n是你做的，還是 AI 做的？",
+  "jr_close": "接下來的評估，就從這些數字開始。",
+  "jr_and": "，",
+  "jr_days": [
+   "天",
+   "有 AI 同行",
+   "{a} 種工具，{p} 個專案"
+  ],
+  "jr_span": [
+   "天",
+   "評估區間",
+   "{a} 種工具，{p} 個專案"
+  ],
+  "jr_turns": [
+   "條",
+   "你下達的指令",
+   "{s} 個對話"
+  ],
+  "jr_ai_h": "AI 工作 {h} 小時",
+  "jr_tokens": [
+   "",
+   "token 用量",
+   "AI 寫出 {o}，不計分"
+  ],
+  "jr_agents": [
+   "次",
+   "派出 Agent",
+   "呼叫 Skill {c} 次，共 {k} 種"
+  ],
+  "jr_skills": [
+   "次",
+   "呼叫 Skill",
+   "共 {k} 種"
+  ],
+  "jr_long": [
+   "小時",
+   "一條指令，AI 工作最久",
+   "AI 共工作 {h} 小時，{p}% 時你不在場"
+  ],
+  "jr_min": "分鐘",
+  "jr_probs": [
+   "個",
+   "一起處理的問題",
+   "高思考需求 {h}，中 {m}，低 {l}"
+  ],
+  "jr_dec": [
+   "個",
+   "關鍵決定",
+   "誰來做的？往下看"
+  ]
  },
  "verdict_short": {
   "U": "✓",
