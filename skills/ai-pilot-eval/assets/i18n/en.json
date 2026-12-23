@@ -1201,54 +1201,101 @@
   "jr_name": "AI Journey",
   "jr_head": "{n} key decisions.\nDid you make them, or did AI?",
   "jr_close": "The assessment that follows starts from these numbers.",
-  "jr_and": ", ",
   "jr_days": [
    "days",
-   "working with AI",
-   "{a} tools, {p} projects"
+   "working with AI"
   ],
   "jr_span": [
    "days",
-   "in the review period",
-   "{a} tools, {p} projects"
+   "in the review period"
+  ],
+  "jr_tokens": [
+   "",
+   "tokens used"
   ],
   "jr_turns": [
    "",
-   "instructions you gave",
-   "{s} conversations"
+   "instructions you gave"
   ],
-  "jr_ai_h": "{h} h of AI work",
-  "jr_tokens": [
-   "",
-   "tokens used",
-   "{o} written by AI; not scored"
-  ],
-  "jr_agents": [
-   "",
-   "agents sent out",
-   "{c} skill runs, {k} skills"
-  ],
-  "jr_skills": [
-   "",
-   "skill runs",
-   "{k} different skills"
-  ],
-  "jr_long": [
-   "h",
-   "longest AI work on one instruction",
-   "{h} h in all, {p}% while you were away"
-  ],
+  "jr_hr": "h",
   "jr_min": "min",
+  "jr_sec": "s",
   "jr_probs": [
    "",
-   "problems worked on",
-   "Thinking demand: {h} high, {m} medium, {l} low"
+   "tasks worked on"
   ],
-  "jr_dec": [
-   "",
-   "key decisions",
-   "Who made them? Read on"
-  ]
+  "jr_l_dates": "Dates",
+  "jr_l_ai": "AI worked for",
+  "jr_l_you": "You were present for",
+  "jr_v_h": "{h} h",
+  "jr_l_model": "{m} share",
+  "jr_l_sessions": "Sessions",
+  "jr_v_sessions": "{n}",
+  "jr_l_agents": "Agent runs",
+  "jr_v_times": "{n}",
+  "jr_l_skills": "Skill runs",
+  "jr_v_skills": "{n} ({k} skills)",
+  "jr_l_long": "Longest AI work, one instruction",
+  "jr_l_p90": "90% of instructions: AI at most",
+  "jr_l_high": "High demand",
+  "jr_l_mid": "Medium demand",
+  "jr_l_low": "Low demand",
+  "jr_v_tasks": "{n}",
+  "jr_l_projects": "Projects",
+  "jr_v_projects": "{n}",
+  "jr_l_tools": "AI tools",
+  "jr_v_tools": "{n}",
+  "jr_t_tokens": "all this work used {n} tokens",
+  "jr_t_turns": "you gave AI {n} instructions",
+  "jr_t_probs": "these instructions were grouped into {n} tasks",
+  "jr_t_dates": "from {a} to {b}",
+  "jr_t_ai": "and AI worked on your instructions for {h} hours",
+  "jr_t_you": "you worked with AI at your computer for {h} hours",
+  "jr_t_model": "{p} on {m}",
+  "jr_t_sessions": "spread over {n} conversation(s)",
+  "jr_t_agents": "AI sent out agents {n} times to carry them out",
+  "jr_t_skills": "and ran skills {n} times ({k} different ones)",
+  "jr_t_long": "AI's longest stretch of work on a single instruction was {t}",
+  "jr_t_p90": "and on 90% of instructions it worked no more than {t}",
+  "jr_t_high": "{n} with a high thinking demand",
+  "jr_t_mid": "{n} with a medium one",
+  "jr_t_low": "{n} with a low one",
+  "jr_t_projects": "the tasks span {n} project(s)",
+  "jr_t_tools": "using {n} AI tool(s)",
+  "jr_comma": ", ",
+  "jr_stop": ". ",
+  "jr_t_day": "on {a}",
+  "jr_t_model1": "{p} of them on {m}",
+  "jr_t_skills0": "AI ran skills {n} times ({k} different ones) to carry them out",
+  "ask_kick": "How this is assessed",
+  "ask_title": "This report asks two things: did you think enough, and did you use AI well?",
+  "ask_sub": "Each question below is one scoring dimension. The answers all come from your conversations with AI.",
+  "ask_x_axis": "X AXIS",
+  "ask_x_lead": "Are you thinking with AI, or letting AI think for you?",
+  "ask_x_tags": [
+   "Task demand",
+   "Collaboration state"
+  ],
+  "ask_x_q": [
+   "How much uncertainty is there in the tasks you hand to AI?",
+   "Working with AI, do you give up resisting, or do you over-control?",
+   "Do you state the goal and what counts as done first, or leave AI to guess?",
+   "Do you weigh the key decisions yourself, or take whatever AI says?",
+   "When AI says “done”, do you check it yourself, or just believe it?",
+   "When AI decides for you, do you know why it decided that?",
+   "Before delivery, did you leave a check and a way back? Were the lessons written down, or gone when the work ended?"
+  ],
+  "ask_y_axis": "Y AXIS",
+  "ask_y_lead": "How much of the AI in your hands are you really using?",
+  "ask_y_q": [
+   "Do you pick the model by how hard the task is, or use the same one for everything?",
+   "Do you give AI just the material it needs, or fill the context up before you think of clearing it?",
+   "Do you extend AI with skills, connectors and search, or only type in the chat box?",
+   "Do you move several lines forward at once, or sit waiting on one conversation?",
+   "Would you let AI run on its own for an hour? Have you set what counts as done, and the checkpoints?",
+   "Have you turned repeated routines into reusable configuration, or do you explain them from scratch every time?"
+  ],
+  "ask_final": "Which quadrant are you in?"
  },
  "verdict_short": {
   "U": "✓",

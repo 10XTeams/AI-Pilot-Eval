@@ -36,7 +36,8 @@ class TestJourney(unittest.TestCase):
         a = {'journey': {'skills': {'x': 2}, 'days': ['2026-12-01', '2026-12-02'], 'longest_s': 90}}
         b = {'journey': {'skills': {'x': 1, 'y': 1}, 'days': ['2026-12-02'], 'longest_s': 400}}
         self.assertEqual(agg.merge_measure([a, b])['journey'],
-                         {'skill_runs': 4, 'skill_kinds': 2, 'longest_s': 400, 'active_days': 2})
+                         {'skill_runs': 4, 'skill_kinds': 2, 'longest_s': 400, 'active_days': 2, 'days': ['2026-12-01', '2026-12-02'],
+                          'first_day': '2026-12-01', 'last_day': '2026-12-02'})
 
     def test_older_measurement_leaves_it_out(self):
         self.assertIsNone(agg.merge_measure([{'journey': {'skills': {}, 'days': [], 'longest_s': 1}}, {}])['journey'])

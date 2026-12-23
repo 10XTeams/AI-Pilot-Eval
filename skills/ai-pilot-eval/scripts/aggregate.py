@@ -165,8 +165,9 @@ def merge_measure(ms):
         sk = Counter()
         for j in js:
             sk.update(j.get('skills') or {})
+        days = sorted({x for j in js for x in j.get('days') or []})
         journey = {'skill_runs': sum(sk.values()), 'skill_kinds': len(sk), 'longest_s': max(j.get('longest_s') or 0 for j in js),
-                   'active_days': len({x for j in js for x in j.get('days') or []})}
+                   'active_days': len(days), 'days': days, 'first_day': days[0] if days else None, 'last_day': days[-1] if days else None}
     return {'journey': journey, 'sessions': s('sessions'), 'subagent_runs': s('subagent_runs'), 'present_hours': round(s('present_hours'), 1),
             'active_minutes': am, 'fo_obs': round(s('active_sum') / am, 3) if am else None,
             'streams': round(s('streams_sum') / sm, 3) if sm else None,

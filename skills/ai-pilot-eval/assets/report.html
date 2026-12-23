@@ -79,26 +79,68 @@ html:lang(en) .cv-line{line-height:1.16;letter-spacing:-.015em}
 .jr-world img{position:absolute;inset:0;width:100%;height:100%}
 .jr-route{position:absolute;inset:0;width:1280px;height:720px;overflow:visible}
 .jr-ctl{position:absolute;left:72px;top:52px;border:0;border-bottom:1px solid rgba(255,255,255,.6);background:none;color:#fff;font:500 14px/1.7 var(--f-sans);padding:0;cursor:pointer}
-.jr-big{position:absolute;left:72px;top:128px;transform-origin:0 0;visibility:hidden}
+.jr-big{position:absolute;left:72px;top:120px;visibility:hidden;text-shadow:0 1px 14px rgba(0,0,0,.35)}
 .jr-big .c{font-size:24px;font-weight:600}
-.jr-big .n{width:max-content;font-family:var(--f-num);font-size:148px;font-weight:500;line-height:1.12;letter-spacing:-.035em;font-variant-numeric:tabular-nums;white-space:nowrap}
+.jr-big .n{width:max-content;font-family:var(--f-num);font-size:132px;font-weight:500;line-height:1;letter-spacing:-.035em;font-variant-numeric:tabular-nums;white-space:nowrap}
 .jr-big .n small{font-family:var(--f-sans);font-size:44px;font-weight:600;letter-spacing:0;margin-left:14px}
-.jr-big .d{font-size:20px;color:rgba(255,255,255,.88)}
+.jr-sub{position:absolute;left:610px;right:72px;top:150px;margin:0;font-size:21px;line-height:36px;color:rgba(255,255,255,.9);visibility:hidden;text-shadow:0 1px 14px rgba(0,0,0,.35)}
+.jr-sub b{font-family:var(--f-num);font-size:24px;font-weight:600;color:#fff;font-variant-numeric:tabular-nums}
+.jr-sub::after{content:'';display:inline-block;width:2px;height:.95em;margin-left:3px;vertical-align:-.12em;background:#fff}
 .jr-end{position:absolute;left:72px;top:128px;width:1000px}
 .jr-end h2{font-family:var(--f-serif);font-size:54px;line-height:1.36;font-weight:700;white-space:pre-line}
 html:lang(en) .jr-end h2{line-height:1.18;letter-spacing:-.015em}
 .jr-end p{font-size:20px;margin-top:16px}
 .jr-end .cv-start{margin-top:22px}
-.jr-stops{position:absolute;left:72px;right:72px;top:460px;display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:0 18px;margin:0;padding:0;list-style:none;text-align:center}
-.jr-dial{position:relative;width:140px;height:140px;margin:0 auto}
-.jr-dial svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
-.jr-dial text{font:500 10.5px var(--f-num);fill:rgba(255,255,255,.72)}
-.jr-stops .n{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;font-family:var(--f-num);font-size:27px;font-weight:500;line-height:1.1;letter-spacing:-.015em;white-space:nowrap}
-.jr-stops .n.long{font-size:22px}
-.jr-stops .n small{font-family:var(--f-sans);font-size:13px;font-weight:600;letter-spacing:0;line-height:1.3}
-.jr-stops .c{font-size:13px;font-weight:600;line-height:1.45;margin-top:10px}
-.jr-stops .d span{display:inline-block;white-space:pre-wrap}
-.jr-stops .d{font-size:12px;line-height:1.5;color:rgba(255,255,255,.8);margin-top:2px;text-wrap:balance}
+/* one instrument board across the slide: an anodised plate with a bevel and four screws. Each stop has a round gauge for its main number; beside and below it the smaller
+   numbers, each on the instrument that suits it: a small dial for a count, tapes on one ruler for amounts to compare, a split tape for shares of a whole, a day strip for dates */
+.jr-panel{position:absolute;left:40px;right:40px;top:432px;height:278px;border-radius:14px;border:1px solid rgba(255,255,255,.1);
+  background:radial-gradient(circle closest-side at 50% 50%,#d3d9e3,#596274 55%,#151a24 92%,transparent) 11px 11px/9px 9px no-repeat,radial-gradient(circle closest-side at 50% 50%,#d3d9e3,#596274 55%,#151a24 92%,transparent) calc(100% - 11px) 11px/9px 9px no-repeat,
+    radial-gradient(circle closest-side at 50% 50%,#d3d9e3,#596274 55%,#151a24 92%,transparent) 11px calc(100% - 11px)/9px 9px no-repeat,radial-gradient(circle closest-side at 50% 50%,#d3d9e3,#596274 55%,#151a24 92%,transparent) calc(100% - 11px) calc(100% - 11px)/9px 9px no-repeat,
+    repeating-linear-gradient(90deg,rgba(255,255,255,.014) 0 1px,transparent 1px 3px),linear-gradient(180deg,rgba(27,36,55,.9),rgba(9,13,24,.94) 55%,rgba(4,7,13,.96));
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.2),inset 0 0 0 1px rgba(0,0,0,.35),inset 0 -14px 28px rgba(0,0,0,.35),0 20px 44px rgba(0,0,0,.5)}
+.jr-cell{position:absolute;top:0;bottom:0;display:flex;flex-direction:column;padding:14px 16px 12px}
+.jr-top{flex:none;display:flex;align-items:center;justify-content:center;gap:14px;height:152px}
+.jr-main{flex:none;width:124px;text-align:center}
+.jr-side{flex:1;min-width:0}
+.jr-side:empty{display:none}
+.jr-low{flex:1;display:flex;flex-direction:column;justify-content:center;margin-top:4px}
+.jr-dial{position:relative;width:124px;height:124px;filter:drop-shadow(0 5px 7px rgba(0,0,0,.55))}
+.jr-dial svg,.jr-md .d svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.jr-dial text{font:500 9.5px var(--f-num);fill:rgba(255,255,255,.66)}
+.jr-lit{filter:drop-shadow(0 0 2.5px var(--jr-lamp))}
+.jr-panel .n{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;font-family:var(--f-num);font-size:25px;font-weight:600;line-height:1.08;letter-spacing:-.02em;white-space:nowrap;font-variant-numeric:tabular-nums}
+.jr-panel .n.long{font-size:20px}
+.jr-panel .n small{font-family:var(--f-sans);font-size:11.5px;font-weight:600;letter-spacing:.02em;line-height:1.35;color:rgba(255,255,255,.72)}
+.jr-panel .c{font-size:13px;font-weight:600;line-height:18px;margin-top:8px;white-space:nowrap}
+.jr-panel .c i{font:600 10px var(--f-num);font-style:normal;letter-spacing:.08em;color:#ffb866;margin-right:7px;vertical-align:1px}
+.jr-g{text-align:left}
+.jr-g+.jr-g{margin-top:10px}
+.jr-g .r{display:flex;justify-content:space-between;align-items:baseline;gap:8px;font-size:11.5px;line-height:16px}
+.jr-g .l{color:rgba(255,255,255,.7)}
+.jr-g .v{font-family:var(--f-num);font-size:13px;font-weight:600;font-variant-numeric:tabular-nums;white-space:nowrap}
+/* a tape runs in a slot cut into the plate; the ruler under a group gives its scale */
+.jr-g .tr,.jr-g .jr-sb,.jr-date .ds{border-radius:3px;background:#02050a;box-shadow:inset 0 1px 2px #000,0 1px 0 rgba(255,255,255,.09)}
+.jr-bar .tr{height:8px;margin:3px 0 7px;padding:2px;overflow:hidden}
+.jr-bar .tr i{display:block;height:100%;border-radius:1.5px;background:linear-gradient(90deg,color-mix(in srgb,var(--jr-lamp) 78%,#0a1020),var(--jr-lamp));box-shadow:0 0 6px var(--jr-lamp);transform-origin:0 50%;transform:scaleX(0)}
+.jr-g .ru{display:flex;justify-content:space-between;margin:-3px 2px 0;padding-top:6px;font:500 9.5px/12px var(--f-num);color:rgba(255,255,255,.55);
+  background:linear-gradient(90deg,rgba(255,255,255,.5) 0 1px,transparent 1px) 0 0/calc((100% - 1px)/10) 4px repeat-x}
+.jr-g .ru.q{background-size:calc((100% - 1px)/4) 4px;padding-top:4px;height:4px}
+.jr-g .jr-sb{display:flex;gap:2px;height:10px;padding:2px;margin-bottom:3px;overflow:hidden}
+.jr-g .jr-sb i{display:block;border-radius:1px}
+.jr-g .l b{display:inline-block;width:7px;height:7px;border-radius:1px;margin-right:6px}
+.jr-g .lg{margin-top:6px}
+.jr-segc .lg,.jr-md{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:8px;text-align:center}
+.jr-segc .lg{align-items:start}
+.jr-segc .r{flex-direction:column-reverse;align-items:center;gap:0;line-height:15px}
+.jr-md .d{position:relative;width:60px;height:60px;margin:0 auto 6px;filter:drop-shadow(0 3px 4px rgba(0,0,0,.55))}
+.jr-md .d .v{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:16px;letter-spacing:-.01em}
+.jr-md .l{font-size:11px;line-height:14px}
+html:lang(en) .jr-md .l{font-size:10px;letter-spacing:-.01em}
+.jr-date .r{flex-wrap:wrap}
+.jr-date .ds{display:flex;height:12px;padding:2px;margin-top:5px}
+.jr-date .ds i{flex:1;position:relative;background:rgba(255,255,255,.13)}
+.jr-date .ds i b{position:absolute;inset:0;background:var(--jr-lamp);box-shadow:0 0 5px var(--jr-lamp);opacity:0}
+.jr-date .de{display:flex;justify-content:space-between;margin:3px 2px 0;font:500 9.5px/12px var(--f-num);color:rgba(255,255,255,.55)}
 
 /* index */
 .idx{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 40px;align-items:start}
@@ -123,6 +165,36 @@ html:lang(en) .jr-end h2{line-height:1.18;letter-spacing:-.015em}
 .ex-cap{display:flex;gap:10px;align-items:baseline;border-bottom:1px solid var(--ink-rule);padding-bottom:5px;font-weight:700;font-size:13px}
 .ex-cap .reftag{margin-left:auto}
 .cols{display:grid;gap:28px;align-items:start;min-height:0}
+/* the two axes as questions, and the map they make: dots land in the four quadrants, each bringing its name, and the page ends on a question */
+.ask{display:grid;grid-template-columns:510px minmax(0,1fr);gap:44px;align-items:start;padding-top:2px}
+.ask-q{display:grid;gap:14px}
+.ask-q section{border-top:3px solid var(--c);padding-top:7px}
+.ask-q h3{display:flex;align-items:baseline;gap:12px;font-family:var(--f-serif);font-size:30px;line-height:1.25;color:var(--c)}
+.ask-q h3 small{font-family:var(--f-sans);font-size:11.5px;font-weight:700;letter-spacing:.12em}
+.ask-q .ld{font-size:15px;font-weight:600;color:var(--ink);margin:1px 0 6px}
+.ask-q ol{list-style:none;margin:0;padding:0}
+.ask-q li{display:grid;grid-template-columns:92px 1fr;gap:12px;align-items:baseline;padding:3px 0;border-top:1px solid var(--rule)}
+.ask-q li b{font-size:11.5px;color:var(--c)}
+.ask-q li span{font-size:12.5px;line-height:1.5;color:var(--sub)}
+html:lang(en) .ask-q li{grid-template-columns:120px 1fr}
+html:lang(en) .ask-q li b{font-size:10.5px}
+html:lang(en) .ask-q li span{font-size:11.5px;line-height:1.4}
+.qm{position:relative;height:516px;cursor:pointer}
+.qm .plot{position:absolute;left:34px;right:0;top:0;bottom:34px;border:1px solid var(--rule-mid);background:linear-gradient(var(--navy-3),var(--navy-3)) 50% 0/1px 100% no-repeat,linear-gradient(var(--navy-3),var(--navy-3)) 0 50%/100% 1px no-repeat,var(--tint)}
+.qm .cell{position:absolute;width:50%;height:50%;padding:14px 18px;display:flex;flex-direction:column;gap:4px}
+.qm .cell.qr{align-items:flex-end;text-align:right}
+.qm .cell.qb{justify-content:flex-end}
+.qm .cell.best{background:color-mix(in srgb,var(--navy-4) 70%,transparent)}
+.qm .cell b{font-family:var(--f-serif);font-size:22px;color:var(--navy)}
+.qm .cell p{font-size:12px;line-height:1.55;color:var(--sub);max-width:236px}
+.qm .dot{position:absolute;width:10px;height:10px;margin:-5px;border-radius:50%;background:var(--navy-2);--o:.72}
+.qm .xl,.qm .yl{position:absolute;font-size:12.5px;font-weight:700;letter-spacing:.06em;text-align:center}
+.qm .xl{left:34px;right:0;bottom:6px;color:var(--xcol)}
+.qm .yl{left:0;top:0;bottom:34px;width:22px;writing-mode:vertical-rl;transform:rotate(180deg);color:var(--ycol)}
+.qm .fin{position:absolute;left:50%;top:50%;padding:11px 26px;background:var(--navy);color:#fff;font-family:var(--f-serif);font-size:25px;font-weight:700;white-space:nowrap;box-shadow:0 10px 28px rgba(10,37,64,.28);--from:translate(-50%,-50%) scale(.6);--to:translate(-50%,-50%)}
+.qm .a{opacity:0;transform:var(--from,scale(.4))}
+.qm.on .a{opacity:var(--o,1);transform:var(--to,none);transition:opacity .45s ease var(--d,0s),transform .55s cubic-bezier(.2,1.5,.4,1) var(--d,0s)}
+.qm.still .a{transition:none}
 .c2{grid-template-columns:repeat(2,minmax(0,1fr))}
 .c3{grid-template-columns:repeat(3,minmax(0,1fr))}
 .caveat-line{font-size:11.5px;color:var(--muted);line-height:1.55}
@@ -737,65 +809,134 @@ function paintSky(seed,o){
   go1.addEventListener('click',()=>playJourney&&playJourney());say.append(el('h1','cv-line',lines[pick%lines.length]),go1);
   b.append(paintSky(seed),el('div','cv-name',I.meta.title),say,f)}
 
-/* journey: the plain counts behind both axes, as one flight from night to sunrise. A stop without data is left out */
+/* journey: the plain counts behind both axes, as one flight from night to sunrise: time, tokens, instructions, tasks.
+   Each stop is an instrument panel with one main number and a few smaller ones. A stop or line without data is left out */
 let playJourney=null;
 {const b=slide({cls:'cover',title:''}),me=SL[SL.length-1],M=(Y&&Y.measured)||{},J=M.journey||{},seed=S.cover_seed>>>0;me.el.classList.add('journey');
   const nProj=new Set((S.projects||[]).map(p=>String(p.project).replace(/^[\w-]+:/,''))).size,nTurn=sc.reduce((a,x)=>a+(x.total_turns||0),0);
   const nDec=items.reduce((a,i)=>a+(i.trunk||[]).length,0),span=Math.round((Date.parse(until)-Date.parse(since))/864e5),dem=S.demand||{};
   const fill=(t,v)=>t.replace(/\{(\w+)\}/g,(m,k)=>v[k]??m),h1=v=>f1(v).replace(/\.0$/,''),aiH=M.ai_hours?h1(M.ai_hours>=100?Math.round(M.ai_hours):M.ai_hours):null;
-  const stops=[],add=(n,key,v,o={})=>{if(!(n>0))return;const [u,c,d]=L[key];stops.push({n,u:o.u??u,c,d:o.d??fill(d,v||{}),f:o.f||fint})};
+  /* a sentence as pieces, the numbers marked so they can be set in bold */
+  const say=(key,v={})=>String(L[key]||'').split(/(\{\w+\})/).filter(Boolean).map(p=>{const m=/^\{(\w+)\}$/.exec(p);return m?{x:String(v[m[1]]??''),b:1}:{x:p,b:0}});
+  /* a stop's passage is one or two sentences built from clauses: an opening one with the main number (if any), then one per smaller number. A clause ends in a comma unless it closes a sentence */
+  const stops=[],add=(n,key,subs,f,lead=[])=>{if(!(n>0))return;const [u,c]=L[key],ss=subs.filter(x=>x&&x[1]!=null&&x[1]!=='').map(([l,v,k,x,t,fx,e])=>({l,v:String(v),k,x:x||0,t:t||[],fx,e}));
+    ss.forEach((x,i)=>{if(x.t.length)x.t.push({x:x.e||i===ss.length-1?L.jr_stop:L.jr_comma,b:0})});if(lead.length)lead.push({x:ss.length?L.jr_comma:L.jr_stop,b:0});
+    let cap=true;[lead,...ss.map(x=>x.t)].flat().forEach(g=>{if(cap&&!g.b)g.x=g.x.replace(/^[a-z]/,m=>m.toUpperCase());cap=g.x===L.jr_stop});
+    stops.push({n,u,c,f:f||fint,lead,subs:ss})};
   const days=J.active_days||(TK&&TK.totals.active_days);
-  add(days||span,days?'jr_days':'jr_span',{a:Math.max(1,agentNames.length),p:nProj});
-  const long=J.longest_s||0,ss=M.sessions?fill(L.jr_turns[2],{s:fint(M.sessions)}):'';
-  add(nTurn,'jr_turns',null,{d:[ss,!long&&aiH?fill(L.jr_ai_h,{h:aiH}):''].filter(Boolean).join(L.jr_and)});
-  if(TK)add(TK.totals.tokens,'jr_tokens',{o:ftk(TK.totals.output)},{f:ftk});
-  if(M.subagent_runs)add(M.subagent_runs,'jr_agents',{c:fint(J.skill_runs||0),k:J.skill_kinds||0},J.skill_runs?{}:{d:''});
-  else add(J.skill_runs,'jr_skills',{k:J.skill_kinds});
-  if(long>=60){const hr=long>=3600;add(hr?long/3600:long/60,'jr_long',{h:aiH,p:Math.round((M.away_share||0)*100)},{f:hr?v=>f1(v):fint,...(hr?{}:{u:L.jr_min}),...(aiH&&M.away_share!=null?{}:{d:''})})}
-  add(S.problems,'jr_probs',{h:dem['高']||0,m:dem['中']||0,l:dem['低']||0});
-  add(nDec,'jr_dec');
+  const dur=v=>v>=7200?`${h1(v/3600)} ${L.jr_hr}`:v>=60?`${Math.round(v/60)} ${L.jr_min}`:`${Math.max(1,Math.round(v))} ${L.jr_sec}`;
+  const range=(a,z)=>!a||a==='?'?'':a===z||!z?a:`${a} – ${z.slice(0,4)===a.slice(0,4)?z.slice(5):z}`;
+  const pc=v=>{const p=v*100;return (p>0&&p<.05?'<0.1':p>=99.95&&p<100?'>99.9':h1(p))+'%'};
+  /* 1 time: the dates, AI's hours, yours */
+  const da=days&&J.first_day?J.first_day:since,dz=days&&J.first_day?J.last_day:until,when=range(da,dz),hrs=v=>fill(L.jr_v_h,{h:h1(v)});
+  add(days||span,days?'jr_days':'jr_span',[[L.jr_l_dates,when,'date',0,da===dz||!dz?say('jr_t_day',{a:da}):say('jr_t_dates',{a:da,b:dz.slice(0,4)===da.slice(0,4)?dz.slice(5):dz})],M.present_hours>0&&[L.jr_l_you,fill(L.jr_v_h,{h:h1(M.present_hours)}),'bar',M.present_hours,say('jr_t_you',{h:h1(M.present_hours)}),hrs],aiH&&[L.jr_l_ai,fill(L.jr_v_h,{h:aiH}),'bar',M.ai_hours,say('jr_t_ai',{h:aiH}),hrs]]);
+  /* 2 tokens, by model */
+  if(TK){const ms=[...(TK.models||[])].sort((x,y)=>y.share-x.share),rest=ms.slice(2).reduce((x,m)=>x+m.share,0);
+    add(TK.totals.tokens,'jr_tokens',[...ms.slice(0,2).map((m,i)=>[fill(L.jr_l_model,{m:mname(m.model)}),pc(m.share),'segr',m.share,say(i?'jr_t_model':'jr_t_model1',{m:mname(m.model),p:pc(m.share)})]),rest>0&&[fill(L.jr_l_model,{m:L.tk_other}),pc(rest),'segr',rest,say('jr_t_model',{m:L.tk_other,p:pc(rest)})]],ftk,say('jr_t_tokens',{n:ftk(TK.totals.tokens)}))}
+  /* 3 instructions: what they set off, and how long AI worked on one */
+  const long=J.longest_s||0,p90=(M.at_dist||{}).p90_s||0,du=Math.max(long,p90)>=7200?3600:Math.max(long,p90)>=60?60:1; /* the ruler is in the unit the numbers are read in */
+  add(nTurn,'jr_turns',[M.sessions>0&&[L.jr_l_sessions,fill(L.jr_v_sessions,{n:fint(M.sessions)}),'md',M.sessions,say('jr_t_sessions',{n:fint(M.sessions)}),0,1],M.subagent_runs>0&&[L.jr_l_agents,fill(L.jr_v_times,{n:fint(M.subagent_runs)}),'md',M.subagent_runs,say('jr_t_agents',{n:fint(M.subagent_runs)})],
+    J.skill_runs>0&&[L.jr_l_skills,fill(L.jr_v_skills,{n:fint(J.skill_runs),k:J.skill_kinds}),'md',J.skill_runs,say(M.subagent_runs>0?'jr_t_skills':'jr_t_skills0',{n:fint(J.skill_runs),k:J.skill_kinds}),0,1],long>0&&[L.jr_l_long,dur(long),'bar',long/du,say('jr_t_long',{t:dur(long)}),v=>dur(v*du)],p90>0&&[L.jr_l_p90,dur(p90),'bar',p90/du,say('jr_t_p90',{t:dur(p90)}),v=>dur(v*du)]],null,say('jr_t_turns',{n:fint(nTurn)}));
+  /* 4 what came of it: tasks by thinking demand */
+  add(S.problems,'jr_probs',[...[['高','jr_l_high'],['中','jr_l_mid'],['低','jr_l_low']].map(([k,l])=>[L[l],fill(L.jr_v_tasks,{n:dem[k]||0}),'segc',dem[k]||0,say(l.replace('_l_','_t_'),{n:dem[k]||0}),0,k==='低']),
+    nProj>0&&[L.jr_l_projects,fill(L.jr_v_projects,{n:nProj}),'md',nProj,say('jr_t_projects',{n:nProj})],[L.jr_l_tools,fill(L.jr_v_tools,{n:Math.max(1,agentNames.length)}),'md',Math.max(1,agentNames.length),say('jr_t_tools',{n:Math.max(1,agentNames.length)})]],null,say('jr_t_probs',{n:fint(S.problems)}));
   const num=(s,v)=>{const t=s.f(v),m=/^([\d.,\s]+)(.*)$/.exec(t)||[0,t,''],e=el('div','n');e.append(txt(m[1].trim()));const u=[m[2],s.u].filter(Boolean).join(' ');if(u)e.append(el('small',null,u));return e};
-  const N=stops.length,world=el('div','jr-world'),end=el('div','jr-end'),big=el('div','jr-big'),list=el('ol','jr-stops'),ctl=el('button','jr-ctl',L.jr_replay);ctl.type='button';big.setAttribute('aria-hidden','true');
+  const N=stops.length,world=el('div','jr-world'),end=el('div','jr-end'),big=el('div','jr-big'),sub=el('p','jr-sub'),list=el('div','jr-panel'),ctl=el('button','jr-ctl',L.jr_replay);ctl.type='button';big.setAttribute('aria-hidden','true');sub.setAttribute('aria-hidden','true');
   end.append(el('h2',null,nDec?T('jr_head',{n:fint(nDec)}):L.jr_close));if(nDec)end.append(el('p',null,L.jr_close));
   const enter=el('button','cv-start',L.jr_enter);enter.type='button';enter.insertAdjacentHTML('beforeend','<svg width="16" height="14" viewBox="0 0 16 14" aria-hidden="true"><path d="M1 7h13M9 2l5 5-5 5" fill="none" stroke="currentColor" stroke-width="2"/></svg>');end.append(enter);
   enter.addEventListener('click',()=>{const nx=SL[SL.findIndex(x=>x.el===me.el)+1];nx.sw.scrollIntoView({behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'})});
-  /* the route runs along the limb; each stop drops a line to its number */
+  /* the route runs along the limb; at each stop a line drops to that stop's gauge */
   const NS='http://www.w3.org/2000/svg',mk=(t,a,p)=>{const e=document.createElementNS(NS,t);Object.entries(a).forEach(([k,v])=>e.setAttribute(k,v));p.append(e);return e};
   const svg=document.createElementNS(NS,'svg');svg.setAttribute('class','jr-route');svg.setAttribute('viewBox','0 0 1280 720');svg.setAttribute('aria-hidden','true');
-  const yAt=x=>720*(.56+.12*(x/1280-.5)**2),colW=(1136-18*(N-1))/N,X=stops.map((_,i)=>72+i*(colW+18)+colW/2),DY=460+70;
-  /* one round instrument per stop. The needle reads the number on a scale from 0 to the next 1, 2 or 5 × 10ⁿ, printed on the dial: a gauge, not a grade */
+  const TOP=432,PL=40,PW=1280-2*PL-2,yAt=x=>720*(.56+.12*(x/1280-.5)**2);
+  /* the board is not cut into equal parts. Each stop takes the width its instruments need: the gauge, beside it the small dials or else the day strip, and the wide instruments in the row below */
+  const runs=s=>{const o=[];for(let i=0,j;i<s.subs.length;i=j){const k=s.subs[i].k;for(j=i;j<s.subs.length&&s.subs[j].k===k;j++);o.push({k,i,j})}return o};
+  const beside=g=>{const f=k=>g.findIndex(r=>r.k===k);return f('md')>=0?f('md'):f('date')};
+  const LOW={date:230,segr:230,segc:260,bar:250};
+  const need=s=>{const g=runs(s),b=beside(g);return Math.max(124+(b<0?0:14+(g[b].k==='md'?(g[b].j-g[b].i)*80:150)),...g.filter((_,n)=>n!==b).map(r=>r.k==='md'?(r.j-r.i)*72:LOW[r.k]))+32};
+  const base=stops.map(need),kf=PW/base.reduce((a,v)=>a+v,0);let px=0;
+  const lay=base.map((v,i)=>{const o={x:px,w:v*kf};px+=v*kf;return o}),X=lay.map((o,i)=>PL+1+(beside(runs(stops[i]))<0?o.x+o.w/2:o.x+16+62)),XE=X[N-1];
+  /* the gauge: the pointer reads the main number on a scale from 0 to the next 1, 2 or 5 × 10ⁿ, printed on the dial: a gauge, not a grade */
   const lamp=skyOf(seed).P.sky[1][1],pol=(q,rr)=>{const g=(-135+270*q)*Math.PI/180;return [rr*Math.sin(g),-rr*Math.cos(g)].map(v=>v.toFixed(2)).join(' ')};
-  const slots=stops.map(s=>{const li=el('li'),box=el('div','jr-dial'),g=document.createElementNS(NS,'svg');g.setAttribute('viewBox','-70 -70 140 140');g.setAttribute('aria-hidden','true');
-    const m10=10**Math.floor(Math.log10(s.n)),max=[1,2,5,10].map(m=>m*m10).find(m=>m>=s.n*.9999),q=s.n/max;
-    mk('circle',{r:68,fill:'#fff','fill-opacity':.045,stroke:'#fff','stroke-opacity':.28,'stroke-width':1.5},g);
-    for(let i=0;i<=20;i++)mk('path',{d:`M${pol(i/20,i%2?58:55)}L${pol(i/20,62)}`,stroke:'#fff','stroke-opacity':i%2?.35:.75,'stroke-width':i%2?1:1.5},g);
-    const arc=mk('path',{d:`M${pol(0,50)}A50 50 0 1 1 ${pol(1,50)}`,fill:'none',stroke:lamp,'stroke-width':3,pathLength:1,'stroke-dasharray':'0 2'},g);
-    const nd=mk('path',{d:'M0 -62L4.5 -46H-4.5Z',fill:'#fff'},g);
-    const z=mk('text',{x:-29,y:54,'text-anchor':'middle'},g),mx=mk('text',{x:23,y:54,'text-anchor':'middle'},g);z.textContent='0';mx.textContent=s.f(max).replace(/\.0$/,'').replace(/\s/g,'');
-    const n=num(s,s.n);if(n.firstChild.length>5)n.classList.add('long');box.append(g,n);const cap=el('div');cap.append(el('div','c',s.c));if(s.d){const d=el('div','d');s.d.split(/(?<=[，,；;？?]\s?)(?!\d{3})/).forEach(x=>d.append(el('span',null,x)));cap.append(d)}li.append(box,cap);list.append(li);
-    return {li,n,cap,g,set:v=>{nd.setAttribute('transform',`rotate(${(-135+270*Math.min(1.02,Math.max(0,q*v))).toFixed(2)})`);arc.setAttribute('stroke-dasharray',`${Math.min(1,Math.max(0,q*v)).toFixed(4)} 2`)}}});
-  const marks=X.map(x=>{const g=mk('g',{},svg);mk('path',{d:`M${x} ${yAt(x)+5}V460`,stroke:'#fff','stroke-opacity':.45,fill:'none'},g);mk('circle',{cx:x,cy:yAt(x),r:4.5,fill:'#fff',stroke:'#06101f','stroke-width':1.5},g);return g});
-  const craft=mk('g',{},svg);mk('circle',{r:13,fill:'#fff','fill-opacity':.25},craft);mk('circle',{r:5.5,fill:'#fff'},craft);
-  const last=paintSky(seed,{day:1,w:1920});world.append(last);b.append(world,svg,big,end,list,ctl);
-  const cl=v=>Math.min(1,Math.max(0,v)),ease=v=>1-(1-cl(v))**3,io=v=>{v=cl(v);return v*v*(3-2*v)};
-  const LEAD=2.2,STEP=3.5,TAIL=3,END=LEAD+N*STEP+TAIL,roll=Math.atan(skyOf(seed).bank*720/1280)*180/Math.PI;
+  const nice=v=>{const m=10**Math.floor(Math.log10(v));return [1,2,5,10].map(k=>k*m).find(k=>k>=v*.9999)},SEG=[lamp,'rgba(255,255,255,.82)','rgba(255,255,255,.34)'];list.style.setProperty('--jr-lamp',lamp);
+  /* shared paint: bezel metal, dial face, the glass over it */
+  const defs=mk('defs',{},svg),grad=(tag,id,a,st)=>{const g=mk(tag,{id,...a},defs);st.forEach(([o,c,op])=>mk('stop',{offset:o,'stop-color':c,'stop-opacity':op??1},g))};
+  grad('linearGradient','jr-bz',{x1:.12,y1:0,x2:.88,y2:1},[[0,'#a3adc0'],[.28,'#434b5c'],[.6,'#12161f'],[1,'#5b6578']]);
+  grad('radialGradient','jr-fc',{cx:.5,cy:.4,r:.64},[[0,'#17223c'],[.68,'#0a101e'],[1,'#03060c']]);
+  grad('linearGradient','jr-gl',{x1:0,y1:0,x2:0,y2:1},[[0,'#fff',.2],[1,'#fff',0]]);
+  /* a round instrument of radius R in its own units, with T scale marks: bezel, face, scale, a lit arc and a pointer on the rim, glass on top. Returns set(0 to 1 of its scale) */
+  const round=(g,R,T)=>{g.setAttribute('aria-hidden','true');mk('circle',{r:R,fill:'url(#jr-bz)'},g);mk('circle',{r:R*.92,fill:'#010308'},g);mk('circle',{r:R*.895,fill:'url(#jr-fc)',stroke:'#fff','stroke-opacity':.08,'stroke-width':R*.012},g);
+    for(let i=0;i<=T;i++){const a=i%(T/4)===0,h=i%2===0;mk('path',{d:`M${pol(i/T,R*(a?.63:h?.68:.705))}L${pol(i/T,R*.75)}`,stroke:'#fff','stroke-opacity':a?.95:h?.6:.32,'stroke-width':R*(a?.026:.014)},g)}
+    const ad=`M${pol(0,R*.815)}A${R*.815} ${R*.815} 0 1 1 ${pol(1,R*.815)}`;mk('path',{d:ad,fill:'none',stroke:'#fff','stroke-opacity':.12,'stroke-width':R*.045,'stroke-linecap':'round'},g);
+    const arc=mk('path',{d:ad,fill:'none',stroke:lamp,'stroke-width':R*.045,'stroke-linecap':'round',pathLength:1,'stroke-dasharray':'0 2',class:'jr-lit'},g);
+    const nd=mk('path',{d:`M0 ${-R*.9}L${R*.075} ${-R*.72}H${-R*.075}Z`,fill:'#ffb866',stroke:'#02050a','stroke-width':R*.012,style:'filter:drop-shadow(0 0 2.5px #ff9a3c)'},g);
+    mk('path',{d:`M${-R*.8} ${-R*.22}A${R*.83} ${R*.83} 0 0 1 ${R*.8} ${-R*.22}Q0 ${-R*.5} ${-R*.8} ${-R*.22}Z`,fill:'url(#jr-gl)'},g);
+    return v=>{const q=Math.max(0,v);nd.setAttribute('transform',`rotate(${(-135+270*Math.min(1.02,q)).toFixed(2)})`);arc.setAttribute('stroke-dasharray',`${Math.min(1,q).toFixed(4)} 2`)}};
+  const row=x=>{const r=el('div','r');r.append(el('span','l',x.l),el('span','v',x.v));return r},show=(r,on)=>{r.firstChild.style.opacity=.5+.5*on;r.lastChild.style.opacity=on};
+  /* runs of the same kind share one instrument, so their numbers sit on one scale; each number gets a function that brings it in */
+  const fit=(s,side,low)=>{const sets=[],G=runs(s),bs=beside(G);G.forEach(({k,i,j},gn)=>{const grp=s.subs.slice(i,j),box=el('div','jr-g jr-'+k);(gn===bs?side:low).append(box);
+      if(k==='date')grp.forEach(x=>{const r=row(x),lit=[];box.append(r);let a=since,z=until,n=Math.round((Date.parse(z)-Date.parse(a))/864e5)+1;
+        if(!(n>=1&&n<=400)){a=J.first_day;z=J.last_day;n=a?Math.round((Date.parse(z)-Date.parse(a))/864e5)+1:0}
+        if(n>=1&&n<=400){const on=new Set(J.days||[]),ds=el('div','ds'),de=el('div','de');if(n<=62)ds.style.gap='1px';
+          for(let d=0,t=Date.parse(a);d<n;d++,t+=864e5){const c=el('i');if(on.has(new Date(t).toISOString().slice(0,10))){const m=el('b');c.append(m);lit.push(m)}ds.append(c)}
+          de.append(el('span',null,a.slice(5)),el('span',null,z.slice(5)));box.append(ds,de)}
+        sets.push(v=>{show(r,v);lit.forEach(m=>m.style.opacity=v)})});
+      else if(k==='bar'){const mx=nice(Math.max(...grp.map(x=>x.x))),ru=el('div','ru');grp.forEach(x=>{const r=row(x),tr=el('div','tr'),f=el('i');tr.append(f);box.append(r,tr);sets.push(v=>{show(r,v);f.style.transform=`scaleX(${(x.x/mx*v).toFixed(4)})`})});
+        ru.append(el('span',null,'0'),el('span',null,(grp[0].fx||String)(mx)));box.append(ru)}
+      else if(k==='md')grp.forEach(x=>{const c=el('div'),d=el('div','d'),g=document.createElementNS(NS,'svg'),q=x.x/nice(x.x*1.2),vv=el('span','v',fint(x.x)),ll=el('div','l',x.l);g.setAttribute('viewBox','-30 -30 60 60');
+        const set=round(g,29,20);d.append(g,vv);c.append(d,ll);box.append(c);sets.push(v=>{vv.style.opacity=v;ll.style.opacity=.5+.5*v;set(q*v)})});
+      else{const tot=grp.reduce((t,x)=>t+x.x,0)||1,bar=el('div','jr-sb'),lg=el('div','lg');box.append(bar,el('div','ru q'),lg);
+        grp.forEach((x,n)=>{const sg=el('i'),r=row(x),sw=el('b');sg.style.cssText=`flex:${(x.x/tot*100).toFixed(3)} 0 ${x.x>0?2:0}px;background:${SEG[n%3]}`;sw.style.background=SEG[n%3];r.firstChild.prepend(sw);bar.append(sg);lg.append(r);sets.push(v=>{show(r,v);sg.style.opacity=v})})}});
+    return sets};
+  const slots=stops.map((s,si)=>{const o=lay[si],a=el('div','jr-cell'),top=el('div','jr-top'),main=el('div','jr-main'),side=el('div','jr-side'),low=el('div','jr-low'),box=el('div','jr-dial'),g=document.createElementNS(NS,'svg');g.setAttribute('viewBox','-80 -80 160 160');
+    const max=nice(s.n),q=s.n/max,lab=v=>s.f(v).replace(/\.0$/,'').replace(/\s/g,''),set=round(g,78,40);
+    [[0,-26,32],[1,26,32]].concat(s.f===fint&&(max/2)%1?[]:[[.5,0,-37]]).forEach(([f,x,y])=>{mk('text',{x,y,'text-anchor':'middle'},g).textContent=lab(max*f)});
+    const n=num(s,s.n),cap=el('div','c');if(n.firstChild.length>5)n.classList.add('long');box.append(g,n);cap.append(el('i',null,String(si+1).padStart(2,'0')),txt(s.c));
+    a.style.cssText=`left:${o.x.toFixed(1)}px;width:${o.w.toFixed(1)}px`;main.append(box,cap);top.append(main,side);a.append(top,low);list.append(a);
+    return {els:[a],n,sets:fit(s,side,low),set:v=>set(q*v)}});
+  /* one lit line carries on from stop to stop: along the route, down the drop line, into the gauge, and on from there */
+  let rd=`M0 ${yAt(0).toFixed(1)}`;for(let x=16;x<=1280;x+=16)rd+=`L${x} ${yAt(x).toFixed(1)}`;
+  mk('path',{d:rd,fill:'none',stroke:'#fff','stroke-opacity':.3,'stroke-dasharray':'2 5'},svg);
+  const trail=mk('path',{d:rd,fill:'none',stroke:lamp,'stroke-width':2.5,'stroke-linecap':'round',pathLength:1,'stroke-dasharray':'0 2',style:`filter:drop-shadow(0 0 3px ${lamp})`},svg);
+  const marks=X.map(x=>{const g=mk('g',{},svg),d=`M${x} ${yAt(x)+5}V${TOP}`;mk('path',{d,stroke:'#fff','stroke-opacity':.4,fill:'none'},g);
+    const lit=mk('path',{d,stroke:lamp,'stroke-width':2.5,fill:'none',pathLength:1,'stroke-dasharray':'0 2'},g);
+    mk('circle',{cx:x,cy:yAt(x),r:4.5,fill:'#fff',stroke:'#06101f','stroke-width':1.5},g);return {g,lit}});
+  /* an aircraft, seen from above, leads the line. It never stops: its speed is worked out so that it is over each stop as that stop begins */
+  const craft=mk('g',{},svg);mk('circle',{r:17,fill:'#fff','fill-opacity':.2},craft);mk('path',{d:'M15 0L4 -2.2L-2 -12H-5.2L-2.6 -2.4L-9.5 -1.7L-12.4 -5.6H-14.6L-13 0L-14.6 5.6H-12.4L-9.5 1.7L-2.6 2.4L-5.2 12H-2L4 2.2Z',fill:'#fff',stroke:'#06101f','stroke-width':.8,'stroke-linejoin':'round'},craft);
+  const last=paintSky(seed,{day:1,w:1920});world.append(last);b.append(world,svg,big,sub,end,list,ctl);
+  const cl=v=>Math.min(1,Math.max(0,v)),io=v=>{v=cl(v);return v*v*(3-2*v)};
+  /* pace: the main number first, then one passage typed out at reading speed (a CJK character about .11 s, a Latin letter about .045 s) that says what each smaller number is;
+     as a sentence starts, its instrument comes on */
+  const wt=t=>{const x=String(t).replace(/\s/g,''),cj=(x.match(/[\u3000-\u303f\u3400-\u9fff\uff00-\uffef]/g)||[]).length;return cj+(x.length-cj)*.4},RATE=.11,read=t=>Math.max(1,.4+wt(t)*RATE);
+  const LEAD=2.2,TR=1,ST=.4,CNT=.8,GAP=.35,REST=.9,OUT=.5,TAIL=3,plan=[];let ALL=LEAD;
+  stops.forEach(s=>{const tm=TR+ST,segs=[];let c=tm+CNT+read(s.c+s.f(s.n)+s.u);const type=a=>{a.forEach(g=>{const d=Math.max(.04,wt(g.x)*RATE);segs.push({x:g.x,b:g.b,t0:c,d});c+=d});if(a.length)c+=GAP};
+    type(s.lead);const at=s.subs.map(x=>{const t0=c;type(x.t);return t0});plan.push({t0:ALL,tm,at,segs,hold:c+REST});ALL+=c+REST+OUT});
+  const END=ALL+TAIL,KT=[0,...plan.map(q=>q.t0+TR),END-.2],KX=[-40,...X,1330],KD=KX.slice(1).map((x,i)=>(x-KX[i])/(KT[i+1]-KT[i])),KM=KT.map((_,i)=>i===0?KD[0]:i===KD.length?KD[i-1]:2*KD[i-1]*KD[i]/(KD[i-1]+KD[i]));
+  const fly=t=>{if(t<=0)return KX[0];if(t>=KT[KT.length-1])return KX[KX.length-1];let i=0;while(t>KT[i+1])i++;const h=KT[i+1]-KT[i],u=(t-KT[i])/h,u2=u*u,u3=u2*u;
+    return (2*u3-3*u2+1)*KX[i]+(u3-2*u2+u)*h*KM[i]+(3*u2-2*u3)*KX[i+1]+(u3-u2)*h*KM[i+1]};
+  const roll=Math.atan(skyOf(seed).bank*720/1280)*180/Math.PI;
   let frames=null,raf=0,cur=-1;
   const prep=()=>{if(frames)return;frames=[0,.33,.66].map(d=>paintSky(seed,{day:d,w:1280}));world.prepend(...frames);last.style.opacity=1};
-  function draw(t){const p=cl(t/(END-.8))*3,done=t>=END;
+  function draw(t){const p=cl(t/(END-.8))*3,done=t>=END,fin=t>=ALL;
     if(frames){frames[1].style.opacity=io(p);frames[2].style.opacity=io(p-1);last.style.opacity=io(p-2)}
     world.style.transform=`rotate(${(roll*(1-io(t/LEAD))).toFixed(3)}deg)`;
-    const a=(t-LEAD)/STEP,i=Math.min(N-1,Math.floor(a)),k=a-i;
-    slots.forEach((s,j)=>{const on=done?1:io((a-j-.95)/.05),w=(a-j-.96)*STEP; /* the lamp comes on as the number lands, then the needle swings to it and settles */
-      s.li.style.opacity=done?1:io((t-.5-j*.12)/.8);s.g.style.opacity=.45+.55*on;s.n.style.opacity=on;s.cap.style.opacity=done?1:io((w-.1)/.5);s.set(done?1:w<=0?0:1-Math.exp(-3.6*w)*Math.cos(5*w));marks[j].style.opacity=done?1:io((a-j)/.12)});
-    const from=i<=0?-30:X[i-1],cx=i<0?-30:from+(X[Math.max(0,i)]-from)*io(k/.3);craft.setAttribute('transform',`translate(${cx} ${yAt(cx)})`);craft.style.opacity=done?0:cl((END-t)/.6);
-    if(i>=0&&k<1&&!done){const s=stops[i];if(cur!==i){cur=i;big.textContent='';big.append(el('div','c',s.c),num(s,0),el('div','d',s.d))}
-      const nn=num(s,s.n*(1-(1-cl(k/.55))**2));big.children[1].replaceWith(nn);
-      const inn=ease(k/.16),out=io((k-.76)/.2),sc1=1-.82*out;big.style.visibility='visible';big.style.opacity=inn*(1-io((k-.93)/.04));
-      big.children[0].style.opacity=big.children[2].style.opacity=1-io((k-.74)/.08);
-      const cx1=nn.offsetLeft+nn.offsetWidth/2,cy1=nn.offsetTop+nn.offsetHeight/2;   /* the number's centre travels to the dial's centre */
-      big.style.transform=`translate(${(72+cx1+(X[i]-72-cx1)*out-72-cx1*sc1).toFixed(1)}px,${(28*(1-inn)+cy1+(DY-128-cy1)*out-cy1*sc1).toFixed(1)}px) scale(${sc1.toFixed(4)})`}
-    else big.style.visibility='hidden';
-    const e=done?1:io((t-LEAD-N*STEP-.1)/.9);end.style.opacity=e;end.style.visibility=e>0?'visible':'hidden';end.style.transform=`translateY(${(1-e)*20}px)`}
+    let i=-1;while(i+1<N&&t>=plan[i+1].t0)i++;const P=i>=0?plan[i]:null,lt=P?t-P.t0:0;
+    const cx=done?1330:fly(t);craft.setAttribute('transform',`translate(${cx.toFixed(1)} ${yAt(cx).toFixed(1)}) rotate(${(Math.atan(.135*(cx/1280-.5))*180/Math.PI).toFixed(2)})`);craft.style.opacity=done?0:cl((END-t)/.6);
+    trail.setAttribute('stroke-dasharray',`${cl(cx/1280).toFixed(4)} 2`);
+    slots.forEach((s,j)=>{const past=fin||j<i,now=!fin&&j===i,w=now?lt-P.tm:0; /* every instrument is there from the start, out of focus until the line reaches its stop */
+      const stem=past?1:now?cl((lt-TR)/ST):0,lit=past?1:now?io((lt-TR-ST*.6)/.5):0;
+      s.els.forEach(e=>{e.style.opacity=(done?1:io((t-.3-j*.1)/.8))*(.8+.2*lit);e.style.filter=lit<1?`blur(${(2.6*(1-lit)).toFixed(2)}px)`:''});
+      s.n.style.opacity=past?1:now?io(w/.25):0;s.set(past?1:w<=0?0:1-Math.exp(-3.6*w)*Math.cos(5*w));
+      s.sets.forEach((f,k)=>f(past?1:now?io((lt-plan[j].at[k])/.6):0));
+      marks[j].lit.setAttribute('stroke-dasharray',`${stem.toFixed(3)} 2`);marks[j].g.style.opacity=.5+.5*Math.max(stem,lit)});
+    if(P&&!fin&&lt>=P.tm){const s=stops[i];
+      if(cur!==i){cur=i;big.textContent='';big.append(el('div','c',s.c),num(s,0));sub.textContent='';P.segs.forEach(g=>sub.append(el(g.b?'b':'span')))}
+      big.children[1].replaceWith(num(s,s.n*(1-(1-cl((lt-P.tm)/CNT))**2)));
+      const a=io((lt-P.tm)/.3),o=1-io((lt-P.hold)/(OUT-.1));big.style.visibility='visible';sub.style.visibility=lt>=P.segs[0]?.t0-.2?'visible':'hidden';
+      big.style.opacity=a*o;big.style.transform=`translateY(${(18*(1-a)).toFixed(1)}px)`;sub.style.opacity=o;
+      P.segs.forEach((g,k)=>{const n=Math.floor(cl((lt-g.t0)/g.d)*g.x.length+1e-6),e=sub.children[k];if(e._n!==n){e._n=n;e.textContent=g.x.slice(0,n)}})}
+    else big.style.visibility=sub.style.visibility='hidden';
+    const e=done?1:io((t-ALL-.1)/.9);end.style.opacity=e;end.style.visibility=e>0?'visible':'hidden';end.style.transform=`translateY(${(1-e)*20}px)`}
   const stop=()=>{if(!raf)return;cancelAnimationFrame(raf);raf=0;draw(END);ctl.textContent=L.jr_replay};
   const start=wait=>{if(matchMedia('(prefers-reduced-motion:reduce)').matches)return;prep();cancelAnimationFrame(raf);cur=-1;ctl.textContent=L.jr_skip;draw(0);let t0=null;
     const tick=n=>{if(t0==null)t0=n+wait;const t=(n-t0)/1000;if(t>=END){stop();return}draw(Math.max(0,t));raf=requestAnimationFrame(tick)};raf=requestAnimationFrame(tick)};
@@ -806,6 +947,28 @@ let playJourney=null;
   playJourney=()=>{start(650);me.sw.scrollIntoView({behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth',block:'center'});ctl.focus({preventScroll:true})}}
 
 /* index: filled after pagination */
+/* what the two axes ask, as plain questions, before anything is scored; beside them the map the two axes make */
+{const b=slide({kick:L.ask_kick,title:L.ask_title,sub:L.ask_sub}),me=SL[SL.length-1],w=el('div','ask'),qs=el('div','ask-q');
+  const col=(c,ax,name,lead,rows)=>{const s=el('section'),h=el('h3',null,name),ol=el('ol');s.style.setProperty('--c',`var(--${c})`);h.append(el('small',null,ax));s.append(h,el('p','ld',lead));
+    rows.forEach(([t,q])=>{const li=el('li');li.append(el('b',null,t),el('span',null,q));ol.append(li)});s.append(ol);return s};
+  qs.append(col('xcol',L.ask_x_axis,L.sec_x,L.ask_x_lead,[...L.ask_x_tags,...['意图清晰','独立判断','验证','理解','担当与标准'].map(d=>I.dim[d])].map((t,i)=>[t,L.ask_x_q[i]])));
+  if(Y)qs.append(col('ycol',L.ask_y_axis,L.sec_y,L.ask_y_lead,['Y1','Y2','Y3','Y4','Y5','Y6'].map((k,i)=>[I.ydim[k],L.ask_y_q[i]])));w.append(qs);
+  if(Y){const qm=el('div','qm on still'),plot=el('div','plot');let sd=(S.cover_seed>>>0)||1;const rnd=()=>{sd=sd+0x6D2B79F5|0;let t=Math.imul(sd^sd>>>15,1|sd);t=t+Math.imul(t^t>>>7,61|t)^t;return ((t^t>>>14)>>>0)/4294967296};
+    const at=(e,d)=>{e.classList.add('a');e.style.setProperty('--d',d.toFixed(2)+'s');return e},read=x=>{const z=String(x).replace(/\s/g,''),cj=(z.match(/[\u3000-\u303f\u3400-\u9fff\uff00-\uffef]/g)||[]).length;return (cj+(z.length-cj)*.4)*.09};
+    /* a dot in quadrant [c,r] at a random place that is clear of that quadrant's words (in its outer corner) and of the closing question (in the middle) */
+    const dot=(c,r,d)=>{let x,y,u,v,k=0;do{u=rnd();v=rnd();x=c*50+(c?u:1-u)*46+(c?0:4);y=r*50+(r?v:1-v)*46+(r?0:4)}while(++k<60&&((u>.14&&v>.5)||(Math.abs(x-50)<27&&Math.abs(y-50)<9)));
+      const e=at(el('i','dot'),d);e.style.left=x.toFixed(1)+'%';e.style.top=y.toFixed(1)+'%';plot.append(e)};
+    let t=.5;['旁观者','行动者','手工匠','驾驭者'].forEach(q=>{const [c,r]=QPOS[q],cell=el('div','cell'+(c?' qr':'')+(r?' qb':'')+(q==='驾驭者'?' best':''));cell.style.left=c*50+'%';cell.style.top=r*50+'%';
+      const nm=at(el('b',null,I.quad[q]),t+.3),ds=at(el('p',null,I.quad_desc[q]),t+.55);nm.style.setProperty('--from','translateY(8px)');ds.style.setProperty('--from','translateY(8px)');cell.append(nm,ds);plot.append(cell);
+      for(let i=0;i<6;i++)dot(c,r,t+i*.13);t+=.9+read(I.quad[q]+I.quad_desc[q])});
+    for(let i=0;i<10;i++){dot(rnd()<.5?0:1,rnd()<.5?0:1,t+i*.09)}
+    qm.append(plot,el('div','xl',L.sec_x+' →'),el('div','yl',L.sec_y+' →'),at(el('div','fin',L.ask_final),t+1.3));w.append(qm);
+    /* at rest, and in print, the map is complete; it plays once when the page comes into view, and again on a click */
+    const play=()=>{if(matchMedia('(prefers-reduced-motion:reduce)').matches)return;qm.classList.remove('on','still');void qm.offsetWidth;qm.classList.add('on')};
+    qm.addEventListener('click',play);addEventListener('beforeprint',()=>qm.classList.add('on','still'));
+    if('IntersectionObserver' in window){const io=new IntersectionObserver(es=>{if(es.some(e=>e.isIntersecting)){io.disconnect();play()}},{threshold:.6});io.observe(me.el)}}
+  else w.style.gridTemplateColumns='minmax(0,1fr)';
+  b.append(w)}
 const idxBody=slide({kick:L.idx_kick,title:T('idx_title',{n:PK.length}),sub:L.idx_sub});
 
 /* ===== part: overview ===== */
