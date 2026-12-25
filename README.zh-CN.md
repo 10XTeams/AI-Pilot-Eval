@@ -124,7 +124,7 @@ AI Pilot Eval 按你实际做了什么来告诉你处在哪个位置，而不是
 - 思考强度：在 skill 页面上亲自裁决、用自写检查和闸门的问题会涨；页面上交给 AI 代定的裁决、只要求"完成本次迭代""不要提问"的长程命令会跌。那位用户两头大致抵消，估计总分变化在 ±1 分以内。
 
 **升级后**
-- 重新运行 `extract_all.py`，才会带上页面上的选择（`skill_choices`）和子代理类型。旧的运行目录可以用 `python3 -I skill_choices.py --data <run>/data` 补上页面选择（旧的 manifest 没有项目路径时，用 `--cwd 项目名=路径` 指定）。
+- 重新运行 `extract_all.py`，才会带上页面上的选择（`skill_choices`）和子代理类型。旧的运行目录可以用 `python3 -X utf8 -I skill_choices.py --data <run>/data` 补上页面选择（旧的 manifest 没有项目路径时，用 `--cwd 项目名=路径` 指定）。
 - 重跑 `ymeasure.py`：旧文件的并行线只算在场时间，`aggregate.py` 会提示并把报告标为不可比较。
 - 评分前跑 `tools.py` 声明自写工具，再分批、评分；汇总时加 `aggregate.py --own-tools`。
 - v4.8 / Y1.2 及更早的结果不能和新报告直接比较。

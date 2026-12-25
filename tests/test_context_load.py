@@ -66,7 +66,7 @@ class TestExtract(unittest.TestCase):
             proj.mkdir(parents=True)
             (proj / 'abcdef12-0000-0000-0000-000000000000.jsonl').write_text('\n'.join(json.dumps(x) for x in lines) + '\n')
             out = Path(td) / 'data'
-            r = subprocess.run([sys.executable, '-I', str(SCRIPTS / 'extract.py'), '--out', str(out), '--days', '2',
+            r = subprocess.run([sys.executable, '-X', 'utf8', '-I', str(SCRIPTS / 'extract.py'), '--out', str(out), '--days', '2',
                                 '--projects-dir', str(Path(td) / 'projects')], capture_output=True, text=True)
             self.assertEqual(r.returncode, 0, r.stderr)
             m = json.loads((out / 'manifest.json').read_text())

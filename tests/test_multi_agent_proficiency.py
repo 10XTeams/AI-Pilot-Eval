@@ -100,7 +100,7 @@ class TestMultiAgentDecoupling(unittest.TestCase):
             self.assertIn('Agent', enriched[0]['y']['tools'])
 
             ym_out = d / 'ymeasure.json'
-            r = subprocess.run([sys.executable, '-I', str(SCRIPTS / 'ymeasure.py'), '--data', str(data_dir), '--out', str(ym_out)],
+            r = subprocess.run([sys.executable, '-X', 'utf8', '-I', str(SCRIPTS / 'ymeasure.py'), '--data', str(data_dir), '--out', str(ym_out)],
                                capture_output=True, text=True)
             self.assertEqual(r.returncode, 0, r.stderr)
             ym = json.loads(ym_out.read_text())
@@ -150,7 +150,7 @@ class TestMultiAgentDecoupling(unittest.TestCase):
 
             wb_out = d / 'workbench.json'
             r = subprocess.run([
-                sys.executable, '-I', str(SCRIPTS / 'workbench.py'),
+                sys.executable, '-X', 'utf8', '-I', str(SCRIPTS / 'workbench.py'),
                 '--data', str(data_dir), '--out', str(wb_out), '--home', str(home),
             ], capture_output=True, text=True)
             self.assertEqual(r.returncode, 0, r.stderr)
