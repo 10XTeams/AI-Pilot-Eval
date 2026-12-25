@@ -57,7 +57,7 @@ class TestClaudeTokens(unittest.TestCase):
                 {'type': 'assistant', 'timestamp': iso(t0 + timedelta(seconds=30)), 'isSidechain': True,
                  'message': {'id': 'msg_sub', 'model': 'claude-haiku-5-5', 'usage': u2, 'content': []}}) + '\n')
             out = Path(td) / 'data'
-            r = subprocess.run([sys.executable, '-I', str(SCRIPTS / 'extract.py'), '--out', str(out), '--days', '2',
+            r = subprocess.run([sys.executable, '-X', 'utf8', '-I', str(SCRIPTS / 'extract.py'), '--out', str(out), '--days', '2',
                                 '--projects-dir', str(Path(td) / 'projects')], capture_output=True, text=True)
             self.assertEqual(r.returncode, 0, r.stderr)
             m = json.loads((out / 'manifest.json').read_text())
@@ -118,7 +118,7 @@ class TestParallelLines(unittest.TestCase):
             act = {'p': {'s1': {'human': [[0, 'msg'], [300, 'msg'], [600, 'msg']], 'act': [[0, 600]], 'main': [[0, 600]],
                                 'subs': subs, 'waits': []}}}
             (d / 'activity.json').write_text(json.dumps(act))
-            r = subprocess.run([sys.executable, '-I', str(SCRIPTS / 'ymeasure.py'), '--data', str(d), '--out', str(d / 'y.json')],
+            r = subprocess.run([sys.executable, '-X', 'utf8', '-I', str(SCRIPTS / 'ymeasure.py'), '--data', str(d), '--out', str(d / 'y.json')],
                                capture_output=True, text=True)
             self.assertEqual(r.returncode, 0, r.stderr)
             return json.loads((d / 'y.json').read_text())

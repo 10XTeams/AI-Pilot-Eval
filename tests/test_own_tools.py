@@ -67,7 +67,7 @@ class TestTools(unittest.TestCase):
         _, rows = tools.collect(self.data, self.wb)
         n = next(r['n'] for r in rows if r['name'] == 'opera')
         out = Path(self.tmp.name) / 'own.json'
-        subprocess.run([sys.executable, '-I', str(SCRIPTS / 'tools.py'), '--data', str(self.data), '--workbench', str(wbf),
+        subprocess.run([sys.executable, '-X', 'utf8', '-I', str(SCRIPTS / 'tools.py'), '--data', str(self.data), '--workbench', str(wbf),
                         '--own', str(n), '--out', str(out)], check=True, capture_output=True)
         t = {x['tid']: x for x in json.loads((self.data / 'p.json').read_text())['turns']}
         self.assertEqual(t['p#0001']['own'], ['opera:spec-consistency'])
@@ -76,12 +76,12 @@ class TestTools(unittest.TestCase):
         o = json.loads(out.read_text())
         self.assertTrue(o['declared'])
         # the user wrote none of them: marks are cleared; "detected" no longer exists
-        subprocess.run([sys.executable, '-I', str(SCRIPTS / 'tools.py'), '--data', str(self.data), '--workbench', str(wbf),
+        subprocess.run([sys.executable, '-X', 'utf8', '-I', str(SCRIPTS / 'tools.py'), '--data', str(self.data), '--workbench', str(wbf),
                         '--own', 'none', '--out', str(out)], check=True, capture_output=True)
         t = {x['tid']: x for x in json.loads((self.data / 'p.json').read_text())['turns']}
         self.assertFalse(any('own' in x for x in t.values()))
         self.assertEqual(json.loads(out.read_text())['mode'], 'none')
-        r = subprocess.run([sys.executable, '-I', str(SCRIPTS / 'tools.py'), '--data', str(self.data), '--workbench', str(wbf),
+        r = subprocess.run([sys.executable, '-X', 'utf8', '-I', str(SCRIPTS / 'tools.py'), '--data', str(self.data), '--workbench', str(wbf),
                             '--own', 'detected', '--out', str(out)], capture_output=True, text=True)
         self.assertNotEqual(r.returncode, 0)
 
@@ -159,7 +159,7 @@ class TestParallelWhileAway(unittest.TestCase):
             (d / 'activity.json').write_text(json.dumps(act))
             (d / 'p.json').write_text(json.dumps({'project': 'p', 'turns': []}))
             (d / 'manifest.json').write_text(json.dumps({'projects': {'p': {'file': 'p.json', 'sessions': {'s1': {}}}}}))
-            subprocess.run([sys.executable, '-I', str(SCRIPTS / 'ymeasure.py'), '--data', str(d), '--out', str(d / 'ym.json')],
+            subprocess.run([sys.executable, '-X', 'utf8', '-I', str(SCRIPTS / 'ymeasure.py'), '--data', str(d), '--out', str(d / 'ym.json')],
                            check=True, capture_output=True)
             ym = json.loads((d / 'ym.json').read_text())
             self.assertEqual(ym['lines_scope'], 'all')
@@ -185,7 +185,7 @@ class TestVerifyLongRuns(unittest.TestCase):
             res = {'problems': problems}
             b, r = Path(d) / 'b.json', Path(d) / 'r.json'
             b.write_text(json.dumps(batch, ensure_ascii=False)); r.write_text(json.dumps(res, ensure_ascii=False))
-            return subprocess.run([sys.executable, '-I', str(SCRIPTS / 'verify.py'), '--batch', str(b), '--result', str(r), '--rerate'],
+            return subprocess.run([sys.executable, '-X', 'utf8', '-I', str(SCRIPTS / 'verify.py'), '--batch', str(b), '--result', str(r), '--rerate'],
                                   capture_output=True, text=True)
 
     def problem(self, long_runs):
