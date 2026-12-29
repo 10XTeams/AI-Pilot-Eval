@@ -44,11 +44,11 @@ CTX_VERY = 80
 MANAGE = ('/clear', '/compact')
 CLEAR_GAP = 3600  # seconds: a conversation opened with /clear this soon after one that ended at high load handles it
 PRESENCE_GAP = 900
-# at_lo_s 45 s = population median turn (Anthropic 2026-02); at_hi_s 1 h is set above the published P99.9 (~45 min)
-# to leave headroom as models run longer; c_ref 4 from Jellyfish, applied to parallel lines (sessions and concurrent
+# at_lo_s 45 s = population median turn (Anthropic 2026-02); at_hi_s 3 h (since 2026-12-28, 1 h before): a task
+# settled first and then delivered in one 3 h run earns all, well above the published P99.9 (~45 min); c_ref 4 from Jellyfish, applied to parallel lines (sessions and concurrent
 # subagents) since 2026-12-20. 'date' names the reference set (bump it when any value changes).
-REFS = {'at_lo_s': 45, 'at_hi_s': 3600, 'c_ref': 4, 'source': 'Anthropic, Measuring AI agent autonomy in practice (2026-02); '
-        'Jellyfish, Measuring AI Agent Concurrency', 'date': '2026-12-20'}
+REFS = {'at_lo_s': 45, 'at_hi_s': 10800, 'c_ref': 4, 'source': 'Anthropic, Measuring AI agent autonomy in practice (2026-02); '
+        'Jellyfish, Measuring AI Agent Concurrency', 'date': '2026-12-28'}
 
 
 def measure(iv, lo, hi):

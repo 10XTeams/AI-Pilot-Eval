@@ -41,8 +41,8 @@ ATT = {'T1': '求真', 'T2': '开放', 'T3': '好奇', 'T4': '独立', 'T5': '�
 # AI Proficiency (Y axis), docs/Y轴-AI熟练度.md section 7
 YD = ['Y1', 'Y2', 'Y3', 'Y4', 'Y5', 'Y6']
 YW = {'Y1': 10, 'Y2': 20, 'Y3': 10, 'Y4': 15, 'Y5': 25, 'Y6': 20}   # Y2.0: long runs weigh more
-Y_RUBRIC_VERSION = 'Y2.1'   # bump with YMIX or the reference points, so old and new Y scores stay distinguishable
-YREFS_DATE = '2026-12-20'     # must match ymeasure.REFS['date']; older ymeasure.json files carry the old reference points
+Y_RUBRIC_VERSION = 'Y2.2'   # bump with YMIX or the reference points, so old and new Y scores stay distinguishable
+YREFS_DATE = '2026-12-28'     # must match ymeasure.REFS['date']; older ymeasure.json files carry the old reference points
 Y_MIDHIGH = {'Y5'}         # dimensions scored on medium/high-demand problems only (long runs: its measurement is too)
 YMIX2 = 0.5                # Y2 = 0.5 × behaviour + 0.5 × measured context load (context_measure), Y2.1
 Y2_HIGH_OK = 0.10          # share of instructions served at >= 60 % of the context window that still earns all of the load part
@@ -64,6 +64,8 @@ SIMPLE_MAX_TURNS = 20      # a project with fewer instructions than this in the 
 SIMPLE_MIN_SESSIONS = 3    # ... or with fewer conversations (no context to rebuild), or with no medium/high problem   # how well a /goal or /loop input states its basis (rubric.md); 简单 runs leave Y5's measure
 Y_MIN_DIMS = 4             # fewer covered dimensions: no Y total
 Y5_MIN_EPISODES = 10
+Y5_P90_W = 0.5             # measured Y5 = 0.5 × P90 + 0.5 × P50 of run length, both weighted by time (Y2.2)
+Y5_DROP_LONGEST = 1        # the longest run is left out first: a long run has to happen twice to count
 Y4_MIN_MINUTES = 60
 YLEVELS = [(80, 'L4'), (60, 'L3'), (40, 'L2'), (0, 'L1')]
 AT_EDGES = [45, 120, 300, 900, 3600]   # seconds: buckets of the run-length distribution shown in the report
@@ -137,6 +139,17 @@ def pct(xs, q):
     k = (len(xs) - 1) * q
     f = int(k)
     return xs[f] + (xs[min(f + 1, len(xs) - 1)] - xs[f]) * (k - f)
+
+
+def wpct(xs, q):
+    """Percentile weighted by the values themselves: the run length at which runs that long or shorter add up to
+    q of all the time. Many short discussion turns barely move it."""
+    xs = sorted(xs)
+    need, acc = q * sum(xs), 0
+    for x in xs:
+        acc += x
+        if acc >= need - 1e-9:
+            return x
 
 
 def merge_measure(ms):
@@ -447,12 +460,13 @@ def y_summary(problems, tmap, ym, wb, x_total, uses=None, tt=None, own=None, sta
     if not yp:
         return None
     d = ydims(yp)
-    refs = ((ym or {}).get('params') or {}).get('refs') or {'at_lo_s': 45, 'at_hi_s': 3600, 'c_ref': 4, 'date': YREFS_DATE}
+    refs = ((ym or {}).get('params') or {}).get('refs') or {'at_lo_s': 45, 'at_hi_s': 10800, 'c_ref': 4, 'date': YREFS_DATE}
     # Y2.0 counts parallel lines over all AI work (present or away); older ymeasure.json files counted only present minutes
     refs_stale = bool(ym) and (refs.get('date') != YREFS_DATE or ym.get('lines_scope') != 'all')
-    # measured parts: Y4 from the observed fan-out, Y5 from the P90 of uncorrected instructions in 中/高 problems
+    # measured parts: Y4 from the observed fan-out, Y5 from the time-weighted P90 and P50 of the run
+    # length of uncorrected instructions in 中/高 problems (Y2.2)
     level = {p['id']: p['demand']['level'] for p in problems}
-    m4 = m5 = p90 = None; n5 = 0
+    m4 = m5 = p90 = p50 = None; n5 = 0
     if ym:
         # parallel lines: sessions and subagents running at the same time (ymeasure.py); older files have only fo_obs
         par = ym.get('lines') or ym.get('fo_obs')
@@ -464,8 +478,10 @@ def y_summary(problems, tmap, ym, wb, x_total, uses=None, tt=None, own=None, sta
                if not v[1] and tid not in bare and any(level.get(pid) in ('中', '高') for pid in tmap.get(tid, []))]
         n5 = len(ats)
         if n5 >= Y5_MIN_EPISODES:
-            p90 = pct(ats, .9)
-            m5 = round(clip(log(max(p90, 1) / refs['at_lo_s']) / log(refs['at_hi_s'] / refs['at_lo_s'])), 3)
+            kept = sorted(ats)[:-Y5_DROP_LONGEST]
+            p90, p50 = wpct(kept, .9), wpct(kept, .5)
+            s90, s50 = (clip(log(max(x, 1) / refs['at_lo_s']) / log(refs['at_hi_s'] / refs['at_lo_s'])) for x in (p90, p50))
+            m5 = round(Y5_P90_W * s90 + (1 - Y5_P90_W) * s50, 3)
     tm3 = tool_measure(problems, tmap, uses or {}, wb, stats)
     m3 = tm3['score'] if tm3 else None
     cm2 = context_measure(ym)
@@ -522,6 +538,7 @@ def y_summary(problems, tmap, ym, wb, x_total, uses=None, tt=None, own=None, sta
     meas = None
     if ym:
         meas = {k: v for k, v in ym.items() if k != 'turns'} | {'y5_p90_s': None if p90 is None else round(p90),
+                                                               'y5_p50_s': None if p50 is None else round(p50),
                                                                'y5_episodes': n5, 'y4': m4, 'y5': m5,
                                                                'at_dist': at_dist(ym.get('turns') or {}, tmap, level)}
     usage = tool_usage(problems, tmap, tt, (own or {}).get('rows'), wb) if tt else None

@@ -8,7 +8,7 @@ Object.assign(C, { bg: "FAFAFA", ink: "242424", ink2: "424242", gray: "616161", 
 const OUT = process.argv[2] || path.join(__dirname, "../评估方法论.pptx");
 const TOTAL = 19;
 const deck = bach.createDeck({ file: OUT, title: "AI 驾驭力评估：方法论", author: "AI Pilot Eval", total: TOTAL });
-deck.setDate("2026-12-20");
+deck.setDate("2026-12-28");
 const fsh = () => ({ type: "outer", color: "000000", blur: 4, offset: 1, angle: 90, opacity: 0.08 });
 
 deck._logo = function (s, onDark) {
@@ -99,7 +99,7 @@ deck.cover({
   titleRuns: [["AI 驾驭力评估", C.ink]],
   sub: [["思考强度", C.blue], ["  ×  ", C.gray], ["AI 熟练度", C.blue]],
   lead: "一种基于人机对话日志的双维度评估方法：以“问题”为分析单元，将人机协作质量分解为 5 项思考习惯与 6 项 AI 熟练度指标；由评分模型按细则做定性编码，由固定脚本完成加权与合成，并以独立复评检验信度。",
-  metas: [["评分细则", "思考强度 v5.0 · AI 熟练度 Y2.1"], ["分析单元", "问题（一个目标的完整过程）"], ["日期", deck.today]],
+  metas: [["评分细则", "思考强度 v5.0 · AI 熟练度 Y2.2"], ["分析单元", "问题（一个目标的完整过程）"], ["日期", deck.today]],
 });
 
 // ============ 02 purpose: the four quadrants ============
@@ -423,7 +423,7 @@ deck.cover({
   formula(s, "Y2 实测", "0.7 负载（≥ 60% 的指令：10% → 1，40% → 0）+ 0.3 处理", x + 0.32, 3.73, w - 0.64, 0.3);
   formula(s, "Y3 实测", "½ 配置（skill · 子代理 · MCP · 规则文件）+ ½ 触发率", x + 0.32, 4.06, w - 0.64, 0.3);
   formula(s, "Y4 实测", "log₂(并行线数) / log₂4：1 条线 → 0，4 条线 → 1", x + 0.32, 4.39, w - 0.64, 0.3);
-  formula(s, "Y5 实测", "ln(P90 / 45 s) / ln(1 h / 45 s)：45 秒 → 0，1 小时 → 1", x + 0.32, 4.72, w - 0.64, 0.3);
+  formula(s, "Y5 实测", "½ s(P90) + ½ s(P50)，按时长加权；s(t) = ln(t / 45 s) / ln(3 h / 45 s)", x + 0.32, 4.72, w - 0.64, 0.3);
   formula(s, "Y6 实测", "½ 建（自写工具数，3 个满分）+ ½ 用（≥ 20% 满分）", x + 0.32, 5.05, w - 0.64, 0.3);
   T(s, "Y2、Y3、Y6 = 0.5 行为 + 0.5 实测；Y4、Y5 = 0.3 行为 + 0.7 实测。Y2 处理 = 高负载里用户自己 /compact、/clear 的比例；≥ 60% 的指令达 40% 时 Y2 封顶 0.5。触发率、用 = 中、高要求问题的比例。",
     x + 0.32, 5.38, w - 0.64, 0.42, { fontSize: 8.5, color: C.gray, lineSpacingMultiple: 1.0 });
@@ -446,7 +446,7 @@ deck.cover({
 
 // ============ 16 integration (quadrant with simulated personas) ============
 {
-  const s = page("§6 整合", "双维整合", "双维整合：两轴各以 50 分为界，划出四种协作类型", "两个总分从不相加；图中点为模拟人物按现行计分（v5.0 · Y2.1）重复评测 20 次的平均位置");
+  const s = page("§6 整合", "双维整合", "双维整合：两轴各以 50 分为界，划出四种协作类型", "两个总分从不相加；图中点为模拟人物按现行计分（v5.0 · Y2.2）重复评测 20 次的平均位置");
   const lx = 0.6, ly = 2.45, lw = 7.45, lh = 3.95;
   glass(s, lx, ly, lw, lh);
   const pX0 = lx + 0.8, pX1 = lx + lw - 0.35, pY0 = ly + 0.3, pY1 = ly + lh - 0.6, pW = pX1 - pX0, pH = pY1 - pY0;
@@ -460,7 +460,7 @@ deck.cover({
     T(s, t, X(a) + 0.05, Y(b), 1.6, 0.28, { fontSize: 10, color: col, bold: true }));
   T(s, "思考强度 X  0 → 100", pX0, pY1 + 0.12, pW, 0.28, { fontSize: 10, align: "center" });
   s.addText("AI 熟练度 Y  0 → 100", { x: lx - 1.33, y: pY0 + pH / 2 - 0.15, w: pH, h: 0.3, fontFace: FONT, fontSize: 10, color: C.gray, align: "center", valign: "middle", margin: 0, rotate: 270 });
-  [["A", 89.9, 83.4], ["B", 90.3, 18.3], ["C", 30.1, 83.6], ["D", 30.4, 18.6], ["E", 62.5, 45.4], ["F", 74.4, 64.7], ["G", 45.2, 78.4]].forEach(([id, a, b]) => {
+  [["A", 89.9, 81.1], ["B", 90.3, 17.9], ["C", 30.1, 80.9], ["D", 30.4, 18.2], ["E", 62.5, 44.2], ["F", 74.4, 62.8], ["G", 45.2, 76.6]].forEach(([id, a, b]) => {
     const d = 0.22, px = X(a), py = Y(b);
     s.addShape(deck.S.OVAL, { x: px - d / 2, y: py - d / 2, w: d, h: d, fill: { color: b >= 50 && a >= 50 ? C.blue : C.gray }, line: { color: C.white, width: 1.25 } });
     T(s, id, px + 0.13, py - 0.14, 0.4, 0.28, { fontSize: 10, color: C.ink, bold: true, valign: "middle" });
@@ -492,8 +492,8 @@ deck.cover({
   const cx = 5.05, cw = 7.68;
   glass(s, cx, 2.45, cw, 3.95);
   T(s, "模拟结果：20 次评测的范围（线）与均值（点）", cx + 0.3, 2.6, cw - 0.6, 0.3, { fontSize: 11.5, color: C.ink, bold: true });
-  const data = [["A", 87.2, 89.9, 91.8, 81.7, 83.4, 84.9], ["B", 87.2, 90.3, 93.0, 15.0, 18.3, 22.5], ["C", 23.2, 30.1, 33.6, 77.9, 83.6, 86.0], ["D", 25.6, 30.4, 34.6, 16.1, 18.6, 22.2],
-    ["E", 59.1, 62.5, 67.5, 37.4, 45.4, 49.5], ["F", 71.1, 74.4, 78.9, 61.6, 64.7, 68.1], ["G", 42.9, 45.2, 48.1, 65.9, 78.4, 85.6], ["H*", 86.4, 90.3, 93.1, 70.1, 80.2, 88.9]];
+  const data = [["A", 87.2, 89.9, 91.8, 78.9, 81.1, 83.7], ["B", 87.2, 90.3, 93.0, 14.1, 17.9, 21.2], ["C", 23.2, 30.1, 33.6, 74.8, 80.9, 83.6], ["D", 25.6, 30.4, 34.6, 15.6, 18.2, 22.2],
+    ["E", 59.1, 62.5, 67.5, 37.3, 44.2, 48.3], ["F", 71.1, 74.4, 78.9, 59.2, 62.8, 66.9], ["G", 42.9, 45.2, 48.1, 65.9, 76.6, 85.6], ["H*", 86.4, 90.3, 93.1, 66.9, 76.7, 84.6]];
   const panels = [["思考强度 X", 1, C.blue], ["AI 熟练度 Y", 4, C.cyan]];
   const rowH = 0.3, top = 3.22, labW = 0.45, pw = (cw - 0.9 - labW * 2 - 0.3) / 2;
   panels.forEach(([name, off, col], pi) => {

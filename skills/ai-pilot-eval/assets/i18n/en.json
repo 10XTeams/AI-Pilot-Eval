@@ -490,7 +490,7 @@
   "m_fo_ref": "1 → 0%, {c} → 100%",
   "m_few": "not enough data",
   "m_streams": "Sessions working at once (mean, subagents excluded)",
-  "m_at": "AI working on its own after an instruction (P90)",
+  "m_at": "AI working on its own after an instruction (weighted by time, P90 / P50)",
   "m_at_ref": "{lo} → 0%, {hi} → 100%",
   "m_away": "AI work done while you were away",
   "m_queue": "Finished sessions waiting for you (median / P90)",
@@ -528,7 +528,7 @@
    ],
    [
     "Measured",
-    "Parallel: parallel lines working at once (sessions and subagents running together in one conversation, including while you were away), 1 = 0% and 4 = 100% (log); long runs: P90 of uncorrected run length in medium/high problems, 45 s = 0% and 1 h = 100% (log); long runs leave out /goal and /loop runs that only ask for a result; workbench: how many of your own tools were used (3 earns all) and the share of medium/high problems that used one (20% earns all), half each"
+    "Parallel: parallel lines working at once (sessions and subagents running together in one conversation, including while you were away), 1 = 0% and 4 = 100% (log); long runs: uncorrected run length in medium/high problems, P90 and P50 weighted by time, half each, 45 s = 0% and 3 h = 100% (log), the longest run left out first; long runs leave out /goal and /loop runs that only ask for a result; workbench: how many of your own tools were used (3 earns all) and the share of medium/high problems that used one (20% earns all), half each"
    ],
    [
     "Combined",
@@ -557,7 +557,7 @@
    "Mean: original / re-rated"
   ],
   "y_limits": [
-   "The measured reference points (45 s / 1 h / 4 parallel lines) come from public data and are not yet calibrated on many users; faster or stronger models shift them.",
+   "The measured reference points (45 s / 3 h / 4 parallel lines) come from public data and are not yet calibrated on many users; faster or stronger models shift them.",
    "The workbench snapshot sees only local AI agent config folders on this machine and the rated projects' folders; whether team configuration is yours is estimated from commit history.",
    "Conversations left out do not count toward concurrency, so rating only some projects can understate it."
   ],
@@ -700,7 +700,7 @@
   ],
   "at_lt": "< {b}",
   "at_ge": "≥ {a}",
-  "at_note": "{n} instructions with AI work in the evaluated conversations; median {p50}, P90 {p90}, {h} h in all; {n5} of them count toward the measured long-run score (uncorrected, in medium/high problems). The time includes commands, tests and builds the AI waited on and is not reduced for them: running its own tests and fixing is part of working autonomously. Shown only, not scored separately.",
+  "at_note": "{n} instructions with AI work in the evaluated conversations; by count, median {p50} and P90 {p90}; {h} h in all; {n5} of them count toward the measured long-run score (uncorrected, in medium/high problems). The time includes commands, tests and builds the AI waited on and is not reduced for them: running its own tests and fixing is part of working autonomously. Shown only, not scored separately.",
   "x_missing_none": "No problems in “{g}” this period, so these {b} points could not be earned.",
   "x_missing_thin": "Only {n} problems in “{g}”, with no habit reaching {min_n}, so these {b} points were not counted.",
   "th_ycalc": [
@@ -738,7 +738,7 @@
   "m_conv": [
    [
     "Long runs",
-    "Measured score = log(P90 ÷ {lo}) ÷ log({hi} ÷ {lo}), clipped to 0–100%. {lo} is about the population median for one turn of work → 0%; {hi} → 100%: the longest 0.1% (P99.9) in the public data is about 45 min, and the upper point is set somewhat above it on purpose, to leave headroom as newer models run longer. The scale is logarithmic so every doubling counts the same: 1 → 2 min and 20 → 40 min each add about {step5}."
+    "The longest run is left out; then P90 and P50 are taken weighted by time (how long the run is at which 90% and 50% of the AI's working time is reached). Each becomes log(length ÷ {lo}) ÷ log({hi} ÷ {lo}), clipped to 0–100%, and the measured score is their average. Weighting by time keeps the discussion before a long task from pulling it down. {lo} is about the population median for one turn of work → 0%; {hi} → 100%: a long task settled first and then finished in one go. The scale is logarithmic so every doubling counts the same: 1 → 2 min and 20 → 40 min each add about {step5}."
    ],
    [
     "Parallel",
@@ -746,7 +746,7 @@
    ],
    [
     "Where the points come from",
-    "The two long-run points come from Anthropic, “Measuring AI agent autonomy in practice” (2026-02), on the turn length of its coding agent: median about 45 s (the lower point), P99.9 over 45 min (the upper point, 1 h, sits a little above it). The parallel measure follows the fan-out model from human–robot interaction research (Olsen & Wood, CHI 2004: how many autonomous agents one person can tend at once); the upper point of {c} comes from a public report on coding-agent usage (most people run 1–2 at once, heavy users about 4) and is the weakest of the reference points."
+    "The two long-run points come from Anthropic, “Measuring AI agent autonomy in practice” (2026-02), on the turn length of its coding agent: median about 45 s (the lower point), P99.9 over 45 min (the upper point, 3 h, is this tool's own target, well above it). The parallel measure follows the fan-out model from human–robot interaction research (Olsen & Wood, CHI 2004: how many autonomous agents one person can tend at once); the upper point of {c} comes from a public report on coding-agent usage (most people run 1–2 at once, heavy users about 4) and is the weakest of the reference points."
    ],
    [
     "Re-set regularly",
@@ -759,7 +759,7 @@
   ],
   "m_ex_h": "Worked through with your data",
   "m_ex_at_k": "Long runs",
-  "m_ex_at": "Your P90 is {p}, {x} times {lo}; log({x}) ÷ log({r}) → measured score {s}.",
+  "m_ex_at": "Weighted by time, your P90 is {p} ({a}) and your P50 {q} ({b}); half each → measured score {s}.",
   "m_ex_fo_k": "Parallel",
   "m_ex_fo": "On average {f} parallel lines were working at once (sessions and concurrent subagents); log2({f}) ÷ log2({c}) → measured score {s}.",
   "m_ex_clip": " (out of range, clipped to 0–100%)",
