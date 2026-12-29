@@ -1171,21 +1171,21 @@ if(Y){
   /* measured from the logs */
   const M=Y.measured;
   if(M){const R=(M.params||{}).refs||{},G=Y.gates||{y4_min_minutes:60,y5_min_episodes:10};
-    const lo=R.at_lo_s||45,hi=R.at_hi_s||3600,c=R.c_ref||4;
+    const lo=R.at_lo_s||45,hi=R.at_hi_s||10800,c=R.c_ref||4;
     const both=M.y4!=null&&M.y5!=null,hiK=both&&M.y5>=M.y4?'Y5':'Y4',loK=hiK==='Y5'?'Y4':'Y5';
     const bm=slide({part:'det',sec:'ymeas',secName:L.sec_y_meas,title:both?T('sl_ym_title',{a:yn(hiK),av:pc(M[hiK.toLowerCase()]),b:yn(loK),bv:pc(M[loK.toLowerCase()])}):L.sl_ym_title_few,sub:L.sec_y_meas_sub});
     const gate=(ok,s)=>el('span',ok?null:'yc-why',s);
     const am4=M.lines_minutes??M.active_minutes??0,g4=am4>=G.y4_min_minutes,g5=(M.y5_episodes||0)>=G.y5_min_episodes;
     const par=M.lines??M.fo_obs;
     const mrows=[[el('b',null,L.m_fo),par==null?'—':par.toFixed(2),T('m_fo_ref',{c}),gate(g4,T(g4?'m_gate_fo':'m_gate_fo_few',{v:am4,min:G.y4_min_minutes})),el('span','b',M.y4==null?L.m_few:pc(M.y4))],
-      [el('b',null,L.m_at),hm(M.y5_p90_s),T('m_at_ref',{lo:hm(lo),hi:hm(hi)}),gate(g5,T(g5?'m_gate_at':'m_gate_at_few',{v:M.y5_episodes||0,min:G.y5_min_episodes})),el('span','b',M.y5==null?L.m_few:pc(M.y5))]];
+      [el('b',null,L.m_at),`${hm(M.y5_p90_s)} / ${hm(M.y5_p50_s)}`,T('m_at_ref',{lo:hm(lo),hi:hm(hi)}),gate(g5,T(g5?'m_gate_at':'m_gate_at_few',{v:M.y5_episodes||0,min:G.y5_min_episodes})),el('span','b',M.y5==null?L.m_few:pc(M.y5))]];
     const mt=table(L.th_meas,mrows,['','r','r','','r']);mt.classList.add('mtab');
     const step5=Math.log(2)/Math.log(hi/lo),step4=1/Math.log2(c);
     const fill=(t,v)=>String(t).replace(/\{(\w+)\}/g,(m,x)=>v[x]??m);
     const cv={lo:hm(lo),hi:hm(hi),r:String(Math.round(hi/lo)),c:String(c),step5:pc(step5),step4:pc(step4),d:R.date||'?',g4:String(G.y4_min_minutes),g5:String(G.y5_min_episodes)};
     const mx=Y.mix??.3,mixLine=(k,m)=>{const d=Y.dims[k];return d&&d.counted?' '+T('m_ex_mix',{b:pc(d.behavior),wb:pc(mx),m:pc(m),wm:pc(1-mx),s:pc(d.score)}):''};
     const ex=[];
-    if(M.y5!=null){const x=M.y5_p90_s/lo,raw=Math.log(x)/Math.log(hi/lo);ex.push([L.m_ex_at_k,T('m_ex_at',{p:hm(M.y5_p90_s),lo:hm(lo),x:x.toFixed(1),r:cv.r,s:pc(M.y5)})+(raw>1||raw<0?L.m_ex_clip:'')+mixLine('Y5',M.y5)])}
+    if(M.y5!=null){const raw=s=>Math.log(Math.max(s,1)/lo)/Math.log(hi/lo),cl=v=>Math.min(1,Math.max(0,v)),a=raw(M.y5_p90_s),b=raw(M.y5_p50_s);ex.push([L.m_ex_at_k,(M.y5_p50_s==null?'':T('m_ex_at',{p:hm(M.y5_p90_s),q:hm(M.y5_p50_s),a:pc(cl(a)),b:pc(cl(b)),s:pc(M.y5)})+(Math.max(a,b)>1||Math.min(a,b)<0?L.m_ex_clip:''))+mixLine('Y5',M.y5)])}
     else ex.push([L.m_ex_at_k,T('m_ex_few',{why:T('m_gate_at_few',{v:M.y5_episodes||0,min:G.y5_min_episodes})})]);
     if(M.y4!=null)ex.push([L.m_ex_fo_k,T('m_ex_fo',{f:par.toFixed(2),c:cv.c,s:pc(M.y4)})+(par>c?L.m_ex_clip:'')+mixLine('Y4',M.y4)]);
     else ex.push([L.m_ex_fo_k,T('m_ex_few',{why:T('m_gate_fo_few',{v:am4,min:G.y4_min_minutes})})]);

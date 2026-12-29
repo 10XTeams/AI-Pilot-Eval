@@ -69,7 +69,7 @@ Parallel rater agents score against a fixed [rubric](skills/ai-pilot-eval/refere
 | Context | 20 | Giving the material up front; managing context when the topic changes | — |
 | Tools and extensions | 10 | Using the right skills, MCP servers, search, browser, screenshots | 50%: set-up (skills, subagents, MCP servers, and instruction-file coverage of non-simple projects) + actual use on medium/high problems |
 | Parallel work | 15 | Splitting independent parts into parallel lines | 70%: parallel lines working at once, subagents running together in one conversation included, also while you are away |
-| Long runs | 25 | Giving a checkable standard for done and letting AI get it right on its own for a long stretch | 70%: P90 run length of uncorrected instructions on medium/high problems; `/goal` and `/loop` runs that only ask for a result are left out |
+| Long runs | 25 | Giving a checkable standard for done and letting AI get it right on its own for a long stretch | 70%: run length of uncorrected instructions on medium/high problems, P90 and P50 weighted by time (3 h earns all); `/goal` and `/loop` runs that only ask for a result are left out |
 | Workbench | 20 | Turning repeated workflows into skills, commands, subagents, hooks | 50%: how many of the tools you declared as yours were used, and on how many medium/high problems |
 
 The total maps to levels L1–L4, split at 40, 60 and 80. Before rating you declare which tools you wrote; without a declaration, workbench is scored on behaviour only. Instruction files (`CLAUDE.md` / `AGENTS.md`) count once, as coverage under tools, and only for non-simple projects: a project with fewer than 20 instructions or 3 conversations in the period, or no medium/high problem, needs none. The report shows both axes side by side and never adds them: better tools don't make up for gaps in judgment. Design and sources: [`docs/Y轴-AI熟练度.md`](docs/Y轴-AI熟练度.md) (Chinese); `--no-y` turns it off.
@@ -79,6 +79,18 @@ The report also shows **token use** — per day and model, per tool, by task typ
 The report is a 16:9 slide deck (one PDF page per slide): a contents page up front, a navigation bar on every page, and a title on each page that states its conclusion in a full sentence. The cover carries one line, picked per report, with the assessment time, data source, disclaimer, rubric versions and a QR code to this repository; re-rendering the same summary keeps the same cover, and `render.py --cover-line N` chooses the line. Its **Start** button plays the next page, *AI Journey*: a flight from night to sunrise past four stops of plain counts behind both axes, each an instrument panel (a round gauge for the main number; for the smaller ones a small dial for a count, bars on one scale for amounts to compare, a split bar for shares of a whole, a day strip for dates), an aircraft flies the route from stop to stop, the main number comes first, then a passage is typed out at reading speed saying what each smaller number is: time (dates, hours of AI work, hours with you present), tokens (by model), instructions (conversations, agent and skill runs, longest and P90 AI work on one instruction) and tasks (by thinking demand, with projects and tools), ending on the number of key decisions. These are shown only, never scored; a count the logs do not hold is left out, and the PDF shows the final frame. The first page after it lists on the left, as plain questions, what each axis asks (one question per scoring dimension); on the right dots land at random in the four quadrants, bringing out each one's name and description, and the page ends on “Which quadrant are you in?”.
 
 ## Scoring changes
+
+### 2026-12-28 · AI proficiency rubric Y2.2 (plugin 0.8.1)
+
+**Y5 Long runs is now measured by time, not by number of instructions.** With a P90 by count, long runs that were less than about a tenth of the instructions were almost invisible, so talking a task through before one long run cost points.
+
+| Change | Before | Now |
+|---|---|---|
+| Statistic | P90 over instructions | **P90 and P50 weighted by AI working time, half each** |
+| Full marks at | 1 h | **3 h** (45 s is still zero, log scale) |
+| One very long run | Counted | The longest run is left out first |
+
+Which instructions count, the minimum of 10 and the 30% behaviour + 70% measured mix are unchanged. Re-run `ymeasure.py`, then `aggregate.py`; Y5 and the AI proficiency total are not comparable with Y2.1 and earlier.
 
 ### 2026-12-20 · AI proficiency rubric Y2.1 (plugin 0.7.1)
 

@@ -117,7 +117,7 @@ class TestScoring(unittest.TestCase):
         probs = [prob(f'p{i}', '中', y=yv(3)) for i in range(12)]
         probs[0]['long_runs'] = [{'tid': 'bare', 'basis': '简单', 'why': 'x'}]
         tmap = {f't{i}': [f'p{i}'] for i in range(12)} | {'bare': ['p0']}
-        ym = {'active_minutes': 0, 'params': {'refs': {'at_lo_s': 45, 'at_hi_s': 3600, 'c_ref': 4, 'date': agg.YREFS_DATE}},
+        ym = {'active_minutes': 0, 'params': {'refs': {'at_lo_s': 45, 'at_hi_s': 10800, 'c_ref': 4, 'date': agg.YREFS_DATE}},
               'turns': {f't{i}': [120, 0, 0] for i in range(12)} | {'bare': [3600, 0, 0]}}
         tt = {'t0': {'used': {('skill', 'a')}, 'own': {'a'}, 'user': 'go'}}
         y = agg.y_summary(probs, tmap, ym, None, 50, {}, tt, {'declared': True, 'rows': []})
@@ -142,10 +142,41 @@ class TestScoring(unittest.TestCase):
 
     def test_versions(self):
         self.assertEqual(agg.RUBRIC_VERSION, '5.0')
-        self.assertEqual(agg.Y_RUBRIC_VERSION, 'Y2.1')
+        self.assertEqual(agg.Y_RUBRIC_VERSION, 'Y2.2')
         rubric = (REPO / 'skills/ai-pilot-eval/references/rubric.md').read_text()
         for s in ('长程命令', '`own`', '"long_runs"'):
             self.assertIn(s, rubric)
+
+
+class TestLongRunMeasure(unittest.TestCase):
+    """Y2.2: Y5 from the P90 and P50 of run length weighted by time, the longest run left out."""
+    def y5(self, minutes, fix=0):
+        n = len(minutes)
+        probs = [prob(f'p{i}', '中', y={k: {'v': 3} for k in agg.YD}) for i in range(n)]
+        ym = {'params': {'refs': {'at_lo_s': 45, 'at_hi_s': 10800, 'c_ref': 4, 'date': agg.YREFS_DATE}},
+              'turns': {f't{i}': [m * 60, fix, 0] for i, m in enumerate(minutes)}}
+        return agg.y_summary(probs, {f't{i}': [f'p{i}'] for i in range(n)}, ym, None, 50)['measured']
+
+    def test_weighted_percentile(self):
+        xs = [2, 3, 5, 8, 10, 12, 15, 20, 25, 30]
+        self.assertEqual((agg.wpct(xs, .5), agg.wpct(xs, .9)), (20, 30))
+
+    def test_discussion_then_one_long_run_is_not_penalised(self):
+        talk = [1, 2, 3]
+        a = self.y5([2, 3, 5, 8, 10, 12, 15, 20, 25, 30] * 10)['y5']
+        b = self.y5((talk * 7)[:20] * 10 + [180] * 10)['y5']
+        c = self.y5((talk * 2)[:5] * 10 + [60] * 10)['y5']
+        self.assertEqual((a, b, c), (0.636, 1.0, 0.8))
+        self.assertEqual(self.y5(talk * 40 + [60] * 10)['y5'], c)      # more discussion, same score
+
+    def test_single_long_run_does_not_decide(self):
+        m = self.y5([2] * 95 + [240])
+        self.assertEqual((m['y5_p90_s'], m['y5_p50_s'], m['y5_episodes']), (120, 120, 96))
+
+    def test_gate_and_corrected(self):
+        self.assertIsNone(self.y5([60] * 9)['y5'])
+        self.assertIsNotNone(self.y5([60] * 10)['y5'])
+        self.assertIsNone(self.y5([60] * 20, fix=1)['y5'])
 
 
 class TestParallelWhileAway(unittest.TestCase):
@@ -168,7 +199,7 @@ class TestParallelWhileAway(unittest.TestCase):
             self.assertLessEqual(ym['lines_present'] or 1, 1.5)
 
     def test_old_measure_is_stale(self):
-        ym = {'lines': 2.0, 'lines_minutes': 100, 'lines_sum': 200, 'params': {'refs': {'at_lo_s': 45, 'at_hi_s': 3600, 'c_ref': 4, 'date': agg.YREFS_DATE}},
+        ym = {'lines': 2.0, 'lines_minutes': 100, 'lines_sum': 200, 'params': {'refs': {'at_lo_s': 45, 'at_hi_s': 10800, 'c_ref': 4, 'date': agg.YREFS_DATE}},
               'turns': {}}
         probs = [prob(f'p{i}', '中', y={k: {'v': 3} for k in agg.YD}) for i in range(4)]
         self.assertTrue(agg.y_summary(probs, {}, agg.merge_measure([ym]), None, 50)['refs_stale'])

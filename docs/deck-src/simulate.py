@@ -116,13 +116,13 @@ def person(name, cfg, seed, root):
             pturns.append(pt)
     T = {f'T{k}': {'score': max(1, min(5, round(1 + 4 * cfg['sx'] + r.gauss(0, .5))))} for k in range(1, 6)}
     d = Path(root, 'results'); d.mkdir(parents=True)
-    (d / 'b01.result.json').write_text(json.dumps({'rubric_version': '5.0', 'y_rubric_version': 'Y2.1', 'rater_model': 'sim',
+    (d / 'b01.result.json').write_text(json.dumps({'rubric_version': '5.0', 'y_rubric_version': 'Y2.2', 'rater_model': 'sim',
                                                    'lang': 'zh', 'problems': probs, 'turn_map': tmap, 'T': T}, ensure_ascii=False))
     par = max(1.0, r.gauss(cfg['fo'], .15))     # parallel lines (Y1.0+), same draw as the old fan-out
     ym = {'active_minutes': 300, 'active_sum': 300 * par, 'lines_minutes': 300, 'lines_sum': 300 * par, 'lines_scope': 'all', 'away_share': .5,
           'ai_hours': 10, 'ai_hours_present': 5,
           'context': ctx_load(r, name, len(turns)),
-          'params': {'refs': {'at_lo_s': 45, 'at_hi_s': 3600, 'c_ref': 4, 'date': '2026-12-20'}}, 'turns': turns}
+          'params': {'refs': {'at_lo_s': 45, 'at_hi_s': 10800, 'c_ref': 4, 'date': '2026-12-28'}}, 'turns': turns}
     Path(root, 'ym.json').write_text(json.dumps(ym))
     P = {f'p{k}': {'instruction_files': ['CLAUDE.md'] if k < round(10 * tc['rules']) else []} for k in range(10)}
     sk, ag, mc = tc['su']
