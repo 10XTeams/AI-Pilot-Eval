@@ -321,8 +321,18 @@ def extract_session(path, since, until, only, skip, want_y=True):
                         cur.setdefault('skills', []).append(i.get('skill'))
                     elif n == 'AskUserQuestion':
                         askids.add(b.get('id'))
-                        qs = [{'q': q.get('question'), 'options': [o.get('label') for o in q.get('options', [])]}
-                              for q in i.get('questions', [])]
+                        raw_qs = i.get('questions', [])
+                        if isinstance(raw_qs, str):              # the model sometimes passes the list as a JSON string
+                            try:
+                                raw_qs = json.loads(raw_qs)
+                            except ValueError:
+                                raw_qs = [raw_qs]
+                        if not isinstance(raw_qs, list):
+                            raw_qs = [raw_qs]
+                        qs = [{'q': q.get('question'), 'options': [o.get('label') if isinstance(o, dict) else str(o)
+                                                                  for o in q.get('options') or []]}
+                              if isinstance(q, dict) else {'q': str(q), 'options': []}
+                              for q in raw_qs if q]
                         cur.setdefault('asked', []).append(json.dumps(qs, ensure_ascii=False)[:1500])
                     elif n == 'Bash' and GIT.search(i.get('command', '')):
                         cur.setdefault('actions', []).append('bash: ' + i['command'][:140])

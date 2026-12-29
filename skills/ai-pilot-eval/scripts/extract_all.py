@@ -135,7 +135,8 @@ def main():
     agents_meta = []
     for entry in chosen:
         dst = parts / entry['label']
-        cmd = [sys.executable, '-I', str(HERE / entry['extractor']), '--out', str(dst), '--label', entry['label'], *common]
+        # -X utf8 is not inherited and -I ignores PYTHONUTF8; without it Windows reads transcripts in the ANSI code page
+        cmd = [sys.executable, '-X', 'utf8', '-I', str(HERE / entry['extractor']), '--out', str(dst), '--label', entry['label'], *common]
         if a.no_y and entry['extractor'] == 'extract.py':
             cmd.append('--no-y')
         paths = custom.get(entry['label'], [])

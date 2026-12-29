@@ -11,7 +11,7 @@ Paths:
 - `SK` = the folder containing this `SKILL.md` (in Claude Code: `${CLAUDE_PLUGIN_ROOT}/skills/ai-pilot-eval`; in Codex, Antigravity, T3 Code, or Copilot: the directory you loaded this `SKILL.md` from).
 - Rater prompt: `$SK/../../agents/pilot-rater.md`.
 - Run directory: `RUN=~/.ai-pilot-eval/runs/<YYYY-MM-DD-HHMM>` (create it; on Windows `~` is `%USERPROFILE%`).
-- All scripts are plain Python 3 with zero third-party dependencies; always run with `python3 -I` (on Windows without `python3`, use `py -3 -I` or `python -I`).
+- All scripts are plain Python 3 with zero third-party dependencies; always run with `python3 -X utf8 -I` (on Windows without `python3`, use `py -3 -X utf8 -I` or `python -X utf8 -I`). Keep `-X utf8`: the scripts open files without an explicit encoding, and `-I` ignores `PYTHONUTF8`, so on Windows they would otherwise read and write in the ANSI code page (e.g. GBK) and silently drop or garble non-ASCII transcript lines.
 
 ## Supported Agents & Host Dispatch
 
@@ -55,7 +55,7 @@ Two axes, one pipeline: AI Proficiency (Y) rides on every step of Think Intensit
 
 ## Step 0 — Choose Agent Scope (default: current running agent only)
 ```bash
-python3 -I "$SK/scripts/detect.py" --days 30
+python3 -X utf8 -I "$SK/scripts/detect.py" --days 30
 ```
 Show the detected table with the currently running host agent marked `(current)`:
 - **Default scope is ONLY the single currently running host agent** — never silently sweep all local agents.
@@ -68,10 +68,10 @@ Show the detected table with the currently running host agent marked `(current)`
 ## Step 1 — Extract (with automatic secret redaction & Y enrichment)
 ```bash
 # Default (only the currently running host agent):
-python3 -I "$SK/scripts/extract_all.py" --out "$RUN/data" --agents current --current-agent <host-label> --days 30 [--include …] [--exclude …] [--max-turns-per-project N] [--no-y]
+python3 -X utf8 -I "$SK/scripts/extract_all.py" --out "$RUN/data" --agents current --current-agent <host-label> --days 30 [--include …] [--exclude …] [--max-turns-per-project N] [--no-y]
 
 # Only when the user explicitly opts into all local agents:
-python3 -I "$SK/scripts/extract_all.py" --out "$RUN/data" --all-agents --days 30
+python3 -X utf8 -I "$SK/scripts/extract_all.py" --out "$RUN/data" --all-agents --days 30
 ```
 - Secrets (tokens, API keys, passwords, JWTs, connection strings, high-entropy credentials) are masked as `[REDACTED:<kind>]` before writing to disk (`redacted` count is printed).
 - Unless `--no-y`, `extract_all.py` ensures every agent's turns carry unified `y` evidence (model, active duration `at`, tools/skills/MCP/subagents, image attachments, revision flag) and builds a merged `$RUN/data/activity.json` for `ymeasure.py`.
@@ -81,33 +81,33 @@ python3 -I "$SK/scripts/extract_all.py" --out "$RUN/data" --all-agents --days 30
 ## Step 1b — The user picks the conversations (always, before any rating)
 Never batch or rate before the user has chosen. Show the numbered list:
 ```bash
-python3 -I "$SK/scripts/select.py" --data "$RUN/data"
+python3 -X utf8 -I "$SK/scripts/select.py" --data "$RUN/data"
 ```
 Paste the table (`#`, `turns`, `chars`, `convs`, `last`, `project`) with period and total `est_tokens`, and ask in plain text which projects to include (`1,3,5-8`, `all`, or `all except 4,9`). To inspect conversations inside a project:
 ```bash
-python3 -I "$SK/scripts/select.py" --data "$RUN/data" --show 3,7
+python3 -X utf8 -I "$SK/scripts/select.py" --data "$RUN/data" --show 3,7
 ```
 Apply the user's choice:
 ```bash
-python3 -I "$SK/scripts/select.py" --data "$RUN/data" --keep <nums|all> [--drop <nums>] [--keep-sessions id,…] [--drop-sessions id,…]
+python3 -X utf8 -I "$SK/scripts/select.py" --data "$RUN/data" --keep <nums|all> [--drop <nums>] [--keep-sessions id,…] [--drop-sessions id,…]
 ```
 **Ask the user to confirm before rating** when `est_tokens > 300,000`; offer `sample` mode (`--max-turns-per-project 40`) or a smaller selection.
 
 **AI Proficiency measurements, after selection** (skip with `--no-y`):
 ```bash
-python3 -I "$SK/scripts/ymeasure.py" --data "$RUN/data" --out "$RUN/ymeasure.json"
-python3 -I "$SK/scripts/workbench.py" --data "$RUN/data" --out "$RUN/workbench.json"
+python3 -X utf8 -I "$SK/scripts/ymeasure.py" --data "$RUN/data" --out "$RUN/ymeasure.json"
+python3 -X utf8 -I "$SK/scripts/workbench.py" --data "$RUN/data" --out "$RUN/workbench.json"
 ```
 `workbench.py` scans the user's multi-agent workbench (`~/.claude`, `~/.codex`, `~/.gemini`, `~/.agents`, `~/.t3`, `~/.hermes`, `~/.pi`, `~/.copilot` plus the selected project folders for `AGENTS.md`, `CLAUDE.md`, `GEMINI.md`, skills, hooks, MCP names, and scheduled/workflow assets — names and counts only, never secrets). Rerun both if selection changes.
 
 ## Step 1c — The user declares the tools they wrote (after the measurements, before batching)
 List the skills, subagents and MCP servers the selected conversations used (one row per plugin, with its source for reference — nothing is pre-selected; only what the user declares counts):
 ```bash
-python3 -I "$SK/scripts/tools.py" --data "$RUN/data" --workbench "$RUN/workbench.json"
+python3 -X utf8 -I "$SK/scripts/tools.py" --data "$RUN/data" --workbench "$RUN/workbench.json"
 ```
 Paste the table and ask which rows the user wrote themselves (`1,3,5-8`, or none). Then record it — this marks each turn's own tools (`own`) for the raters and writes `$RUN/own_tools.json`:
 ```bash
-python3 -I "$SK/scripts/tools.py" --data "$RUN/data" --workbench "$RUN/workbench.json" --own <nums>
+python3 -X utf8 -I "$SK/scripts/tools.py" --data "$RUN/data" --workbench "$RUN/workbench.json" --own <nums>
 ```
 Use `--own none` when the user says they wrote none of them. If the user does not answer, do not run `--own` and leave `--own-tools` out of Step 5: Y6 is then behaviour only and the report says nothing was declared. Never mark tools as the user's on their behalf. With `--no-y`, still ask: think intensity also reads `own` (checks, gates and rules in the user's own skills count as the user's judgment). Rerun after any change of selection.
 
@@ -115,7 +115,7 @@ Use `--own none` when the user says they wrote none of them. If the user does no
 
 ## Step 2 — Batch
 ```bash
-python3 -I "$SK/scripts/batch.py" --data "$RUN/data" --out "$RUN/batches" --target-chars 45000
+python3 -X utf8 -I "$SK/scripts/batch.py" --data "$RUN/data" --out "$RUN/batches" --target-chars 45000
 ```
 *(Keeping batches around ~45k–90k chars keeps parallel raters fast and prevents output truncation across models; use up to `180000` if the host model supports very long structured outputs reliably.)*
 
@@ -138,18 +138,18 @@ Omit `y_rubric` and `workbench` when `--no-y` is set. Verify each finished batch
 ## Step 4 — Re-rate a sample (reliability)
 Unless `--no-rerate`:
 ```bash
-python3 -I "$SK/scripts/sample.py" --batches "$RUN/batches" --results "$RUN/results" --out "$RUN/sample.json" --per-batch 3
+python3 -X utf8 -I "$SK/scripts/sample.py" --batches "$RUN/batches" --results "$RUN/results" --out "$RUN/sample.json" --per-batch 3
 ```
 Dispatch one fresh independent rater with `mode: rerate`, `lang: $LANG`, `data: $RUN/sample.json`, `out: $RUN/rerate.result.json`, `prefix: rr` (plus `y_rubric` and `workbench` unless `--no-y`). It must never read `$RUN/results`.
 
 ## Step 5 — Aggregate, retell the examples, render
 ```bash
-python3 -I "$SK/scripts/aggregate.py" --results "$RUN/results" --manifest "$RUN/data/manifest.json" [--rerate "$RUN/rerate.result.json"] [--ymeasure "$RUN/ymeasure.json" --workbench "$RUN/workbench.json" --own-tools "$RUN/own_tools.json"] --out "$RUN/summary.json"
-python3 -I "$SK/scripts/cases.py" --summary "$RUN/summary.json" --batches "$RUN/batches" --results "$RUN/results" --out "$RUN/cases.todo.json"
+python3 -X utf8 -I "$SK/scripts/aggregate.py" --results "$RUN/results" --manifest "$RUN/data/manifest.json" [--rerate "$RUN/rerate.result.json"] [--ymeasure "$RUN/ymeasure.json" --workbench "$RUN/workbench.json" --own-tools "$RUN/own_tools.json"] --out "$RUN/summary.json"
+python3 -X utf8 -I "$SK/scripts/cases.py" --summary "$RUN/summary.json" --batches "$RUN/batches" --results "$RUN/results" --out "$RUN/cases.todo.json"
 ```
 Dispatch one rater with `mode: cases`, `lang: $LANG`, `data: $RUN/cases.todo.json`, `out: $RUN/cases.json`, `verify: $SK/scripts/cases.py` until `cases.py --check` exits 0. Then render:
 ```bash
-python3 -I "$SK/scripts/render.py" --summary "$RUN/summary.json" --cases "$RUN/cases.json" --out "$RUN/report.html" --lang "$LANG" [--pdf "$RUN/report.pdf"]
+python3 -X utf8 -I "$SK/scripts/render.py" --summary "$RUN/summary.json" --cases "$RUN/cases.json" --out "$RUN/report.html" --lang "$LANG" [--pdf "$RUN/report.pdf"]
 ```
 Language packs live in `$SK/assets/i18n/` (`zh.json`, `zh-Hant.json`, `en.json`). Open or link the local HTML report for the user (never upload unless explicitly requested).
 
