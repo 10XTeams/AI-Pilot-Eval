@@ -1,5 +1,5 @@
 """Simulate different people through the real aggregate.py and check whether their scores separate.
-Feeds slides 17-18 of the methodology deck (build.js: the persona points and the `data` ranges).
+Feeds slides 18-19 of the methodology deck (build.js: the persona points and the `data` ranges).
 
 Usage: python3 -I simulate.py [aggregate.py] [runs per persona, 20] [on|off rater noise] [out.json]
 
